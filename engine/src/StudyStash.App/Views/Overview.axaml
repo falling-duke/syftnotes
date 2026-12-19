@@ -221,7 +221,7 @@
               <c:Icon Glyph="expand_more" Size="14" VerticalAlignment="Center" />
             </StackPanel>
             <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedRight" VerticalOffset="6" FlyoutPresenterClasses="bare">
+              <Flyout Placement="BottomEdgeAlignedRight" VerticalOffset="6" FlyoutPresenterClasses="bare" v:Menus.InWindow="True">
                 <Border Classes="menu" Width="264" MaxHeight="340">
                   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <ItemsControl ItemsSource="{Binding Filters}">

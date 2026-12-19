@@ -23,7 +23,7 @@ public class OverviewTests
     static readonly DateTimeOffset Midnight = new(2026, 9, 30, 0, 0, 0, TimeSpan.FromHours(-7));
 
     /// <summary>Due at the end of a day, <paramref name="day"/> days from today.</summary>
-    static CanvasApi.Item Item(string cls, string id, string name, int day, string status = "open", bool missing = false, double hour = 23 + 59 / 60.0) => new()
+    internal static CanvasApi.Item Item(string cls, string id, string name, int day, string status = "open", bool missing = false, double hour = 23 + 59 / 60.0) => new()
     {
         Class = cls, Id = id, Name = name, Kind = "assignment", DueAt = Midnight.AddDays(day).AddHours(hour), Status = status, Missing = missing,
     };
