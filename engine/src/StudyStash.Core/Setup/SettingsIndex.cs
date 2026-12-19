@@ -106,6 +106,8 @@ public static class SettingsIndex
             "calendar schedule timetable events", "records"),
         new() { Section = "Calendars", Title = "Add a calendar feed", Detail = "Paste a calendar's address (ics).",
             Words = "ics ical google outlook icloud schedule timetable feed", Only = "records" },
+        new() { Section = "Calendars", Title = "When an event starts", Detail = "Ask to record it, or record classes automatically.",
+            Words = "auto start auto record automatic automatically prompt remind notification event class meeting", Only = "records" },
 
         Page("Granola", "Bring lectures you recorded in Granola over to Syft Notes, which files them and writes their notes.",
             "granola import transfer bring move lectures other app recorder", "records"),

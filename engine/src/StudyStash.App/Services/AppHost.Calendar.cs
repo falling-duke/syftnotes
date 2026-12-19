@@ -77,7 +77,7 @@ public sealed partial class AppHost
     /// </summary>
     public Lecture PlanEvent(CalendarEvent e)
     {
-        if (Lectures.All().FirstOrDefault(l => l.State == LectureState.Planned && l.Event?.Id == e.Id) is { } planned) return planned;
+        if (PlanFor(e.Id) is { } planned) return planned;
         var start = CalendarStart("", e);
         var l = Lectures.Add(new Lecture
         {
@@ -96,10 +96,28 @@ public sealed partial class AppHost
     static DateTimeOffset? PlanEnds(Lecture l) =>
         l.Event is { } e && DateTimeOffset.TryParse(e.End, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var at) ? at : null;
 
+    /// <summary>When the event this is a recording of ended, once that's five minutes ago; null until then, with no
+    /// event, or for one recorded after it was over.</summary>
+    public static DateTimeOffset? EventOver(Lecture l, DateTimeOffset now) =>
+        PlanEnds(l) is { } ended && l.StartedAt < ended && now >= ended.AddMinutes(5) ? ended : null;
+
     /// <summary>A planned note whose event has started and not ended, with something typed in it: it's time to record
     /// it. One only opened (a click on an event that hasn't started) records nothing on its own. Null when there's none.</summary>
     public Lecture? DuePlan(DateTimeOffset now) => Lectures.All().FirstOrDefault(l => l.State == LectureState.Planned
         && l.Notes.Trim().Length > 0 && PlanStarts(l) is { } starts && starts <= now && (PlanEnds(l) is not { } ends || now < ends));
+
+    /// <summary>The note planned for this event, not recorded yet; null when there's none.</summary>
+    public Lecture? PlanFor(string eventId) => Lectures.All().FirstOrDefault(l => l.State == LectureState.Planned && l.Event?.Id == eventId);
+
+    /// <summary>Events that have just started and haven't been recorded. One with notes typed for it isn't here: it
+    /// records on its own (<see cref="DuePlan"/>).</summary>
+    public List<EventNow> StartedEvents(DateTimeOffset now)
+    {
+        var started = Upcoming.Started(Calendars.Events, now, CalendarClasses());
+        if (started.Count == 0) return started;
+        var had = Lectures.All().Where(l => l.Event is not null && (l.State != LectureState.Planned || l.Notes.Trim().Length > 0)).Select(l => l.Event!.Id).ToHashSet();
+        return [.. started.Where(x => !had.Contains(x.Event.Id))];
+    }
 
     /// <summary>Planned notes whose event ended without being recorded and with nothing typed in them go: there's
     /// nothing in them to keep. One with notes typed stays (Keep recording can still record it).</summary>

@@ -68,6 +68,18 @@ public sealed partial class CalendarSettingsModel : ObservableObject
     public IReadOnlyList<CalendarKind> Connectable => kinds.Connectable;
     public bool HasConnectable => Connectable.Count > 0;
 
+    /// <summary>What happens when an event starts: each switch is saved as it's flipped.</summary>
+    [ObservableProperty] public partial bool AskAtStart { get; set; }
+    [ObservableProperty] public partial bool RecordClasses { get; set; }
+
+    partial void OnAskAtStartChanged(bool value) => Keep(s => s.AskAtStart != value, s => s.AskAtStart = value);
+    partial void OnRecordClassesChanged(bool value) => Keep(s => s.RecordClasses != value, s => s.RecordClasses = value);
+
+    void Keep(Func<CalendarSettings, bool> differs, Action<CalendarSettings> change)
+    {
+        if (differs(CalendarSettings.Load(home))) CalendarSettings.Update(home, change);
+    }
+
     [ObservableProperty] public partial string FeedUrl { get; set; } = "";
     [ObservableProperty] public partial string? FeedError { get; set; }
     [ObservableProperty] public partial bool Adding { get; set; }
@@ -76,6 +88,8 @@ public sealed partial class CalendarSettingsModel : ObservableObject
     public void Load()
     {
         var settings = CalendarSettings.Load(home);
+        AskAtStart = settings.AskAtStart;
+        RecordClasses = settings.RecordClasses;
         Sources.Clear();
         foreach (var source in settings.Sources)
         {

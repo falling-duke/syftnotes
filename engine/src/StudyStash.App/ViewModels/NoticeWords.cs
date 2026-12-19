@@ -20,6 +20,24 @@ public static class NoticeWords
         Title = "Couldn't start recording", Text = why, UntilClosed = true, StillTrue = notRecording,
     };
 
+    /// <summary>Under "Recording CS 101", when Settings → Calendars records classes by themselves.</summary>
+    public const string ClassStarted = "It's on your calendar, so it started by itself.";
+
+    /// <summary>An event on the student's calendar has started: the button records it. It stays while that's still worth
+    /// doing (<paramref name="still"/>).</summary>
+    public static Notice EventStarted(string title, Action record, Func<bool> still) => new()
+    {
+        Title = $"{Named(title, "An event")} is starting", Text = "Syft Notes can record it and write the notes.", ActionLabel = "Record", Act = record,
+        UntilClosed = true, StillTrue = still,
+    };
+
+    /// <summary>The event being recorded is over by the calendar, and it's still recording.</summary>
+    public static Notice EventOver(string title, DateTimeOffset ended, Action stop, Func<bool> still) => new()
+    {
+        Title = $"Still recording {title}", Text = $"Your calendar has it ending at {ended.ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture)}.",
+        ActionLabel = "Stop", Act = stop, UntilClosed = true, StillTrue = still,
+    };
+
     /// <summary>A lecture the library has filed: its class, its title, and whether its notes were written (when they
     /// weren't, the transcript is there all the same). Notes its AI couldn't write because it needs signing in again
     /// say so, and the button is Sign in, to Settings → Your AI.</summary>
@@ -47,7 +65,7 @@ public static class NoticeWords
         ? ("Brought over from Granola", $"{Named(title)} is with your library, which is writing its notes.")
         : ("Couldn't bring it over from Granola", problem);
 
-    static string Named(string title) => title.Trim().Length > 0 ? title.Trim() : "A lecture with no title";
+    static string Named(string title, string none = "A lecture with no title") => title.Trim().Length > 0 ? title.Trim() : none;
 
     /// <summary>What to do about the lecture that paused by itself (<paramref name="why"/> is the recorder's reason):
     /// Resume once the microphone or the disk is sorted, or the privacy settings when the system won't let Syft Notes
