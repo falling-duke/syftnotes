@@ -29,7 +29,7 @@ public class CalendarSettingsTests
             s.Enabled["ics:abc"] = false;
         });
         var json = JsonNode.Parse(File.ReadAllText(CalendarSettings.PathIn(dir.Path)))!.AsObject();
-        Assert.NotNull(json["autoRecordClasses"]);
+        Assert.NotNull(json["recordClasses"]);
         Assert.Equal("webcal://example.edu/cal.ics", json["sources"]![0]!["url"]!.GetValue<string>());
         Assert.False(json["enabled"]!["ics:abc"]!.GetValue<bool>());
         var back = CalendarSettings.Load(dir.Path);

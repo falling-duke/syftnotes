@@ -47,7 +47,7 @@
     <TextBlock Classes="say" Text="{x:Static vm:CalendarWords.MoreComingSoon}" IsVisible="{Binding !HasConnectable}" TextWrapping="Wrap" />
 
     <!-- What happens when an event starts -->
-    <StackPanel IsVisible="{Binding HasSources}" Spacing="8">
+    <StackPanel Spacing="8">
       <TextBlock Classes="section gap" Text="{x:Static vm:CalendarWords.AtStart}" />
       <Border Classes="group">
         <StackPanel>

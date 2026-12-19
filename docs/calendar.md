@@ -119,9 +119,9 @@ without, and a later start before an earlier one when both are on now. `AppHost.
   place, who's there, and which calendar it came from) rides along in what the laptop sends the library, kept on the
   lecture (`Lecture.Event`) so the library files it under the matched class the same way, without asking Canvas or
   the calendar again.
-- **Auto-record** (a class starting its own recording when its event begins, with no one at the keyboard) isn't in
-  this round. `calendars.json` already has a place for it (`AutoRecordClasses`), so it can be added without a new
-  file format.
+- **When an event starts** and nothing is recording, a notification offers to record it (`askAtStart`, on). With
+  `recordClasses` on (off by default), an event that matches a class records by itself instead. Both are tried for 15
+  minutes after the start, once per event. One still recording five minutes after its event ended is mentioned once.
 
 ## The laptop → library sync
 
@@ -153,7 +153,8 @@ Kept beside `client.toml`, on the computer that records (`Calendar/CalendarSetti
   "calendars": [{"id": "ics:1a2b3c4d5e6f", "sourceId": "ics:1a2b3c4d5e6f", "name": "Fall 2026 classes",
                  "color": null, "enabled": true}],
   "enabled": {"ics:1a2b3c4d5e6f": true},
-  "autoRecordClasses": [],
+  "askAtStart": true,
+  "recordClasses": false,
   "problems": {}
 }
 ```
@@ -164,7 +165,7 @@ Kept beside `client.toml`, on the computer that records (`Calendar/CalendarSetti
   waiting on a read.
 - **enabled** — the student's own switch per calendar, in Settings → Calendars; a calendar not here follows its
   source's own suggestion instead.
-- **autoRecordClasses** — reserved for auto-record (see above); nothing in calendars reads it yet.
+- **askAtStart**, **recordClasses** — what happens when an event starts (see above).
 - **problems** — what went wrong reading each source last time, in words for Settings; a source that read fine isn't
   listed here.
 
