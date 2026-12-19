@@ -17,6 +17,11 @@ public static class CalendarWords
     public const string NoSources = "No calendars yet. Add a feed above to see what's coming up.";
     public const string ConnectTitle = "Connect a calendar";
     public const string MoreComingSoon = "Apple Calendar, Google and Outlook are coming soon; for now, paste a feed's address.";
+    public const string AtStart = "When an event starts";
+    public const string AskTitle = "Ask to record it";
+    public const string AskLine = "A notification with a Record button, whether Syft Notes' window is open or not.";
+    public const string RecordTitle = "Record classes automatically";
+    public const string RecordLine = "An event that matches one of your classes or folders starts recording by itself. Syft Notes has to be running.";
     public const string ComingUp = "Coming up";
     public const string NothingComingUp = "Nothing else today or tomorrow.";
 

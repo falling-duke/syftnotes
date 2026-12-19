@@ -435,6 +435,42 @@ public class MenuPickTests
         }
     }
 
+    /// <summary>Due's calendar, month and week: a full day's "2 more" opens on the first click, also while another
+    /// day's list is still open, and in the window itself.</summary>
+    [AvaloniaTheory]
+    [InlineData(SkinKind.Mac, false)]
+    [InlineData(SkinKind.Win, false)]
+    [InlineData(SkinKind.Mac, true)]
+    [InlineData(SkinKind.Win, true)]
+    public void A_full_days_more_opens_while_another_days_is_open(SkinKind skin, bool week)
+    {
+        var opened = new List<string>();
+        var due = new[] { 0, 2 }.SelectMany(day => Enumerable.Range(1, 6).Select(n => OverviewTests.Item("CS 101", $"{day}-{n}", $"Day {day} work {n}", day))).ToArray();
+        var cal = OverviewModel.ForDue(OverviewTests.Sources(opened, week: due)).Calendar!;
+        cal.WeekView = week;
+        var view = new DueCalendar { DataContext = cal };
+        var w = Host(view, skin);
+        try
+        {
+            var more = view.GetVisualDescendants().OfType<Button>().Where(b => b.Classes.Contains("text-link") && b.Flyout is not null && b.IsEffectivelyVisible).ToList();
+            Assert.Equal(2, more.Count);
+            OpenFlyout(more[0]);
+            var second = OpenFlyout(more[1]);
+            Assert.False(more[0].Flyout!.IsOpen);
+            Assert.Same(w, TopLevel.GetTopLevel(second));
+            // The same link again puts its list away.
+            Click(more[1]);
+            Assert.False(more[1].Flyout!.IsOpen);
+            Click(Row(OpenFlyout(more[1]), "Day 2 work 6"));
+            Assert.Equal("assignment:CS 101/2-6", Assert.Single(opened));
+            Assert.False(more[1].Flyout!.IsOpen);
+        }
+        finally
+        {
+            w.Close();
+        }
+    }
+
     /// <summary>Home's notes menu: Unsorted shows only those, a folder opens its page.</summary>
     [AvaloniaTheory]
     [InlineData(SkinKind.Mac)]

@@ -223,6 +223,7 @@ public static partial class Shell
             {
                 LibraryState.NotSetUp => "Connect to your library in Settings to see your notes here.",
                 LibraryState.WrongPassword => "Your library's password changed. Sign in again in Settings.",
+                LibraryState.Starting => "Starting your library…",
                 _ => UnreachableText,
             };
             return;

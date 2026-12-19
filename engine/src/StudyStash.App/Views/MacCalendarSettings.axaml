@@ -46,6 +46,34 @@
     </StackPanel>
     <TextBlock Classes="say" Text="{x:Static vm:CalendarWords.MoreComingSoon}" IsVisible="{Binding !HasConnectable}" TextWrapping="Wrap" />
 
+    <!-- What happens when an event starts -->
+    <StackPanel Spacing="8">
+      <TextBlock Classes="section gap" Text="{x:Static vm:CalendarWords.AtStart}" />
+      <Border Classes="group">
+        <StackPanel>
+          <Border Classes="row">
+            <Grid ColumnDefinitions="*,12,Auto">
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <TextBlock Classes="row-title" Text="{x:Static vm:CalendarWords.AskTitle}" />
+                <TextBlock Classes="row-sub" Text="{x:Static vm:CalendarWords.AskLine}" TextWrapping="Wrap" />
+              </StackPanel>
+              <ToggleButton Name="AskAtStart" Grid.Column="2" Classes="switch" IsChecked="{Binding AskAtStart}" VerticalAlignment="Center" AutomationProperties.Name="{x:Static vm:CalendarWords.AskTitle}" />
+            </Grid>
+          </Border>
+          <Border Classes="rowsep itemsep" />
+          <Border Classes="row">
+            <Grid ColumnDefinitions="*,12,Auto">
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <TextBlock Classes="row-title" Text="{x:Static vm:CalendarWords.RecordTitle}" />
+                <TextBlock Classes="row-sub" Text="{x:Static vm:CalendarWords.RecordLine}" TextWrapping="Wrap" />
+              </StackPanel>
+              <ToggleButton Name="RecordClasses" Grid.Column="2" Classes="switch" IsChecked="{Binding RecordClasses}" VerticalAlignment="Center" AutomationProperties.Name="{x:Static vm:CalendarWords.RecordTitle}" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
     <!-- Sources already added, each with its calendars -->
     <TextBlock Classes="section gap" Text="Calendars" IsVisible="{Binding HasSources}" />
     <TextBlock Classes="say" Text="{x:Static vm:CalendarWords.NoSources}" IsVisible="{Binding !HasSources}" />

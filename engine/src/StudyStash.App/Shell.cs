@@ -1856,6 +1856,7 @@ public static partial class Shell
         if (setup is not null && micCheck is not null) Setup.TickMic(setup, host, micCheck);
         var live = host.Recorder.Current;
         if (live is null) return;
+        SayEventOver(live);
         // Said once a lecture, when Whisper clearly can't keep up with it.
         if (behindToldFor != live.Id && host.FallingBehind() is { } behind)
         {

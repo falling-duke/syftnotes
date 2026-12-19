@@ -43,6 +43,32 @@ public class AppCalendarTests
         Assert.Equal("Hall 204", kept.Payload()["raw"]!["event"]!["location"]!.GetValue<string>());
     }
 
+    /// <summary>An event that has just started is offered (or records by itself) until it's been recorded, and not
+    /// before it starts, long after, or when notes typed for it start it anyway.</summary>
+    [Fact]
+    public async Task An_event_that_has_just_started_is_offered_until_its_recorded()
+    {
+        using var home = new TempHome();
+        OnNow(home, "CS 101 Lecture"); // it started ten minutes ago
+        using var host = Host(home);
+        var now = DateTimeOffset.Now;
+        Assert.Equal("uid/1", Assert.Single(host.StartedEvents(now)).Event.Id);
+        Assert.Empty(host.StartedEvents(now.AddMinutes(-11)));
+        Assert.Empty(host.StartedEvents(now.AddMinutes(6)));
+
+        var plan = host.PlanEvent(host.Calendars.Events[0]);
+        Assert.Single(host.StartedEvents(now)); // only opened: still offered
+        host.KeepTypedNotes(plan.Id, "- bring the slides");
+        Assert.Empty(host.StartedEvents(now));
+        Assert.Equal(plan.Id, host.DuePlan(now)?.Id);
+
+        var live = (await host.ContinueAsync(host.PlanFor("uid/1")!.Id)).Lecture!;
+        Assert.Empty(host.StartedEvents(now));
+        Assert.Null(AppHost.EventOver(live, now.AddMinutes(66)));
+        Assert.NotNull(AppHost.EventOver(live, now.AddMinutes(71)));
+        host.StopRecording();
+    }
+
     /// <summary>An event that hasn't started, clicked: its note is planned, not recorded. It records when the event
     /// starts (or sooner, from its page), with what was typed in it; one that ends unrecorded and empty goes.</summary>
     [Fact]

@@ -72,7 +72,7 @@
                   <!-- The rest of a full day, in a small list of its own -->
                   <Button Classes="text-link" FontSize="13" Content="{Binding More}" IsVisible="{Binding HasMore}">
                     <Button.Flyout>
-                      <Flyout Placement="BottomEdgeAlignedLeft" VerticalOffset="6" FlyoutPresenterClasses="bare">
+                      <Flyout Placement="BottomEdgeAlignedLeft" VerticalOffset="6" FlyoutPresenterClasses="bare" v:Menus.InWindow="True">
                         <Border Classes="menu" Width="240" Padding="10">
                           <ItemsControl ItemsSource="{Binding Rest}" ClipToBounds="False">
                             <ItemsControl.ItemsPanel>

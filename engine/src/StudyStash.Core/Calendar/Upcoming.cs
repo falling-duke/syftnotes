@@ -211,6 +211,15 @@ public sealed class Upcoming
         return candidates.FirstOrDefault();
     }
 
+    /// <summary>How long after an event starts it's still offered (or recorded by itself): the computer may have been
+    /// asleep, or recording the class before it.</summary>
+    public static readonly TimeSpan JustStarted = TimeSpan.FromMinutes(15);
+
+    /// <summary>The events that have just started and aren't over, those with a class first.</summary>
+    public static List<EventNow> Started(IEnumerable<CalendarEvent> events, DateTimeOffset now, IReadOnlyList<ClassHint> classes) =>
+        [.. events.Where(e => !e.AllDay && !e.Cancelled && e.Start <= now && now < e.Start + JustStarted && now < e.End)
+            .Select(e => new EventNow(e, EventClass.For(e.Title, classes))).OrderBy(x => x.Class is null).ThenBy(x => x.Event.Start)];
+
     public List<CalendarEvent> Coming(TimeZoneInfo zone, int count = 4) => Coming(Events, clock(), zone, count);
 
     public EventNow? During(IReadOnlyList<ClassHint> classes) => During(Events, clock(), classes);

@@ -44,7 +44,7 @@ public class CalendarSettingsViewTests
         w.Show();
         Dispatcher.UIThread.RunJobs();
         Assert.Contains(view.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Fall 2026 classes");
-        var toggle = view.GetVisualDescendants().OfType<ToggleButton>().Single(t => t.Classes.Contains("switch"));
+        var toggle = view.GetVisualDescendants().OfType<ToggleButton>().Single(t => t.Classes.Contains("switch") && t.DataContext is CalendarRow);
         Assert.True(toggle.IsChecked);
         Assert.Contains(view.GetVisualDescendants().OfType<Button>(), b => b.Content is TextBlock { Text: "Remove" } && b.IsEffectivelyVisible);
         Assert.Contains(view.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == CalendarWords.MoreComingSoon);

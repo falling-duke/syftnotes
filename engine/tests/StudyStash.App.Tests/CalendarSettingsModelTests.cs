@@ -141,4 +141,18 @@ public class CalendarSettingsModelTests
         Assert.False(model.HasConnectable);
         Assert.Empty(model.Connectable);
     }
+
+    [Fact]
+    public void What_happens_when_an_event_starts_is_saved_as_its_switched()
+    {
+        using var home = new TempHome();
+        var model = new CalendarSettingsModel(home.Path, Kinds(new FakeFeeds()));
+        Assert.True(model.AskAtStart);
+        Assert.False(model.RecordClasses);
+        model.RecordClasses = true;
+        model.AskAtStart = false;
+        var again = new CalendarSettingsModel(home.Path, Kinds(new FakeFeeds()));
+        Assert.True(again.RecordClasses);
+        Assert.False(again.AskAtStart);
+    }
 }

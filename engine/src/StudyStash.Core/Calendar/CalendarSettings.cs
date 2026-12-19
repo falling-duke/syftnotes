@@ -23,7 +23,7 @@ public sealed class CalendarSourceSettings
 /// <summary>
 /// Calendars, as this computer knows them (calendars.json beside client.toml): the sources the student added, the
 /// calendars each one has (as last listed, so Settings shows them at once), which of those the student turned off,
-/// and the classes to record by themselves when their event starts (filled in by auto-record). Calendars run on the
+/// and what happens when an event starts (a question, or a recording for a class). Calendars run on the
 /// computer that records; the library only hears what's coming up.
 /// </summary>
 public sealed class CalendarSettings
@@ -34,9 +34,10 @@ public sealed class CalendarSettings
     /// <summary>Calendar id → shown or not, for the calendars the student switched in Settings. A calendar not here
     /// follows its source's suggestion (<see cref="CalendarInfo.Enabled"/>).</summary>
     public Dictionary<string, bool> Enabled { get; set; } = [];
-    /// <summary>The classes whose lectures start recording by themselves when their calendar event does. Kept here
-    /// for auto-record; nothing in calendars reads it.</summary>
-    public List<string> AutoRecordClasses { get; set; } = [];
+    /// <summary>When an event starts and nothing is recording, a notification offers to record it.</summary>
+    public bool AskAtStart { get; set; } = true;
+    /// <summary>An event that's for one of the library's classes records by itself when it starts.</summary>
+    public bool RecordClasses { get; set; }
     /// <summary>What went wrong the last time each source was read (source id → words for Settings); a source that
     /// read fine isn't here.</summary>
     public Dictionary<string, string> Problems { get; set; } = [];

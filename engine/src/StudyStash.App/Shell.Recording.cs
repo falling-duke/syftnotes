@@ -177,11 +177,15 @@ public static partial class Shell
             string now = live.Title.Length > 0 ? live.Title : live.ClassName.Length > 0 ? ClassNames.Display(live.ClassName) : "this recording";
             if (!await AskAsync(new ConfirmAsk($"Stop recording {now} and start {pick.Title}?", SavedSoFar, "Stop and start", "Keep recording"))) return;
             StopRecording(stay: true);
-            await StartRecordingAsync("", pick, openPage: true);
+            await StartEventAsync(pick, openPage: true);
             return;
         }
-        await StartRecordingAsync("", pick, openPage: true);
+        await StartEventAsync(pick, openPage: true);
     }
+
+    /// <summary>Records an event that's on: into the note planned for it when it has one, else a new one.</summary>
+    static Task<bool> StartEventAsync(CalendarEvent e, bool openPage) =>
+        host.PlanFor(e.Id) is { } plan ? BeginAsync(() => host.ContinueAsync(plan.Id), openPage) : StartRecordingAsync("", e, openPage);
 
     /// <summary>An event this close to its start records when it's clicked, as one that's on does; further off, its
     /// note opens and waits for it.</summary>
@@ -235,11 +239,52 @@ public static partial class Shell
         var now = DateTimeOffset.Now;
         host.ForgetEndedPlans(now);
         host.ForgetEmptyPlans(library.Note is { Planned: true } open ? open.Id : typedWaiting?.Id);
-        if (host.Recorder.Current is not null || askingForMic || host.DuePlan(now) is not { } due || !plansTried.Add(due.Id)) return;
+        if (host.Recorder.Current is not null || askingForMic) return;
+        if (host.DuePlan(now) is not { } due || !plansTried.Add(due.Id))
+        {
+            OfferStartedEvent(now);
+            return;
+        }
         bool showing = library.Note is { Planned: true } p && p.Id == due.Id && library.ShowNotePage && mainWindow?.IsVisible == true;
         string name = WorkingTitle(due);
         Program.Log($"[calendar] {due.Id}: its event started: recording");
         Run(() => StartPlanAsync(due.Id, name, showing), "StartPlan");
+    }
+
+    static readonly HashSet<string> eventsOffered = [];
+
+    /// <summary>An event has started and nothing is recording: a class records by itself when Settings → Calendars says
+    /// so, and any other event is offered, once, by a notification that stays until it's answered or too late.</summary>
+    static void OfferStartedEvent(DateTimeOffset now)
+    {
+        if (!host.Settings.SetupDone || host.StartedEvents(now).FirstOrDefault(x => !eventsOffered.Contains(x.Event.Id)) is not { } started) return;
+        var e = started.Event;
+        var wants = CalendarSettings.Load(host.Home);
+        bool record = wants.RecordClasses && started.Class is not null;
+        if (!record && !wants.AskAtStart) return;
+        eventsOffered.Add(e.Id);
+        Program.Log($"[calendar] an event started: {(record ? "recording" : "asking")}");
+        if (record)
+            Run(async () =>
+            {
+                if (await StartEventAsync(e, openPage: false)) Toast($"Recording {e.Title}", NoticeWords.ClassStarted, "Stop", () => StopRecording());
+            }, "StartEvent");
+        else
+            Notify(NoticeWords.EventStarted(e.Title, () => Run(() => RecordEventAsync(e.Id), "RecordEvent"),
+                () => host.Recorder.Current is null && DateTimeOffset.Now < e.Start + Upcoming.JustStarted && DateTimeOffset.Now < e.End));
+    }
+
+    static string? overToldFor;
+
+    /// <summary>The event being recorded ended a few minutes ago and it's still recording: said once, with Stop.</summary>
+    static void SayEventOver(Lecture live)
+    {
+        if (overToldFor == live.Id || Services.AppHost.EventOver(live, DateTimeOffset.Now) is not { } ended) return;
+        overToldFor = live.Id;
+        Notify(NoticeWords.EventOver(WorkingTitle(live), ended.ToLocalTime(), () =>
+        {
+            if (host.Recorder.Current?.Id == live.Id) StopRecording();
+        }, () => host.Recorder.Current?.Id == live.Id));
     }
 
     static async Task StartPlanAsync(string id, string name, bool openPage)

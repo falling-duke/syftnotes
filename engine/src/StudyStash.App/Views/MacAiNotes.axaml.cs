@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using StudyStash.App.ViewModels;
 
 namespace StudyStash.App.Views;
@@ -10,8 +9,6 @@ public partial class MacAiNotes : UserControl
     {
         InitializeComponent();
         AiNotesEditor.Attach(this, Editor);
-        // Drawn in this window, not a window of its own: the notes could dim with no menu to be seen over them.
-        if (RewriteButton.Flyout is PopupFlyoutBase menu) menu.Popup.ShouldUseOverlayLayer = true;
         DataContextChanged += (_, _) =>
         {
             if (DataContext is AiNotesModel m) m.CloseMenu = () => RewriteButton.Flyout?.Hide();

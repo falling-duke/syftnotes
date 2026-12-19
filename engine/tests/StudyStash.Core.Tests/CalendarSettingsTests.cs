@@ -3,7 +3,7 @@ using StudyStash.Core.Calendar;
 
 namespace StudyStash.Core.Tests;
 
-/// <summary>calendars.json: the sources, their calendars, which are shown, and auto-record's classes.</summary>
+/// <summary>calendars.json: the sources, their calendars, which are shown, and what happens when an event starts.</summary>
 public class CalendarSettingsTests
 {
     [Fact]
@@ -12,7 +12,8 @@ public class CalendarSettingsTests
         using var dir = new TempDir();
         var s = CalendarSettings.Load(dir.Path);
         Assert.Empty(s.Sources);
-        Assert.Empty(s.AutoRecordClasses);
+        Assert.True(s.AskAtStart);
+        Assert.False(s.RecordClasses); // never without being asked to
         File.WriteAllText(CalendarSettings.PathIn(dir.Path), "{ not json");
         Assert.Empty(CalendarSettings.Load(dir.Path).Sources);
     }
@@ -28,7 +29,7 @@ public class CalendarSettingsTests
             s.Enabled["ics:abc"] = false;
         });
         var json = JsonNode.Parse(File.ReadAllText(CalendarSettings.PathIn(dir.Path)))!.AsObject();
-        Assert.NotNull(json["autoRecordClasses"]);
+        Assert.NotNull(json["recordClasses"]);
         Assert.Equal("webcal://example.edu/cal.ics", json["sources"]![0]!["url"]!.GetValue<string>());
         Assert.False(json["enabled"]!["ics:abc"]!.GetValue<bool>());
         var back = CalendarSettings.Load(dir.Path);

@@ -851,7 +851,13 @@ public sealed partial class AppHost : IDisposable, IProblemSource
         if (LocalLibrary is not null) return;
         LocalLibrary = svc;
         svc.Background ??= MakeBackgroundPlan();
-        svc.Changed += () => Changed?.Invoke();
+        svc.Changed += () =>
+        {
+            Changed?.Invoke();
+            // It answers now: looked at straight away, not at the next turn of the watch (up to ten seconds in which the
+            // window said the library couldn't be reached, though it could).
+            if (svc.State is LibraryServiceState.Running or LibraryServiceState.Elsewhere) UiTasks.RunQuietly(CheckLibraryAsync, "check the library");
+        };
     }
 
     /// <summary>Start this computer's own library (Settings' Start button, after Stop or a problem): make one if there

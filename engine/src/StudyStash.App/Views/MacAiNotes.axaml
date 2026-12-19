@@ -129,7 +129,7 @@
           <TextBlock Text="Rewrite" VerticalAlignment="Center" />
         </StackPanel>
         <Button.Flyout>
-          <Flyout Placement="BottomEdgeAlignedRight" ShowMode="Standard" FlyoutPresenterClasses="bare inwindow"
+          <Flyout Placement="BottomEdgeAlignedRight" ShowMode="Standard" FlyoutPresenterClasses="bare" v:Menus.InWindow="True"
                   Opened="OnMenuOpened" Closed="OnMenuClosed">
             <ContentControl Content="{Binding Menu}">
               <ContentControl.ContentTemplate>
