@@ -2,7 +2,9 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Sockets;
+using Avalonia.Headless.XUnit;
 using StudyStash.App.Services;
+using StudyStash.App.Services.Kit;
 using StudyStash.Core;
 using StudyStash.Core.PhoneDrive;
 using StudyStash.Library;
@@ -235,6 +237,27 @@ public sealed class LibraryServiceTests
             {
                 if (!p.HasExited) p.Kill(entireProcessTree: true);
             }
+        }
+        finally { try { Directory.Delete(home, true); } catch (IOException) { } }
+    }
+
+    /// <summary>The app opened while its library was still starting: it looks at the library again the moment it
+    /// answers, not at the next turn of its watch (which isn't even running here).</summary>
+    [AvaloniaFact]
+    public async Task The_app_looks_again_as_soon_as_its_library_answers()
+    {
+        string home = TempHome();
+        var answers = new TaskCompletionSource<(string Version, bool Background)?>();
+        try
+        {
+            var svc = new LibraryService(home, ReadyConfig(home), portStatus: _ => Task.FromResult("ours"), health: _ => answers.Task, log: _ => { });
+            using var host = new AppHost(home, log: _ => { }, localLibrary: () => svc);
+            var starting = host.RefreshLocalLibraryAsync();
+            await host.CheckLibraryAsync();
+            Assert.Equal(LibraryState.Starting, host.Library);
+            answers.SetResult((Engine.Version, false));
+            await starting;
+            Assert.True(await Poll.UntilAsync(() => host.Library != LibraryState.Starting, TimeSpan.FromMilliseconds(20), TimeSpan.FromSeconds(5)));
         }
         finally { try { Directory.Delete(home, true); } catch (IOException) { } }
     }

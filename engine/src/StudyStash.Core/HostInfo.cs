@@ -162,7 +162,7 @@ public static class HostInfo
             catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException)
             {
             }
-            await Task.Delay(1000);
+            await Task.Delay(200);
         }
         return false;
     }
