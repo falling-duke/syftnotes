@@ -33,9 +33,9 @@ public class LinuxTests
         public void Dispose() => Disposed = true;
     }
 
-    static async Task<bool> Until(Func<bool> done, double seconds = 5)
+    static async Task<bool> Until(Func<bool> done)
     {
-        return await Waiting.UntilAsync(done, seconds);
+        return await Waiting.UntilAsync(done);
     }
 
     [Fact]
@@ -188,7 +188,7 @@ public class LinuxTests
         sound.Samples += s => Interlocked.Add(ref samples, s.Length);
         sound.Failed += why => failed = why;
         sound.Start();
-        Assert.True(await Until(() => samples >= 16000 / 2, 10), $"{samples} samples in 10 s");
+        Assert.True(await Until(() => samples >= 16000 / 2), $"{samples} samples");
         sound.Stop();
         Assert.Null(failed);
     }

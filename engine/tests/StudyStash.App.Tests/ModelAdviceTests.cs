@@ -40,7 +40,7 @@ sealed class FakeHardware(HardwareProfile profile) : IHardwareProbe
 
 public class ModelAdviceTests
 {
-    static readonly TimeSpan Soon = TimeSpan.FromSeconds(10);
+    static readonly TimeSpan Soon = Wait.Limit;
     const string MirrorUrl = "https://mirror.example/models";
     const string PlainPcWhy = "This PC's graphics card (AMD Radeon(TM) Graphics) has little memory of its own, so the compact model keeps up with a lecture.";
 

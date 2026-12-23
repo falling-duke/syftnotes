@@ -28,7 +28,7 @@ public class AiRewriteTests
         new Classification("Bio 110", 0.9, "ollama", "Cell membranes", ["cells"]),
         summaryMd: "Old notes about cells.", summaryModel: "qwen3:8b");
 
-    /// <summary>Waits (no more than 5s, polling) for the rewrite to reach a state the test is looking for, instead
+    /// <summary>Waits for the rewrite to reach a state the test is looking for, instead
     /// of a fixed sleep — the job runs on its own background Task.</summary>
     static async Task<RewriteInfo> UntilAsync(AiRemote remote, string id, Func<RewriteInfo, bool> matches)
     {
@@ -37,7 +37,7 @@ public class AiRewriteTests
         {
             info = await remote.RewriteAsync(id) ?? throw new InvalidOperationException("the library doesn't know /rewrite");
             return matches(info);
-        }, 5)) return info!;
+        })) return info!;
         throw new TimeoutException($"never got there — last state was '{info!.State}'");
     }
 
@@ -265,7 +265,7 @@ public class AiRewriteTests
         var rewrites1 = new Rewrites(cfg, store, new AiJobs(cfg.Home) { Providers = _ => claude, Checks = checks });
 
         rewrites1.Start("lec-1", "claude");
-        if (!await Waiting.UntilAsync(() => rewrites1.Get("lec-1").State == "ready", 5)) throw new TimeoutException("the draft never became ready");
+        if (!await Waiting.UntilAsync(() => rewrites1.Get("lec-1").State == "ready")) throw new TimeoutException("the draft never became ready");
 
         // A fresh Rewrites over the same home — as if the library had just restarted — reads the same job back.
         var rewrites2 = new Rewrites(cfg, store, new AiJobs(cfg.Home) { Checks = checks });
@@ -287,7 +287,7 @@ public class AiRewriteTests
         var rewrites1 = new Rewrites(cfg, store, new AiJobs(cfg.Home) { Providers = _ => claude, Checks = checks });
 
         rewrites1.Start("lec-1", "claude");
-        if (!await Waiting.UntilAsync(() => rewrites1.Get("lec-1").State == "working", 5)) throw new TimeoutException("never reached working");
+        if (!await Waiting.UntilAsync(() => rewrites1.Get("lec-1").State == "working")) throw new TimeoutException("never reached working");
 
         var rewrites2 = new Rewrites(cfg, store, new AiJobs(cfg.Home) { Checks = checks });
         var info = rewrites2.Get("lec-1");

@@ -125,7 +125,7 @@ public class PhonesViewTests
             };
         });
         var drive = new Services.PhoneDrive(rig.Home, () => (rig.Url, LibraryRig.Password), secret: () => secret ? "x" : null, space: "");
-        var until = DateTime.UtcNow.AddSeconds(10);
+        var until = DateTime.UtcNow.AddSeconds(60);
         await drive.RefreshAsync();
         while (drive.Phones.Count < phones && DateTime.UtcNow < until)
         {

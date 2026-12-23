@@ -257,7 +257,7 @@ public sealed class LibraryServiceTests
             Assert.Equal(LibraryState.Starting, host.Library);
             answers.SetResult((Engine.Version, false));
             await starting;
-            Assert.True(await Poll.UntilAsync(() => host.Library != LibraryState.Starting, TimeSpan.FromMilliseconds(20), TimeSpan.FromSeconds(5)));
+            Assert.True(await Poll.UntilAsync(() => host.Library != LibraryState.Starting, TimeSpan.FromMilliseconds(20), Wait.Limit));
         }
         finally { try { Directory.Delete(home, true); } catch (IOException) { } }
     }

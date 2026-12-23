@@ -74,7 +74,7 @@ public class AttachmentsViewTests
             Dispatcher.UIThread.RunJobs();
             Assert.Null(m.LectureFiles);
             Assert.False(Shows(view, "Week 3 slides.pdf"));
-            await loading.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            await loading.WaitAsync(Wait.Limit, TestContext.Current.CancellationToken);
         }
         finally
         {

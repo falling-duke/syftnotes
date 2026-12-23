@@ -318,12 +318,12 @@ public class PipelineTests
         var running = p.Start(stop.Token);
         try
         {
-            await Waiting.UntilAsync(() => p.EngineProblem is not null, 5);
+            await Waiting.UntilAsync(() => p.EngineProblem is not null);
             Assert.NotNull(p.EngineProblem);
             Assert.Equal("queued", store.Get("l1")!.Status);
             up = true;
             p.Wake();
-            await Waiting.UntilAsync(() => store.Get("l1")!.Status == "done", 5);
+            await Waiting.UntilAsync(() => store.Get("l1")!.Status == "done");
             Assert.Equal("done", store.Get("l1")!.Status);
             Assert.Null(p.EngineProblem);
         }

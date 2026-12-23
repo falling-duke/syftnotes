@@ -64,7 +64,7 @@ public class GranolaSettingsTests
     /// <summary>Lets what the page started on other threads finish and land back on the page.</summary>
     static async Task Settle(Func<bool> until)
     {
-        for (int i = 0; i < 200 && !until(); i++)
+        for (var waited = System.Diagnostics.Stopwatch.StartNew(); !until() && waited.Elapsed < Wait.Limit;)
         {
             await Task.Delay(10);
             Dispatcher.UIThread.RunJobs();

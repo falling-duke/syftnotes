@@ -94,7 +94,7 @@ public class AttachmentsModelTests
         // It keeps looking until the library has read them.
         int before = lib.Listed;
         lib.ReadAll();
-        await loading.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        await loading.WaitAsync(Wait.Limit, TestContext.Current.CancellationToken);
         Assert.False(model.Reading);
         Assert.True(lib.Listed > before);
         Assert.Equal("Your notes · 2.4 MB", model.Items[1].About);
@@ -131,7 +131,7 @@ public class AttachmentsModelTests
         Assert.Equal(("CS 101", "l1"), (lib.Sent[0].Class, lib.Sent[0].Lecture));
         Assert.True(model.Reading);
         lib.ReadAll();
-        await attaching.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        await attaching.WaitAsync(Wait.Limit, TestContext.Current.CancellationToken);
         Assert.Equal("notes.pdf", Assert.Single(model.Items).Name);
         Assert.False(model.Busy);
     }
@@ -254,7 +254,7 @@ public class AttachmentsModelTests
         var loading = model.LoadAsync();
         await Task.Delay(20, TestContext.Current.CancellationToken);
         model.Dispose();
-        await loading.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        await loading.WaitAsync(Wait.Limit, TestContext.Current.CancellationToken);
         int after = lib.Listed;
         await Task.Delay(30, TestContext.Current.CancellationToken);
         Assert.Equal(after, lib.Listed);

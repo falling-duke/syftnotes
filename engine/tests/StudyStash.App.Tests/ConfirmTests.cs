@@ -97,7 +97,7 @@ public class ConfirmTests
         Assert.True(settings.IsActive);
 
         AppWindows.Raise(library);
-        Assert.True(await Poll.UntilAsync(() => ConfirmLayer.Pick() == ConfirmLayer.For(library), TimeSpan.FromMilliseconds(20), TimeSpan.FromSeconds(5)));
+        Assert.True(await Poll.UntilAsync(() => ConfirmLayer.Pick() == ConfirmLayer.For(library), TimeSpan.FromMilliseconds(20), Wait.Limit));
         var asking = Confirm.Default.AskAsync(QuitWhileRecording.Question);
         await DialogShowingAsync(library);
 

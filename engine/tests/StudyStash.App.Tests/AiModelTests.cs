@@ -1180,7 +1180,7 @@ public class AiNotesModelTests
         var model = new AiNotesModel(lib) { Delay = (_, _) => Task.CompletedTask };
         await model.Load("lec-1", Current.Markdown, "Ollama", Current.At);
 
-        await Wait.UntilAsync(() => model.State == RewriteState.Ready, "the rewrite to be ready", TimeSpan.FromSeconds(5));
+        await Wait.UntilAsync(() => model.State == RewriteState.Ready, "the rewrite to be ready");
 
         Assert.Equal(RewriteState.Ready, model.State);
         Assert.Equal("New body.", model.ShownMarkdown);
@@ -1468,11 +1468,11 @@ public class AiNotesModelTests
         Assert.Equal(RewriteState.Rewriting, model.State);
 
         ticks.Release();
-        await Wait.UntilAsync(() => model.Offline, "offline after the failed check", TimeSpan.FromSeconds(2));
+        await Wait.UntilAsync(() => model.Offline, "offline after the failed check");
         Assert.Equal(RewriteState.Rewriting, model.State);
 
         ticks.Release();
-        await Wait.UntilAsync(() => model.State == RewriteState.Ready, "the new notes", TimeSpan.FromSeconds(2));
+        await Wait.UntilAsync(() => model.State == RewriteState.Ready, "the new notes");
         Assert.False(model.Offline);
         model.Dispose();
     }
@@ -1496,13 +1496,13 @@ public class AiNotesModelTests
         await model.Load("lec-1", "## Summary\nOld notes.", "Claude Code", "2026-09-29T09:00:00");
 
         ticks.Release();
-        await Wait.UntilAsync(() => model.Offline, "offline after the check that didn't get through", TimeSpan.FromSeconds(2));
+        await Wait.UntilAsync(() => model.Offline, "offline after the check that didn't get through");
         ticks.Release();
-        await Wait.UntilAsync(() => model.Say is not null, "the refusal said", TimeSpan.FromSeconds(2));
+        await Wait.UntilAsync(() => model.Say is not null, "the refusal said");
         Assert.False(model.Offline); // the library answered: it isn't out of reach
         ticks.Release(5);
         // Checking stopped: nobody is waiting on the next tick, so the released ticks stay unused.
-        await Wait.UntilAsync(() => ticks.CurrentCount == 5, "no more checks", TimeSpan.FromSeconds(2));
+        await Wait.UntilAsync(() => ticks.CurrentCount == 5, "no more checks");
         Assert.Equal(3, checks);
         model.Dispose();
     }
@@ -1840,7 +1840,7 @@ public class AiAccessModelTests
         model.WebOn = true;
         // FakeAiLibrary's tasks and the stubbed Delay complete synchronously, so the whole poll usually settles before
         // this line runs; the bounded wait is only a safety net if a future change makes any step genuinely async.
-        await Wait.UntilAsync(() => !model.WebChecking, "the web check to end", TimeSpan.FromSeconds(2));
+        await Wait.UntilAsync(() => !model.WebChecking, "the web check to end");
 
         Assert.Equal(2, checks);
         Assert.True(model.WebStatusOk);
@@ -1862,7 +1862,7 @@ public class AiAccessModelTests
         model.Delay = _ => Task.CompletedTask;
 
         model.WebOn = true;
-        await Wait.UntilAsync(() => !model.WebChecking, "the web check to end", TimeSpan.FromSeconds(2));
+        await Wait.UntilAsync(() => !model.WebChecking, "the web check to end");
 
         Assert.Equal(12, lib.Calls.Count(c => c == "check-web"));
         Assert.False(model.WebChecking);

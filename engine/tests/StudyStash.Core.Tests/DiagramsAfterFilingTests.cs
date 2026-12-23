@@ -284,7 +284,7 @@ public class DiagramsAfterFilingTests
         await rig.FileAsync();
         // It looked, saw notes being written, and rests: asked again on its short beat (the asks before that were the
         // first pass and the wake from filing).
-        Assert.True(await Waiting.UntilAsync(() => Volatile.Read(ref looks) >= 4, 10), "the queue never looked again");
+        Assert.True(await Waiting.UntilAsync(() => Volatile.Read(ref looks) >= 4), "the queue never looked again");
         Assert.Equal(0, rig.Claude.Designs);
         busy = false; // the notes are done, and nothing says so
         await rig.AskedAsync();
@@ -399,7 +399,7 @@ public class DiagramsAfterFilingTests
         rig.Claude.NotesText = Better;
         int designs = rig.Claude.Designs;
         rewrites.Start("lec-1", "claude");
-        await Waiting.UntilAsync(() => rewrites.Get("lec-1").State != "working", 10);
+        await Waiting.UntilAsync(() => rewrites.Get("lec-1").State != "working");
         var ready = rewrites.Get("lec-1");
         Assert.Equal("ready", ready.State);
         Assert.Equal(Better, ready.Draft!.Markdown); // the draft never waits for a diagram

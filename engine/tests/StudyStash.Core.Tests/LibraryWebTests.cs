@@ -324,7 +324,7 @@ public class LibraryWebTests
         Assert.Contains("v9.9.9 is out", settings);
         Assert.Contains("Update now", settings);
         Assert.Contains("Updating", await (await c.PostForm("/settings/update")).Content.ReadAsStringAsync());
-        await Waiting.UntilAsync(() => applied is not null, 1);
+        await Waiting.UntilAsync(() => applied is not null);
         Assert.Same(rel, applied);
 
         // An engine that can't install updates yet links to the release instead of offering a button.

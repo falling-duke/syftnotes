@@ -10,7 +10,7 @@ namespace StudyStash.App.Tests;
 
 public class ModelChoiceTests
 {
-    static readonly TimeSpan Soon = TimeSpan.FromSeconds(10);
+    static readonly TimeSpan Soon = Wait.Limit;
 
     static (WhisperModel Model, byte[] Bytes) Fake(string id)
     {
