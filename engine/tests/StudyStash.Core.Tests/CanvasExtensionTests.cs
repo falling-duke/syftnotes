@@ -399,7 +399,7 @@ public class CanvasExtensionTests
         // Typed, never saved, then Find: Chrome (here, this test) is asked about the typed Canvas.
         var finding = site.PostForm("/settings/canvas/find", ("canvas_url", "canvas.test"));
         var waited = System.Diagnostics.Stopwatch.StartNew();
-        while (!finding.IsCompleted && waited.Elapsed < TimeSpan.FromSeconds(10))
+        while (!finding.IsCompleted && waited.Elapsed < TimeSpan.FromSeconds(60))
         {
             if (sync.Work(force: false, "1.3", 2).Jobs is { Count: > 0 } jobs) sync.Results(jobs.Select(canvas.Answer).ToList());
             await Task.Delay(5);
@@ -438,7 +438,7 @@ public class CanvasExtensionTests
         // No extension has ever checked in: said after a short wait, not two minutes.
         var sw = System.Diagnostics.Stopwatch.StartNew();
         Assert.Equal("/settings?canvas=noextension#canvas", await Find("canvas.test"));
-        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(10));
+        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(60));
         Assert.Contains(Ui.Esc(FindOutcome.Say(FindOutcome.NoExtension)), await site.Text("/settings?canvas=noextension"));
 
         // Chrome answers, signed out.

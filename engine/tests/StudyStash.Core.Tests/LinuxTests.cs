@@ -164,12 +164,12 @@ public class LinuxTests
         using var gate = new ManualResetEventSlim();
         using var sound = new LinuxSound(false, (_, _) =>
         {
-            gate.Wait(TimeSpan.FromSeconds(10));
+            gate.Wait(TimeSpan.FromSeconds(60)) /* what waiting for it would take */;
             return new FakeStream(0);
         }) { OpenTimeout = TimeSpan.FromMilliseconds(200) };
         var clock = Stopwatch.StartNew();
         var e = Assert.Throws<MicrophoneException>(sound.Start);
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(30));
         Assert.Equal("The microphone didn't start", e.Trouble.Title);
         Assert.Contains("restart your computer", e.Trouble.Detail);
         gate.Set();

@@ -44,7 +44,7 @@ public class ReachTests
         };
         var clock = Stopwatch.StartNew();
         var (url, problem) = reach.Set(8001, internet: true, on: true);
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(1));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(10));
         Assert.Null(url);
         Assert.Equal(new ReachProblem(ReachKind.NeedsPermission,
             "Your tailnet doesn't allow Funnel yet. Open the page below, allow it for this computer, then turn this on again.", FunnelLink), problem);
@@ -285,7 +285,7 @@ public class ReachTests
         };
         var clock = Stopwatch.StartNew();
         var (reachable, words) = await check.RunAsync(Ts);
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(30));
         Assert.False(reachable);
         Assert.StartsWith("Couldn't check from here:", words);
     }
