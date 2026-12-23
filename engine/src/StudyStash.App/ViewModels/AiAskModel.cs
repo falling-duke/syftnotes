@@ -375,6 +375,9 @@ public sealed partial class AiAskModel : ObservableObject
     public Action? OpenSettings { get; set; }
     /// <summary>One of an answer's sources, pressed in its byline: the transcript opens at its moment.</summary>
     public Action<AskSource>? OnSource { get; set; }
+    /// <summary>The lecture's notes or title were changed as asked here: the page shows them again. Set where a lecture's page
+    /// is under this bar; without it, the chat only answers.</summary>
+    public Action? OnChanged { get; set; }
     /// <summary>Closes the "Answer with" popup once an engine is picked; the view wires this to the real flyout.</summary>
     public Action? CloseMenu { get; set; }
 
@@ -514,6 +517,7 @@ public sealed partial class AiAskModel : ObservableObject
                 // While it records the scope still says how far to look: this recording alone, its folder, everything.
                 Lecture = Scope == "lecture" ? LectureId : null,
                 Class = Scope == "class" ? ClassName : null,
+                Edit = Scope == "lecture" && live is null && OnChanged is not null,
                 History = earlier.Count > 0 ? earlier : null,
                 Chat = Place is null ? null : ChatId ?? "new",
                 Place = Place,
@@ -528,6 +532,7 @@ public sealed partial class AiAskModel : ObservableObject
             }
             turn.Answer = reply.Answer;
             turn.Sources = reply.Sources;
+            if (reply.Changed) OnChanged?.Invoke();
             turn.Engine = reply.Engine;
             Quoting(turn, reply.Quotes);
             reading = null;

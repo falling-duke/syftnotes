@@ -606,6 +606,11 @@ public static partial class Shell
         // Its conversations are kept with the lecture: the page opens on the latest, and Chats lists them all.
         ask.Place = new Core.Ai.AskPlace("lecture", note.Id, note.HasClass ? note.ClassName : null);
         ask.OnSource = s => PlaySource(s.Id ?? note.Id, s.At);
+        // Its notes or title were changed as asked in it: the page reads them again, with Undo over them.
+        ask.OnChanged = () =>
+        {
+            if (pageState.Lecture == note.Id) Run(() => ShowLectureAsync(note.Id, library.Note?.ShowTranscript == true), "ShowLecture");
+        };
         // A note in no folder has no folder to ask about.
         if (!note.HasClass) ask.OnlyScopes("lecture", "all");
         ask.NameScopes(note.Noun, note.HasClass ? note.ClassShown : null);

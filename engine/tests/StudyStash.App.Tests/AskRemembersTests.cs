@@ -64,6 +64,23 @@ public class AskRemembersTests
     }
 
     [AvaloniaFact]
+    public async Task On_a_lectures_page_it_may_change_the_notes_and_the_page_hears_when_it_did()
+    {
+        var (model, lib) = await Loaded();
+        await Ask(model, "Fix that"); // no page under it to show a change: it only answers
+        int heard = 0;
+        model.OnChanged = () => heard++;
+        await Ask(model, "What are veins?");
+        Assert.Equal(0, heard);
+        lib.OnAsk = r => new AskReply("Fixed.", [], "claude", "Claude") { Changed = true };
+        await Ask(model, "Fix that");
+        Assert.Equal(1, heard);
+        model.Scope = "all";
+        await Ask(model, "Fix that");
+        Assert.Equal([false, true, true, false], lib.AskRequests.Select(r => r.Edit));
+    }
+
+    [AvaloniaFact]
     public async Task Closing_the_card_keeps_the_conversation_and_the_next_question_carries_it_on()
     {
         var (model, lib) = await Loaded();
