@@ -246,7 +246,7 @@ public class AiConnectTests
         ConnectOutcome? done = null;
         UiTasks.Run(async () => done = await store.ConnectAsync(connect, id), "setup: connect");
 
-        Assert.True(await Poll.UntilAsync(() => done is not null, TimeSpan.FromMilliseconds(5), TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+        Assert.True(await Poll.UntilAsync(() => done is not null, TimeSpan.FromMilliseconds(5), Wait.Limit, TestContext.Current.CancellationToken));
         Assert.True(done!.Ok, done.Words);
         Assert.Equal(AiEngineState.Ready, store.For(id)!.State);
         Assert.Contains($"check:{id}", lib.Calls);

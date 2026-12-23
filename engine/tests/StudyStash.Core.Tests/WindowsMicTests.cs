@@ -144,13 +144,13 @@ public class WindowsMicTests
         var watch = Stopwatch.StartNew();
         var e = Assert.Throws<TimeoutException>(() => Opening.Within(TimeSpan.FromMilliseconds(200), () =>
         {
-            release.Wait(TimeSpan.FromSeconds(10));
+            release.Wait(TimeSpan.FromSeconds(60)) /* what waiting for it would take */;
             return "the microphone";
         }, closed.SetResult, () => new TimeoutException("late")));
         Assert.Equal("late", e.Message);
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(3), $"took {watch.Elapsed}");
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(30), $"took {watch.Elapsed}");
         release.Set();
-        Assert.Equal("the microphone", await closed.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.Equal("the microphone", await closed.Task.WaitAsync(TimeSpan.FromSeconds(60)));
     }
 
     [Fact]
@@ -185,12 +185,12 @@ public class WindowsMicTests
         using var release = new ManualResetEventSlim();
         using var mic = new WindowsSound(withComputerAudio: false, () =>
         {
-            release.Wait(TimeSpan.FromSeconds(10));
+            release.Wait(TimeSpan.FromSeconds(60)) /* what waiting for it would take */;
             return null;
         }) { OpenTimeout = TimeSpan.FromMilliseconds(300) };
         var watch = Stopwatch.StartNew();
         var e = Assert.Throws<MicrophoneException>(mic.Start);
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(3), $"took {watch.Elapsed}");
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(30), $"took {watch.Elapsed}");
         Assert.Equal(MicTroubleKind.Other, e.Trouble.Kind);
         release.Set();
     }

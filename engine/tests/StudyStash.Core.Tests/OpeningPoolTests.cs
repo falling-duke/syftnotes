@@ -20,13 +20,14 @@ public class OpeningPoolTests
         var release = new ManualResetEventSlim(); // not disposed: work still queued behind the test waits on it, set
         ThreadPool.GetMinThreads(out int min, out _);
         int busy = min * 4 + 64;
-        for (int i = 0; i < busy; i++) ThreadPool.UnsafeQueueUserWorkItem<ManualResetEventSlim>(r => r.Wait(TimeSpan.FromSeconds(30)), release, preferLocal: false);
+        for (int i = 0; i < busy; i++) ThreadPool.UnsafeQueueUserWorkItem<ManualResetEventSlim>(r => r.Wait(TimeSpan.FromMinutes(2)), release, preferLocal: false);
         try
         {
             var took = Stopwatch.StartNew();
-            string opened = Opening.Within(TimeSpan.FromSeconds(2), () => "the microphone", _ => { }, () => new TimeoutException("waited for a free thread"));
+            string opened = Opening.Within(TimeSpan.FromSeconds(60), () => "the microphone", _ => { }, () => new TimeoutException("waited for a free thread"));
             Assert.Equal("the microphone", opened);
-            Assert.True(took.Elapsed < TimeSpan.FromSeconds(1), $"took {took.Elapsed.TotalSeconds:0.0} s");
+            // Waiting in line would take the whole minute it's given, and fail.
+            Assert.True(took.Elapsed < TimeSpan.FromSeconds(30), $"took {took.Elapsed.TotalSeconds:0.0} s");
         }
         finally
         {

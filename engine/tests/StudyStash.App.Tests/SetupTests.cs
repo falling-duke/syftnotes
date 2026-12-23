@@ -748,7 +748,7 @@ public sealed class SetupTests
         check.Open(() => new FileMicrophone(wav, speed: 4));
         try
         {
-            await Wait.UntilAsync(() => check.Heard, "the mic check to hear speech", TimeSpan.FromSeconds(2));
+            await Wait.UntilAsync(() => check.Heard, "the mic check to hear speech");
             Assert.True(check.Heard);
             Assert.Equal(MicCheck.Bars, check.Levels().Length);
         }

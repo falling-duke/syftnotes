@@ -14,7 +14,13 @@ public static class Ollama
     static readonly string[] NotForText = ["embed", "whisper", "clip", "rerank"];
 
     /// <summary>One connection pool for every call. Each call sets its own time limit.</summary>
-    public static HttpClient Http { get; } = new(new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(10), ConnectCallback = ConnectAsync })
+    public static HttpClient Http { get; } = Client(LocalConnect);
+
+    /// <summary>A client that gives this computer's own addresses <paramref name="localConnect"/> each to answer.</summary>
+    internal static HttpClient Client(TimeSpan localConnect) => new(new SocketsHttpHandler
+    {
+        ConnectTimeout = TimeSpan.FromSeconds(10), ConnectCallback = (context, ct) => ConnectAsync(context, localConnect, ct),
+    })
     {
         Timeout = Timeout.InfiniteTimeSpan,
     };
@@ -23,7 +29,7 @@ public static class Ollama
     /// that isn't should be refused at once too, but Windows takes two seconds to say so, for each of localhost's two
     /// addresses, and a PC whose firewall drops the refusal never says: every look at an Ollama that isn't there (the
     /// library's settings, setup's notes step) waited four or five seconds for nothing.</summary>
-    internal static readonly TimeSpan LocalConnect = TimeSpan.FromMilliseconds(500);
+    internal static TimeSpan LocalConnect => TimeSpan.FromMilliseconds(500);
 
     /// <summary>The addresses <paramref name="host"/> is on this computer ("localhost", 127.0.0.1, ::1); null for
     /// another computer's.</summary>
@@ -35,9 +41,9 @@ public static class Ollama
     /// <summary>
     /// Connects as usual, except to this computer itself. "localhost" tries 127.0.0.1 before ::1: Ollama listens on
     /// 127.0.0.1 only, and Windows gives localhost's IPv6 address first. And each of this computer's addresses gets
-    /// <see cref="LocalConnect"/> to answer, no longer: nothing answering in that time is nothing listening.
+    /// <paramref name="localConnect"/> to answer, no longer: nothing answering in that time is nothing listening.
     /// </summary>
-    static async ValueTask<Stream> ConnectAsync(SocketsHttpConnectionContext context, CancellationToken ct)
+    static async ValueTask<Stream> ConnectAsync(SocketsHttpConnectionContext context, TimeSpan localConnect, CancellationToken ct)
     {
         var at = context.DnsEndPoint;
         if (LocalAddresses(at.Host) is not { } here)
@@ -59,7 +65,7 @@ public static class Ollama
         {
             var socket = new System.Net.Sockets.Socket(System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Tcp) { NoDelay = true };
             using var soon = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            soon.CancelAfter(LocalConnect);
+            soon.CancelAfter(localConnect);
             try
             {
                 await socket.ConnectAsync(new IPEndPoint(address, at.Port), soon.Token);

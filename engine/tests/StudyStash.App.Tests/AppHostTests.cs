@@ -201,11 +201,11 @@ public class AppHostTests
     public void Stopping_waits_for_the_work_and_happens_once()
     {
         using var home = new TempHome();
-        var host = Host(home.Path);
+        var log = new List<string>();
+        var host = Recording(home, new FakeMics(MicAccess.Allowed), log: log);
         host.Start();
-        var took = Stopwatch.StartNew();
         host.Dispose();
-        Assert.True(took.Elapsed < TimeSpan.FromSeconds(3.5), $"took {took.Elapsed}");
+        lock (log) Assert.DoesNotContain(log, l => l.Contains("still busy")); // the work ended; it wasn't given up on
         host.Dispose();
     }
 
@@ -306,7 +306,8 @@ public class AppHostTests
         using var home = new TempHome();
         string wav = Wav(home);
         // Twenty times real time: past the shortest recording that's kept (Recorder.KeepAtLeastSeconds) in a moment.
-        using var host = Recording(home, new FakeMics(MicAccess.Allowed), () => new FileMicrophone(wav, speed: 20));
+        var log = new List<string>();
+        using var host = Recording(home, new FakeMics(MicAccess.Allowed), () => new FileMicrophone(wav, speed: 20), log);
         var start = await host.RecordAsync("CS 101");
         var lecture = Assert.IsType<Lecture>(start.Lecture);
         await Wait.UntilAsync(() => host.Recorder.Recent(0) is { } r && r.Start + r.Samples.Length / (double)Sound.Rate > Recorder.KeepAtLeastSeconds + 1,
@@ -317,9 +318,8 @@ public class AppHostTests
         Assert.False(asking.IsCompleted);
 
         // What quitting does to the engine (Shell.Quit → CleanUp → the container's Dispose).
-        var took = Stopwatch.StartNew();
         host.Dispose();
-        Assert.True(took.Elapsed < TimeSpan.FromSeconds(3.5), $"took {took.Elapsed}");
+        lock (log) Assert.DoesNotContain(log, l => l.Contains("still busy")); // the work ended; it wasn't given up on
 
         Assert.Null(host.Recorder.Current);
         var saved = host.Lectures.Get(lecture.Id)!;

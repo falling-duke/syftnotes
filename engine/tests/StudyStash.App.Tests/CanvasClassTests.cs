@@ -187,7 +187,7 @@ public class CanvasClassTests
         var newRow = model.Announcements[0];
         Assert.True(newRow.New);
         newRow.OpenCommand.Execute(null);
-        await Task.Delay(20, TestContext.Current.CancellationToken); // the seen POST fires and forgets
+        await Wait.UntilAsync(() => reader is not null && !newRow.New && model.AnnouncementsNew == 0, "it to be marked seen"); // the seen POST fires and forgets
 
         Assert.NotNull(reader);
         Assert.Equal("Office hours moved this week", reader!.Title);

@@ -28,7 +28,7 @@ public class RecorderChatCloseTests
 
     static async Task WaitFor(Func<bool> done)
     {
-        for (int i = 0; i < 200 && !done(); i++)
+        for (var waited = System.Diagnostics.Stopwatch.StartNew(); !done() && waited.Elapsed < Wait.Limit;)
         {
             Dispatcher.UIThread.RunJobs();
             await Task.Delay(10, TestContext.Current.CancellationToken);

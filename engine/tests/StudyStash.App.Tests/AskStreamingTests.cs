@@ -36,7 +36,7 @@ public class AskStreamingTests
         lock (drawn) Assert.Equal("a", drawn[0]); // the first words go straight up
 
         clock.Advance(Paced.Every); // the next beat
-        Assert.True(await Poll.UntilAsync(() => { lock (drawn) return drawn[^1].Length == 100; }, TimeSpan.FromMilliseconds(2), TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+        Assert.True(await Poll.UntilAsync(() => { lock (drawn) return drawn[^1].Length == 100; }, TimeSpan.FromMilliseconds(2), Wait.Limit, TestContext.Current.CancellationToken));
         lock (drawn)
         {
             Assert.Equal(new string('a', 100), drawn[^1]); // and the latest is always drawn in the end
@@ -387,5 +387,5 @@ public class AskStreamingTests
 
     /// <summary>Lets the UI thread run until <paramref name="done"/> holds (or fails after a few seconds).</summary>
     static async Task WaitFor(Func<bool> done) =>
-        Assert.True(await Poll.UntilAsync(done, TimeSpan.FromMilliseconds(5), TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken), "waited too long");
+        Assert.True(await Poll.UntilAsync(done, TimeSpan.FromMilliseconds(5), Wait.Limit, TestContext.Current.CancellationToken), "waited too long");
 }

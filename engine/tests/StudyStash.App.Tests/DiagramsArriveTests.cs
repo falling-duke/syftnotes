@@ -65,7 +65,7 @@ public class DiagramsArriveTests
 
         landed = true;
         poll.Release();
-        await Wait.UntilAsync(() => model.DiagramsLine == "Diagrams added", "the diagrams line", TimeSpan.FromSeconds(2));
+        await Wait.UntilAsync(() => model.DiagramsLine == "Diagrams added", "the diagrams line");
         DiagramsReady.Wait(window);
         Dispatcher.UIThread.RunJobs();
         DiagramsReady.Wait(window);

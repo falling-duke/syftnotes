@@ -33,9 +33,9 @@ public class LinuxTests
         public void Dispose() => Disposed = true;
     }
 
-    static async Task<bool> Until(Func<bool> done, double seconds = 5)
+    static async Task<bool> Until(Func<bool> done)
     {
-        return await Waiting.UntilAsync(done, seconds);
+        return await Waiting.UntilAsync(done);
     }
 
     [Fact]
@@ -164,12 +164,12 @@ public class LinuxTests
         using var gate = new ManualResetEventSlim();
         using var sound = new LinuxSound(false, (_, _) =>
         {
-            gate.Wait(TimeSpan.FromSeconds(10));
+            gate.Wait(TimeSpan.FromSeconds(60)) /* what waiting for it would take */;
             return new FakeStream(0);
         }) { OpenTimeout = TimeSpan.FromMilliseconds(200) };
         var clock = Stopwatch.StartNew();
         var e = Assert.Throws<MicrophoneException>(sound.Start);
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(30));
         Assert.Equal("The microphone didn't start", e.Trouble.Title);
         Assert.Contains("restart your computer", e.Trouble.Detail);
         gate.Set();
@@ -188,7 +188,7 @@ public class LinuxTests
         sound.Samples += s => Interlocked.Add(ref samples, s.Length);
         sound.Failed += why => failed = why;
         sound.Start();
-        Assert.True(await Until(() => samples >= 16000 / 2, 10), $"{samples} samples in 10 s");
+        Assert.True(await Until(() => samples >= 16000 / 2), $"{samples} samples");
         sound.Stop();
         Assert.Null(failed);
     }

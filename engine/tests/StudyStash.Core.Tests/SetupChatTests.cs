@@ -261,7 +261,7 @@ public class SetupChatTests
 
     static async Task Eventually(Func<bool> ok)
     {
-        await Waiting.UntilAsync(ok, 10);
+        await Waiting.UntilAsync(ok);
         Assert.True(ok());
     }
 

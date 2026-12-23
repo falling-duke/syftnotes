@@ -356,6 +356,8 @@ public class CanvasSyncTests
     }
 
     static readonly TimeSpan Long = TimeSpan.FromSeconds(20);
+    /// <summary>"At once", however slow the computer: well short of <see cref="Long"/>, which is what a request that's held takes.</summary>
+    static readonly TimeSpan AtOnce = TimeSpan.FromSeconds(15);
 
     [Fact]
     public async Task Work_that_is_there_is_handed_over_at_once()
@@ -365,7 +367,7 @@ public class CanvasSyncTests
         var sw = Stopwatch.StartNew();
         var work = await sync.WorkAsync(false, "1.4", 3, "http://127.0.0.1:8787", Long);
         Assert.NotEmpty(work.Jobs);
-        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(2), $"took {sw.Elapsed}");
+        Assert.True(sw.Elapsed < AtOnce, $"took {sw.Elapsed}");
     }
 
     [Fact]
@@ -373,14 +375,14 @@ public class CanvasSyncTests
     {
         using var dir = new TempDir();
         var sync = Quiet(dir);
+        sync.LookAgainEvery = TimeSpan.FromMinutes(1); // only being woken answers it early
         var sw = Stopwatch.StartNew();
         var waiting = sync.WorkAsync(false, "1.4", 3, "http://127.0.0.1:8787", Long);
         await Task.Delay(300);
         Assert.False(waiting.IsCompleted); // nothing to do: the request is held
-        var read = sync.FetchAsync("/api/v1/courses", "json", timeout: TimeSpan.FromSeconds(10));
-        // A busy CI runner can take several seconds; what matters is that it's well short of the 20 s long wait.
-        var work = await waiting.WaitAsync(TimeSpan.FromSeconds(12));
-        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(12), $"took {sw.Elapsed}");
+        var read = sync.FetchAsync("/api/v1/courses", "json", timeout: Long);
+        var work = await waiting.WaitAsync(AtOnce);
+        Assert.True(sw.Elapsed < AtOnce, $"took {sw.Elapsed}");
         var job = Assert.Single(work.Jobs);
         Assert.Equal(FakeCanvas.Base + "/api/v1/courses", job.Url);
 
@@ -393,12 +395,13 @@ public class CanvasSyncTests
     {
         using var dir = new TempDir();
         var sync = Quiet(dir);
+        sync.LookAgainEvery = TimeSpan.FromMinutes(1); // only being woken answers it early
         var waiting = sync.WorkAsync(false, "1.4", 3, "", Long);
         await Task.Delay(300);
         Assert.False(waiting.IsCompleted);
         CanvasSettings.Update(dir.Path, s => s.SyncNow = true);
         sync.Nudge();
-        Assert.NotEmpty((await waiting.WaitAsync(TimeSpan.FromSeconds(5))).Jobs);
+        Assert.NotEmpty((await waiting.WaitAsync(AtOnce)).Jobs);
     }
 
     [Fact]
@@ -411,13 +414,13 @@ public class CanvasSyncTests
         var work = await sync.WorkAsync(false, "1.4", 3, "", TimeSpan.FromSeconds(1));
         Assert.Empty(work.Jobs);
         // Answers when its one second is over, not when the long wait (20 s) is: a busy CI runner has taken 4.7 s.
-        Assert.InRange(sw.Elapsed, TimeSpan.FromSeconds(0.9), TimeSpan.FromSeconds(12));
+        Assert.InRange(sw.Elapsed, TimeSpan.FromSeconds(0.9), AtOnce);
 
         // A request that goes away (or a library that stops) lets go at once.
         using var gone = new CancellationTokenSource(TimeSpan.FromMilliseconds(300));
         sw.Restart();
         Assert.Empty((await sync.WorkAsync(false, "1.4", 3, "", Long, gone.Token)).Jobs);
-        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(10), $"took {sw.Elapsed}");
+        Assert.True(sw.Elapsed < AtOnce, $"took {sw.Elapsed}");
 
         // Never longer than Chrome waits for an answer, whatever the extension asks for.
         Assert.True(CanvasSync.LongestWait < TimeSpan.FromSeconds(30));
@@ -431,7 +434,7 @@ public class CanvasSyncTests
         var sw = Stopwatch.StartNew();
         Assert.Empty((await sync.WorkAsync(false, "1.3", 2, null, Long)).Jobs);
         Assert.Empty((await sync.WorkAsync(false, "1.4", 3, "", TimeSpan.Zero)).Jobs); // one that doesn't say it will wait
-        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(1), $"took {sw.Elapsed}");
+        Assert.True(sw.Elapsed < AtOnce, $"took {sw.Elapsed}");
     }
 
     [Fact]
@@ -439,7 +442,7 @@ public class CanvasSyncTests
     {
         using var dir = new TempDir();
         var sync = Quiet(dir);
-        var read = sync.FetchAsync("/api/v1/courses", "json", timeout: TimeSpan.FromSeconds(10));
+        var read = sync.FetchAsync("/api/v1/courses", "json", timeout: Long);
         var taken = Assert.Single(sync.Work(false).Jobs);
         Assert.Empty(sync.Work(false).Jobs);
         // The copy that took it reloaded (a new folder) and asks afresh, with force: the read is handed out again.

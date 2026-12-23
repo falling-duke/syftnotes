@@ -449,7 +449,7 @@ public class CanvasConnectTests
 
         handler.Json(HttpMethod.Get, "/api/v2/canvas/state", "state-connected"); // Chrome loads the extension
         await watch.RefreshAsync(TestContext.Current.CancellationToken); // the library now says "connected"
-        await Task.Delay(40, TestContext.Current.CancellationToken); // Changed fires the advance without awaiting it
+        await Wait.UntilAsync(() => m.ShowPicker && m.CoursesSay?.StartsWith("Found") == true, "the courses to be found"); // Changed fires the advance without awaiting it
 
         Assert.True(m.BrowserConnected);
         Assert.False(m.WaitingForBrowser);
@@ -472,7 +472,7 @@ public class CanvasConnectTests
         await m.StartAsync(CanvasFixtures.Load<CanvasApi.State>("state-no-extension"), [], TestContext.Current.CancellationToken);
 
         await watch.RefreshAsync(TestContext.Current.CancellationToken);
-        await Task.Delay(40, TestContext.Current.CancellationToken);
+        await Wait.UntilAsync(() => m.BrowserConnected && m.Current == 3, "it to move on to the courses");
 
         Assert.True(m.BrowserConnected);
         Assert.Equal(3, m.Current);
@@ -532,7 +532,7 @@ public class CanvasConnectTests
         Assert.True(m.SignedOut);
 
         await watch.RefreshAsync(TestContext.Current.CancellationToken); // now "connected" — signed in
-        await Task.Delay(20, TestContext.Current.CancellationToken);
+        await Wait.UntilAsync(() => !m.SignedOut && m.Picker.HasCourses, "the courses to be found");
 
         Assert.False(m.SignedOut);
         Assert.Equal(3, m.Current);

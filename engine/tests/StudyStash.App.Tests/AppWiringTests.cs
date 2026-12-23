@@ -118,7 +118,7 @@ public class AppWiringTests
         Assert.True(model.OnCanvas);
     }
 
-    static Task Until(Func<bool> done) => Wait.UntilAsync(done, "it to happen", TimeSpan.FromSeconds(10));
+    static Task Until(Func<bool> done) => Wait.UntilAsync(done, "it to happen");
 
     [Fact]
     public void The_dropdown_shows_next_due_only_when_something_is()

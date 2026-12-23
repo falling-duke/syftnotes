@@ -82,7 +82,7 @@ public class AttachmentsModelTests
         lib.Kept.AddRange([Item("a", "Week 3 slides.pdf"), Item("b", "IMG_2231.png", reading: true), Item("c", "Syllabus.pdf", hasText: false, size: 830_000)]);
         using var model = new AttachmentsModel(lib, "CS 101", "l1") { PollEvery = TimeSpan.FromMilliseconds(5) };
         var loading = model.LoadAsync();
-        await Task.Delay(30, TestContext.Current.CancellationToken);
+        await Wait.UntilAsync(() => model.Items.Count == 3 && model.Reading, "the files to be listed");
         Assert.True(model.HasItems);
         Assert.Equal(["Week 3 slides.pdf", "IMG_2231.png", "Syllabus.pdf"], model.Items.Select(i => i.Name));
         Assert.Equal("Slides · 2.4 MB", model.Items[0].About);
@@ -94,7 +94,7 @@ public class AttachmentsModelTests
         // It keeps looking until the library has read them.
         int before = lib.Listed;
         lib.ReadAll();
-        await loading.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        await loading.WaitAsync(Wait.Limit, TestContext.Current.CancellationToken);
         Assert.False(model.Reading);
         Assert.True(lib.Listed > before);
         Assert.Equal("Your notes · 2.4 MB", model.Items[1].About);
@@ -126,12 +126,12 @@ public class AttachmentsModelTests
         Assert.False(model.HasItems);
 
         var attaching = model.AttachCommand.ExecuteAsync(null);
-        await Task.Delay(30, TestContext.Current.CancellationToken);
+        await Wait.UntilAsync(() => lib.Sent.Count > 0 && model.Reading, "the file to be sent");
         Assert.Equal([dir["notes.pdf"]], lib.Sent[0].Paths);
         Assert.Equal(("CS 101", "l1"), (lib.Sent[0].Class, lib.Sent[0].Lecture));
         Assert.True(model.Reading);
         lib.ReadAll();
-        await attaching.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        await attaching.WaitAsync(Wait.Limit, TestContext.Current.CancellationToken);
         Assert.Equal("notes.pdf", Assert.Single(model.Items).Name);
         Assert.False(model.Busy);
     }
@@ -254,7 +254,7 @@ public class AttachmentsModelTests
         var loading = model.LoadAsync();
         await Task.Delay(20, TestContext.Current.CancellationToken);
         model.Dispose();
-        await loading.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        await loading.WaitAsync(Wait.Limit, TestContext.Current.CancellationToken);
         int after = lib.Listed;
         await Task.Delay(30, TestContext.Current.CancellationToken);
         Assert.Equal(after, lib.Listed);

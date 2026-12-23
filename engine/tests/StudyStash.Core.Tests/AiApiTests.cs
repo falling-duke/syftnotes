@@ -276,7 +276,7 @@ public class AiApiTests
         var downloaded = await remote.DownloadAsync("ollama");
         Assert.NotNull(downloaded?.Overview);
 
-        await Waiting.UntilAsync(async () => (await remote.EnginesAsync())!.Pulling is null, 5);
+        await Waiting.UntilAsync(async () => (await remote.EnginesAsync())!.Pulling is null);
         Assert.Equal(1, checks.PullCalls);
         Assert.Null((await remote.EnginesAsync())!.Pulling);
     }

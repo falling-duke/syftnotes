@@ -157,7 +157,7 @@ public class ExamPrepPageTests
 
     static async Task Until(Func<bool> done)
     {
-        for (int i = 0; i < 300 && !done(); i++)
+        for (var waited = System.Diagnostics.Stopwatch.StartNew(); !done() && waited.Elapsed < Wait.Limit;)
         {
             await Task.Delay(10, TestContext.Current.CancellationToken);
             Dispatcher.UIThread.RunJobs();

@@ -178,7 +178,8 @@ public class AssignmentModelTests
         model.Show(CanvasFixtures.Load<CanvasApi.AssignmentDetail>("assignment-9002"));
 
         model.Files[0].OpenCommand.Execute(null);
-        await Task.Delay(50, TestContext.Current.CancellationToken); // Open fires the download without awaiting it
+        // Open fires the download without awaiting it.
+        await Wait.UntilAsync(() => { lock (log) return log.Any(e => e.What == "OpenFile"); }, "the file to open");
 
         string dest = System.IO.Path.Combine(home.Path, "cache", "canvas", "CS 101", "Problem set 4", "ps4-answers.pdf");
         Assert.True(System.IO.File.Exists(dest));

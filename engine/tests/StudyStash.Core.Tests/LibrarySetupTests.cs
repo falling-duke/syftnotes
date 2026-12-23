@@ -62,7 +62,7 @@ public class LibrarySetupTests
 
     static async Task<JsonObject> Json(HttpResponseMessage r) => (JsonObject)JsonNode.Parse(await r.Content.ReadAsStringAsync())!;
 
-    static async Task<JobView> Settle(LibrarySetup s, string name, int timeoutMs = 5000)
+    static async Task<JobView> Settle(LibrarySetup s, string name, int timeoutMs = 60_000)
     {
         for (int waited = 0; waited < timeoutMs; waited += 20)
         {
@@ -212,7 +212,6 @@ public class LibrarySetupTests
         await Post(c, "/api/library", new { name = "L", password = "long enough", folder = dir["n"], port = "8793" });
         Assert.Equal("Downloading gemma4:e4b.", (await Json(await Post(c, "/api/models", new { summary = "gemma4:e4b" })))["message"].S());
         Assert.Equal("Downloaded gemma4:e4b.", (await Settle(s, "pull")).Note);
-        await Task.Delay(50);
         Assert.Contains("answered", (await Settle(s, "try")).Note);
         var jobs = (await Json(await c.Get("/api/state")))["jobs"]!;
         Assert.Equal((2L, 2L), (jobs["pull"]!["done"]!.GetValue<long>(), jobs["pull"]!["total"]!.GetValue<long>()));

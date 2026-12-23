@@ -122,7 +122,7 @@ public class WhiteboardPhotosTests
             await using var site = await Site(cfg, store, jobs);
             var remote = new AiRemote("http://localhost", "pw", site.Client);
             await remote.RewriteStartAsync("lec-1", engine);
-            await Waiting.UntilAsync(() => ai.Requests.Count > 0, 5);
+            await Waiting.UntilAsync(() => ai.Requests.Count > 0);
             var request = Assert.Single(ai.Requests);
             Assert.Contains("at 12:34", request.Prompt);
             Assert.Contains("id ph1", request.Prompt);

@@ -533,7 +533,7 @@ public class AttachmentsApiTests
         var first = await Listed("n2");
         Assert.True(first.ContainsKey("slides"));
         Assert.Null(first["slides"]);
-        for (var until = DateTime.UtcNow.AddSeconds(10); store.AttachmentPages("old") is null && DateTime.UtcNow < until;) await Task.Delay(20);
+        for (var until = DateTime.UtcNow.AddSeconds(60); store.AttachmentPages("old") is null && DateTime.UtcNow < until;) await Task.Delay(20);
         Assert.Equal(deck, store.AttachmentPages("old"));
 
         var slides = ((JsonArray)(await Listed("n2"))["slides"]!).Select(s => (JsonObject)s!).ToList();
@@ -567,7 +567,7 @@ public class AttachmentsApiTests
         store.AddAttachment(new Attachment("moved", "Rivers.pptx", "Rivers.pptx", "BIO 110", "n3", 100, PptxType, "2026-09-03T00:00:00Z", "words", Attachment.Read));
         Assert.Null((await Listed("n3"))["slides"]);
         store.SetClass("n3", "CS 101");
-        for (var until = DateTime.UtcNow.AddSeconds(10); ; await Task.Delay(20))
+        for (var until = DateTime.UtcNow.AddSeconds(60); ; await Task.Delay(20))
         {
             var kept = store.AttachmentPages("moved");
             Assert.True(kept is null || kept.Count > 0, "a file that wasn't there must not be kept as a deck with no pages");

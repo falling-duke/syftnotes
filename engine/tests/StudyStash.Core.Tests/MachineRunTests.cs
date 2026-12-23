@@ -34,7 +34,7 @@ public class MachineRunTests
         var (exe, args) = OperatingSystem.IsWindows()
             ? ("powershell.exe", new[] { "-NoProfile", "-Command", $"[Console]::Out.Write('a' * {size})" })
             : ("/bin/sh", new[] { "-c", $"head -c {size} /dev/zero | tr '\\0' a" });
-        var r = Machine.Run(exe, args, TimeSpan.FromSeconds(20));
+        var r = Machine.Run(exe, args, TimeSpan.FromSeconds(60)); // (starting PowerShell alone has taken a CI runner 20)
 
         Assert.NotNull(r);
         Assert.Equal(size, r.Stdout.Trim().Length);
