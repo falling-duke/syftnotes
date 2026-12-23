@@ -135,7 +135,7 @@ public class CanvasSettingsTests
         var hist210 = model.Courses[3];
         var choice = Assert.Single(hist210.Choices, c => c.Id == "4204");
         hist210.PickCommand.Execute(choice);
-        await Task.Delay(20, TestContext.Current.CancellationToken); // Pick fires the save-and-reload without awaiting it
+        await Wait.UntilAsync(() => fake.Requests.ToArray().Any(r => r.Method == "POST"), "the course to be saved"); // Pick fires the save-and-reload without awaiting it
 
         var sent = Assert.Single(fake.Requests, r => r.Method == "POST" && r.Path == "/api/v2/canvas");
         Assert.Equal("{\"courses\":{\"HIST 210\":4204}}", sent.Body);
@@ -149,7 +149,7 @@ public class CanvasSettingsTests
         await model.LoadAsync(TestContext.Current.CancellationToken);
 
         model.Courses[2].TryAgainCommand.Execute(null); // CALC II, the one that failed
-        await Task.Delay(20, TestContext.Current.CancellationToken);
+        await Wait.UntilAsync(() => fake.Requests.ToArray().Any(r => r.Method == "POST"), "the class to be scouted");
 
         var sent = Assert.Single(fake.Requests, r => r.Method == "POST" && r.Path == "/api/v2/canvas/scout");
         Assert.Equal("{\"class\":\"CALC II\"}", sent.Body);
