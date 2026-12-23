@@ -94,6 +94,9 @@ public sealed record AskRequest(string Question)
     /// <see cref="AskReply.Chat"/>.</summary>
     public string? Chat { get; init; }
     public AskPlace? Place { get; init; }
+    /// <summary>A request in the chat to change <see cref="Lecture"/>'s notes or title is carried out (<see cref="AskEdits"/>): the
+    /// app's chat on a lecture's page, which shows the change with Undo. A library too old to know it only answers.</summary>
+    public bool Edit { get; init; }
     /// <summary>What the library knows that isn't in the notes, said to the AI with every question: today's date, the
     /// Due list and today's and tomorrow's calendar (LibraryWeb.AskAgenda). Never sent by the app; the library sets it.</summary>
     [System.Text.Json.Serialization.JsonIgnore] public string? Agenda { get; init; }
@@ -152,6 +155,10 @@ public sealed record AskReply(string Answer, List<AskSource> Sources, string Eng
     /// <summary>How many of the conversation's earlier turns went to the AI with this question (the most recent ones;
     /// 0 for none). Null from a library too old to remember a conversation: it answered the question on its own.</summary>
     public int? Remembered { get; init; }
+    /// <summary>The lecture's notes or title were changed, as the answer says: the page shows them again.</summary>
+    public bool Changed { get; init; }
+    /// <summary>The change worked out, for the library to save before it answers. Never sent.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public AskEdit? Edit { get; init; }
     /// <summary>The kept conversation this turn is in now (a new one's id when it started one). Null from a library too
     /// old to keep chats.</summary>
     public string? Chat { get; init; }

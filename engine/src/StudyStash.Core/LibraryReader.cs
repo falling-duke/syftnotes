@@ -276,10 +276,12 @@ public sealed partial class LibraryReader(Config cfg, Store store)
     /// what the answering AI is given: <see cref="AskMemory.For"/>). Its search reads the previous question too, and the
     /// passages the previous answer drew on are read again, so "explain that more simply" is about the same thing; the
     /// AI reads the turns before the question. The answer says how many went with it ("remembered").</para>
+    /// <para>With an <paramref name="editor"/>, a request to change the lecture's notes or title is worked out too, and comes
+    /// back as "edit" (<see cref="AskEdits"/>) for the caller to save.</para>
     /// </summary>
     public async Task<JsonObject> AskAsync(string question, string? lectureId = null, string? className = null,
         string? liveTranscript = null, string liveTitle = "This lecture", AskChatFn? chat = null, IReadOnlyList<AskTurn>? earlier = null,
-        string? agenda = null, string? liveClass = null, WholeReading? whole = null)
+        string? agenda = null, string? liveClass = null, WholeReading? whole = null, AskEdits.Editor? editor = null)
     {
         earlier ??= [];
         // What it's about, by the folder it's in: an AI told "lecture" calls a work meeting one.
@@ -350,6 +352,8 @@ public sealed partial class LibraryReader(Config cfg, Store store)
                 "Do all of what's asked, at the length it needs, in Markdown (short headings, bullets and checkboxes where they fit). "
                 + (all ? "The sources are the whole recording, in order: read every one, to the end. " : ""));
         if (quoting) prompt.Append(AskQuotes.Instructions).Append('\n');
+        var editable = editor is not null && whole is null && !live && lectureId is not null ? Store.Get(lectureId) : null;
+        if (editable is not null) prompt.Append(AskEdits.Instructions).Append('\n');
         if (!string.IsNullOrWhiteSpace(agenda))
             prompt.Append("Also below, from the student's own Canvas and calendar, always up to date: today's date and what's due and coming up. ")
                 .Append("For a question about what's due, deadlines, dates or what's on, answer from this, with the day and time; ")
@@ -380,13 +384,26 @@ public sealed partial class LibraryReader(Config cfg, Store store)
                 .Append("or \"the second one\", work out from the conversation what it means, and don't repeat an earlier answer.\n");
         }
         prompt.Append("Question: ").Append(question.Trim());
-        string text = await (chat ?? OllamaAsk)(prompt.ToString(), quoting ? AskQuotes.Schema(AnswerSchema) : AnswerSchema);
+        var schema = quoting ? AskQuotes.Schema(AnswerSchema) : AnswerSchema;
+        string text = await (chat ?? OllamaAsk)(prompt.ToString(), editable is null ? schema : AskEdits.Schema(schema));
         string answer;
         List<int> used;
         var quotes = new List<string>();
         try
         {
             var data = ParseAnswer(text);
+            if (editable is not null && data?["change"] is JsonValue wants && wants.TryGetValue(out bool change) && change)
+            {
+                // With no notes written for it, what the student typed is what the page shows: the change is to that, marked as theirs.
+                string kept = editable.SummaryMd ?? "", typed = kept.Trim().Length > 0 ? "" : Summarize.Typed(Store.Meeting(editable));
+                var (said, edit) = await AskEdits.WorkOutAsync(editor!, question, Title(editable), typed.Length > 0 ? Summarize.KeepTyped(typed, typed) : kept, Notes.Fingerprint(kept), earlier,
+                    [.. picked.Where(x => x.Passage.Kind != Passage.NotesKind).Select(x => x.Passage.Text)], ParseAnswer);
+                return new JsonObject
+                {
+                    ["answer"] = said, ["sources"] = sources, ["remembered"] = earlier.Count,
+                    ["edit"] = edit is null ? null : new JsonObject { ["notes"] = edit.Notes, ["based_on"] = edit.BasedOn, ["title"] = edit.Title },
+                };
+            }
             answer = Py.Strip(MathText.RepairJsonEscapes(Py.AsString(data?["answer"]) ?? ""));
             used = (data?["sources"] as JsonArray ?? []).Select(n => n is JsonValue v && v.TryGetValue(out int k) ? k : 0).ToList();
             if (quoting) quotes = AskQuotes.Clean(data?["quotes"]);

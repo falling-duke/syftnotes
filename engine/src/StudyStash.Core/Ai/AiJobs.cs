@@ -970,7 +970,7 @@ public sealed class AiJobs(string home, Func<string>? ollamaHost = null)
             Action<string>? written = answerSoFar is null ? null : raw =>
             {
                 timer.CancelAfter(Timeout.InfiniteTimeSpan); // it's answering: from here it has as long as it needs
-                if (AskAnswer.SoFar(raw) is { Length: > 0 } now && now != shown)
+                if (!AskEdits.Wanted(raw) && AskAnswer.SoFar(raw) is { Length: > 0 } now && now != shown)
                 {
                     shown = now;
                     answerSoFar(now);
@@ -984,9 +984,21 @@ public sealed class AiJobs(string home, Func<string>? ollamaHost = null)
                 int room = Core.Summarize.TranscriptBudget(context > 0 ? context : 200_000) - 4000 - question.Length - earlier.Sum(t => t.Question.Length + t.Answer.Length);
                 whole = new LibraryReader.WholeReading(Math.Max(4000, room), AskWith(who, model, timer.Token, context: context));
             }
+            AskEdits.Editor? editor = null;
+            if (request.Edit && !job)
+            {
+                // The free AI's model holds only so much: the call is given room for the notes and what it writes back.
+                int size = who == "ollama" ? await Core.Summarize.ContextSizeAsync(cfg, model, Providers is null ? null : (_, _) => Task.FromResult<int?>(null)) : 0;
+                var write = AskWith(who, model, timer.Token, noted: said => note = said, context: size);
+                editor = new AskEdits.Editor(Core.Summarize.TranscriptBudget(size > 0 ? size : 200_000), (prompt, schema) =>
+                {
+                    timer.CancelAfter(PromptTimeout); // it has answered once, and this is more to write than an answer
+                    return write(prompt, schema);
+                });
+            }
             var answer = await reader.AskAsync(question, request.Lecture, request.Class, request.Live,
                 request.LiveTitle is { Length: > 0 } t ? t : "This lecture", AskWith(who, model, timer.Token, written, said => note = said, context), earlier,
-                request.Agenda, request.Class ?? request.Place?.Class, whole);
+                request.Agenda, request.Class ?? request.Place?.Class, whole, editor);
             Record(who, true, "");
             if (answer["remembered"] is JsonValue rv && rv.TryGetValue(out int n)) remembered = n;
             return answer;
@@ -1047,6 +1059,7 @@ public sealed class AiJobs(string home, Func<string>? ollamaHost = null)
         {
             Asked = asked, AskedName = Engines.Name(asked), FellBack = fellBack, Why = why, Remembered = remembered,
             Quotes = AskQuotes.Clean(result["quotes"]),
+            Edit = result["edit"] is JsonObject edit ? new AskEdit(Py.AsString(edit["notes"]), Py.AsString(edit["based_on"]) ?? "", Py.AsString(edit["title"])) : null,
         };
     }
 }

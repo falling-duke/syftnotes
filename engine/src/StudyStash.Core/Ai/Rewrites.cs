@@ -288,15 +288,16 @@ public sealed class Rewrites(Config cfg, Store store, AiJobs ai, Action<string>?
     /// is. Refuses empty notes (400); while the pipeline is writing this lecture's notes (409); and, with
     /// <paramref name="basedOn"/> given, when the notes are no longer the ones the edit started from (412: their
     /// diagrams arrived, another device changed them, or their summary was edited in the note file itself, which
-    /// makes those the notes), so the student chooses rather than undoing that unseen.</summary>
-    public RewriteInfo Edit(string id, string markdown, string? basedOn = null)
+    /// makes those the notes), so the student chooses rather than undoing that unseen. <paramref name="kind"/>: what made
+    /// the edit, when it was the lecture's chat.</summary>
+    public RewriteInfo Edit(string id, string markdown, string? basedOn = null, string kind = NotesChangeKind.Edit)
     {
         var row = Require(id);
         markdown = Py.Strip(markdown.ReplaceLineEndings("\n"));
         if (markdown.Length == 0) throw new RewriteRefusedException(400, "the notes are empty.");
         lock (gate)
         {
-            switch (store.EditNotes(id, markdown, basedOn))
+            switch (store.EditNotes(id, markdown, basedOn, kind: kind))
             {
                 case NotesEdited.Gone:
                     throw new RewriteRefusedException(404, "there's no lecture with that id.");

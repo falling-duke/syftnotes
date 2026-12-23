@@ -30,7 +30,7 @@ public class CanvasApiTests
     }
 
     /// <summary>A synced library: all four of the design's classes, through a real sync against fixtures.</summary>
-    static async Task<(TempDir Dir, TestSite Site, Func<DateTimeOffset> Now)> SyncedAsync()
+    static async Task<(TempDir Dir, TestSite Site, Func<DateTimeOffset> Now)> SyncedAsync(TimeSpan? looksAgainEvery = null)
     {
         var dir = new TempDir();
         var now = FakeCanvas.DesignNow;
@@ -43,6 +43,7 @@ public class CanvasApiTests
             .Json("/api/v1/courses/4204/assignments", "hist210-assignments.json").Json("/api/v1/courses/4204/students/submissions", "[]")
             .Json("/api/v1/courses/4204/modules", "[]").Json("/api/v1/courses/4204/discussion_topics", "[]");
         Assert.True(canvas.Run(sync));
+        if (looksAgainEvery is { } every) sync.LookAgainEvery = every;
         var (cfg, store, options) = LibraryFor(dir, sync);
         var site = await TestSite.StartAsync(b => LibraryWeb.Build(b, cfg, store, new Pipeline(cfg, store, log: _ => { }), options));
         return (dir, site, () => now);
@@ -501,7 +502,10 @@ public class CanvasApiTests
     [Fact]
     public async Task A_waiting_extension_is_answered_as_soon_as_someone_asks_for_a_sync()
     {
-        var (dir, site, _) = await SyncedAsync();
+        var (dir, site, _) = await SyncedAsync(looksAgainEvery: TimeSpan.FromMinutes(1));
+        // The library doesn't look again by itself here: only being woken answers a held request before its 20 seconds are
+        // up. So "at once" is well under those 20, however slow the computer running this is.
+        var atOnce = TimeSpan.FromSeconds(15);
         await using var _1 = site;
         using var _2 = dir;
         string key = CanvasSettings.ExtensionKey(dir.Path);
@@ -510,9 +514,9 @@ public class CanvasApiTests
 
         // Just synced: an extension from before 1.4 is told "nothing" at once, as always.
         var sw = Stopwatch.StartNew();
-        var old = JsonNode.Parse(await (await Ask("v=1.3&p=2")).Content.ReadAsStringAsync())!;
+        var old = JsonNode.Parse(await (await Ask("v=1.3&p=2&wait=20")).Content.ReadAsStringAsync())!;
         Assert.Empty(old["jobs"]!.AsArray());
-        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(2), $"took {sw.Elapsed}");
+        Assert.True(sw.Elapsed < atOnce, $"took {sw.Elapsed}");
 
         // A 1.4 copy waits; "Sync now" in the app answers it with the sync's first reads.
         sw.Restart();
@@ -520,9 +524,9 @@ public class CanvasApiTests
         await Task.Delay(300);
         Assert.False(held.IsCompleted);
         Assert.True((await PostAsync(site, "/api/v2/canvas", """{"sync":true}""")).IsSuccessStatusCode);
-        var work = JsonNode.Parse(await (await held.WaitAsync(TimeSpan.FromSeconds(10))).Content.ReadAsStringAsync())!;
+        var work = JsonNode.Parse(await (await held.WaitAsync(atOnce)).Content.ReadAsStringAsync())!;
         Assert.NotEmpty(work["jobs"]!.AsArray());
         Assert.Equal(3, work["p"]!.GetValue<int>());
-        Assert.True(sw.Elapsed < TimeSpan.FromSeconds(5), $"took {sw.Elapsed}");
+        Assert.True(sw.Elapsed < atOnce, $"took {sw.Elapsed}");
     }
 }

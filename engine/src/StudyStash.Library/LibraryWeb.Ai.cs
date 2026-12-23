@@ -98,7 +98,7 @@ public sealed partial class LibraryWeb
                 var reply = await Jobs.AskAsync(request, Reader, cfg, ctx.RequestAborted, SoFar);
                 if (EndsNow())
                 {
-                    reply = Kept(chat, request.Question, reply);
+                    reply = Kept(chat, request.Question, Saved(request, reply));
                     FreeTheChat();
                 }
                 lines.Writer.TryWrite(new JsonObject { ["kind"] = "done", ["reply"] = JsonSerializer.SerializeToNode(reply, AiRemote.Options) });
@@ -140,6 +140,34 @@ public sealed partial class LibraryWeb
             KeepStopped();
         }
         await asking;
+    }
+
+    /// <summary>The change an answer worked out, saved: the notes as a version of their own (so Undo and History have it), then
+    /// the title. The answer already says it's done, so one that couldn't be saved says that instead.</summary>
+    AskReply Saved(AskRequest request, AskReply reply)
+    {
+        if (reply.Edit is not { } edit || request.Lecture is not { } id) return reply;
+        bool saved = false;
+        if (edit.Notes is { } notes)
+            try
+            {
+                Rewrites.Edit(id, notes, edit.BasedOn, NotesChangeKind.Chat);
+                saved = true;
+            }
+            catch (RewriteRefusedException e)
+            {
+                return reply with
+                {
+                    Answer = e.Status == 412 ? "The notes changed while I was working on them, so I left them as they are now. Ask me again to change these."
+                        : $"I couldn't save that, so nothing was changed: {e.Message}",
+                };
+            }
+        if (edit.Title is not { } title) return reply with { Changed = saved };
+        string was = store.Get(id) is { } row ? FirstOf(row.LectureTitle, row.Title) : "";
+        // (Undo takes the notes back, not the title: the answer keeps the old one, to ask for.)
+        return store.SetTitle(id, title) == Store.Renamed.Done
+            ? reply with { Changed = true, Answer = reply.Answer + (was.Length > 0 ? $"\n\nThe title was “{was}”." : "") }
+            : reply with { Changed = saved, Answer = saved ? "I changed the notes, but the title couldn't be changed right now." : "The title couldn't be changed right now." };
     }
 
     /// <summary>A turn answered, kept in its chat (when it's in one), and the reply saying which.</summary>
@@ -357,6 +385,7 @@ public sealed partial class LibraryWeb
                 Lecture = Str(body, "lecture"), Class = Str(body, "class"), Engine = Str(body, "engine"),
                 Live = Str(body, "live"), LiveTitle = Str(body, "live_title"), History = AskHistory(body?["history"]),
                 Agenda = AskAgenda(Str(body, "class")), Place = AskPlaceIn(body),
+                Edit = body?["edit"] is JsonValue editing && editing.TryGetValue(out bool mayEdit) && mayEdit,
             };
             // A kept chat: the turns before this one come from it, and this one is kept in it. One turn at a time: a
             // question in a chat that's still answering one (asked on another device) waits its turn.
@@ -374,7 +403,7 @@ public sealed partial class LibraryWeb
                 }
                 try
                 {
-                    return AiJson(Kept(chat, question, await Jobs.AskAsync(request, Reader, cfg, ctx.RequestAborted)));
+                    return AiJson(Kept(chat, question, Saved(request, await Jobs.AskAsync(request, Reader, cfg, ctx.RequestAborted))));
                 }
                 catch (Exception e) when (e is HttpRequestException or TimeoutException or InvalidOperationException or InvalidDataException)
                 {

@@ -357,6 +357,7 @@ public static partial class AiWords
         NotesChangeKind.App => $"Notes replaced by {Who(by)}",
         NotesChangeKind.Paste => "Notes pasted from a chat",
         NotesChangeKind.Edit => "Your edit saved",
+        NotesChangeKind.Chat => "Notes changed from the chat",
         NotesChangeKind.Restore => "Earlier notes put back",
         NotesChangeKind.Undo => "Undone",
         NotesChangeKind.Redo => "Redone",
@@ -375,6 +376,7 @@ public static partial class AiWords
     {
         NotesChangeKind.Paste => "Pasted from a chat",
         NotesChangeKind.Edit => "Your edit",
+        NotesChangeKind.Chat => "Changed from the chat",
         NotesChangeKind.Restore => "Put back",
         NotesChangeKind.Undo => "Undo",
         NotesChangeKind.Redo => "Redo",

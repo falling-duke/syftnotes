@@ -17,6 +17,8 @@ public static class NotesChangeKind
     public const string Paste = "paste";
     /// <summary>The student's edit (Edit, then Save).</summary>
     public const string Edit = "edit";
+    /// <summary>Changed by the AI, as the student asked in the lecture's chat (<see cref="Ai.AskEdits"/>).</summary>
+    public const string Chat = "chat";
     /// <summary>A version chosen in History, put back.</summary>
     public const string Restore = "restore";
     /// <summary>Undo: the version before, put back.</summary>
