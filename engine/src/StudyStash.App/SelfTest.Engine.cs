@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using StudyStash.Core;
+using StudyStash.Library;
 
 namespace StudyStash.App;
 
@@ -41,7 +42,7 @@ public sealed class SelfTestEngine : IAsyncDisposable
 
     public static async Task<SelfTestEngine> StartAsync(string modelPath)
     {
-        var builder = WebApplication.CreateSlimBuilder();
+        var builder = WebServer.CreateBuilder();
         builder.Logging.ClearProviders();
         WebHostBuilderKestrelExtensions.ConfigureKestrel(builder.WebHost, k => k.Listen(IPAddress.Loopback, 0));
         var web = builder.Build();

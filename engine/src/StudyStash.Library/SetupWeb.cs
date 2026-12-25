@@ -290,7 +290,7 @@ public static class SetupWeb
         Directory.CreateDirectory(s.Home);
         Py.WriteText(portFile, port.ToString(System.Globalization.CultureInfo.InvariantCulture));
         string url = $"http://127.0.0.1:{port}/?t={AppPage.Token(s.Home)}";
-        var builder = WebApplication.CreateSlimBuilder();
+        var builder = WebServer.CreateBuilder();
         builder.Logging.ClearProviders();
         builder.WebHost.ConfigureKestrel(k => k.Listen(IPAddress.Loopback, port));
         var app = Build(builder, s, port);

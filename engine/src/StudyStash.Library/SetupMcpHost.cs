@@ -54,7 +54,7 @@ public sealed class SetupMcpHost : IAsyncDisposable
     {
         byte[] raw = RandomNumberGenerator.GetBytes(32);
         string token64 = Convert.ToBase64String(raw).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        var builder = WebApplication.CreateSlimBuilder();
+        var builder = WebServer.CreateBuilder();
         builder.Logging.ClearProviders();
         builder.WebHost.ConfigureKestrel(k => k.Listen(IPAddress.Loopback, 0));
         builder.Services.AddMcpServer(o =>

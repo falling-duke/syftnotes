@@ -394,6 +394,28 @@ public class PhoneDriveTests
     }
 
     [Fact]
+    public async Task A_trouble_that_goes_on_is_logged_once_not_every_round()
+    {
+        int asked = 0;
+        var said = new List<string>();
+        using var stop = new CancellationTokenSource();
+        // No library to copy from: every round of the copy fails the same way.
+        var link = new DriveLink(new FakeDrive(), new LibraryCalls(() =>
+        {
+            Interlocked.Increment(ref asked);
+            return null;
+        }), () => ("laptop-1", "Joey's MacBook Air", "0.18.1"), log: l => { lock (said) said.Add(l); }) { Times = Quick };
+        var running = link.RunAsync(stop.Token);
+
+        // Each round asks for nine lists, so this is several rounds.
+        await Until(() => Volatile.Read(ref asked) > 40, "several rounds to fail");
+
+        lock (said) Assert.Single(said, l => l.Contains("HttpRequestException"));
+        stop.Cancel();
+        await running;
+    }
+
+    [Fact]
     public async Task Disconnect_stops_everything_empties_the_folder_and_forgets_the_account()
     {
         await using var rig = await LibraryRig.StartAsync();

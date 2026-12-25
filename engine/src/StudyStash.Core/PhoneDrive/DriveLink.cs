@@ -51,6 +51,8 @@ public sealed record DriveTimes
     public TimeSpan Write { get; init; } = TimeSpan.FromSeconds(1);
     /// <summary>How often the link's own old files (answers, blobs a day old) are looked for.</summary>
     public TimeSpan Clean { get; init; } = TimeSpan.FromMinutes(10);
+    /// <summary>A trouble that goes on (offline, say) is logged again only this often.</summary>
+    public TimeSpan LogAgain { get; init; } = TimeSpan.FromHours(1);
     /// <summary>The loops' heartbeat.</summary>
     public TimeSpan Tick { get; init; } = TimeSpan.FromMilliseconds(250);
     /// <summary>Lectures looked at again each round whatever their list entry says (a note edited by hand), in turn.</summary>
@@ -107,6 +109,8 @@ public sealed partial class DriveLink
     readonly Dictionary<string, (string Id, DateTimeOffset Made)> blobs = new(StringComparer.Ordinal);
     bool laptopDirty = true;
     DateTimeOffset laptopWritten = DateTimeOffset.MinValue;
+    /// <summary>When each trouble was last logged: the loops meet the same one every few seconds while it lasts.</summary>
+    readonly Dictionary<string, DateTimeOffset> logged = new(StringComparer.Ordinal);
     readonly SemaphoreSlim laptopWriting = new(1, 1);
     readonly SemaphoreSlim requests = new(4, 4);
     readonly List<Task> working = [];
@@ -232,7 +236,14 @@ public sealed partial class DriveLink
             Say(g.Message);
             return;
         }
-        log($"[drive] {e.GetType().Name}: {(e is DriveException or GoogleException ? e.Message : "the library or Drive didn't answer")}");
+        string line = $"[drive] {e.GetType().Name}: {(e is DriveException or GoogleException ? e.Message : "the library or Drive didn't answer")}";
+        bool say;
+        lock (gate)
+        {
+            say = !logged.TryGetValue(line, out var at) || now() - at >= Times.LogAgain;
+            if (say) logged[line] = now();
+        }
+        if (say) log(line);
         if (e is DriveException or GoogleException) Say("Can't reach Google Drive right now. Your phone gets your newest notes once it can.");
     }
 
