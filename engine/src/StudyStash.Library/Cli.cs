@@ -253,7 +253,7 @@ public static class Cli
             var designing = diagrams.Start(stop.Token);
             var signedIn = KeepSignInsChecked(ai, () => cfg.OllamaEnabled, stop.Token);
             Task updating = Task.CompletedTask;
-            var builder = WebApplication.CreateSlimBuilder();
+            var builder = WebServer.CreateBuilder();
             builder.Logging.ClearProviders();
             builder.WebHost.ConfigureKestrel(k => k.Listen(
                 IPAddress.TryParse(cfg.WebHost, out var ip) ? ip : IPAddress.Any, cfg.WebPort, o => o.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1));
@@ -293,7 +293,7 @@ public static class Cli
             await app.StartAsync(stop.Token);
             phone.Start();
             // Claude's door: MCP and its sign-in, on this computer only; Tailscale Serve or Funnel passes it on when that's on.
-            var claudeBuilder = WebApplication.CreateSlimBuilder();
+            var claudeBuilder = WebServer.CreateBuilder();
             claudeBuilder.Logging.ClearProviders();
             claudeBuilder.WebHost.ConfigureKestrel(k => ClaudeWeb.ListenHere(k, ClaudeWeb.PortFor(cfg)));
             var claude = ClaudeWeb.Build(claudeBuilder, cfg, new LibraryReader(cfg, store), access, canvas, fileIndex, tries);
