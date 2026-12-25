@@ -929,10 +929,22 @@ public sealed partial class Store : IDisposable
                 sql += " AND COALESCE(date, '') < ?";
                 args.Add(before);
             }
-            // Picked by id first: only the ones asked for are read whole, transcripts and all.
-            if (limit is > 0) sql += $" ORDER BY date DESC, title LIMIT {limit.Value}";
-            return Rows($"SELECT * FROM notes WHERE id IN ({sql}) ORDER BY date DESC, title", [.. args]);
+            sql += " ORDER BY date DESC, title";
+            if (limit is > 0) sql += $" LIMIT {limit.Value}";
+            return InOrder(sql, [.. args]);
         }
+    }
+
+    /// <summary>The lectures <paramref name="ids"/> picks, in its order: sorted by id, and only then read whole. Sorted
+    /// whole, SQLite wrote every transcript to a temporary file each time a list was asked for (every 15 seconds for the
+    /// phone's copy: 34 GB in 16 hours).</summary>
+    List<NoteRow> InOrder(string ids, params object?[] args)
+    {
+        var picked = new List<string>();
+        using (var cmd = Command(ids, args))
+        using (var r = cmd.ExecuteReader())
+            while (r.Read()) picked.Add(r.GetString(0));
+        return [.. picked.SelectMany(id => Rows("SELECT * FROM notes WHERE id=?", id))];
     }
 
     /// <summary>Every filed lecture's name, class, date and file, without its notes or transcript: for a look at them all.</summary>
@@ -948,7 +960,7 @@ public sealed partial class Store : IDisposable
             string like = Like(Py.Strip(q));
             string[] fields = ["title", "lecture_title", "topics", "summary_md", "owner", "class_name", "payload_json"];
             string where = string.Join(" OR ", fields.Select(f => $"{f} LIKE ? ESCAPE '\\'"));
-            return Rows($"SELECT * FROM notes WHERE {Filed} AND ({where}) ORDER BY date DESC LIMIT {limit}",
+            return InOrder($"SELECT id FROM notes WHERE {Filed} AND ({where}) ORDER BY date DESC LIMIT {limit}",
                 [.. fields.Select(_ => (object?)like)]);
         }
     }
