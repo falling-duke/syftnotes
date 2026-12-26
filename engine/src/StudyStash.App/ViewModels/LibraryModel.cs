@@ -375,6 +375,8 @@ public sealed partial class LibraryModel : ObservableObject
 
     /// <summary>Below this width a page draws its margins in, and a class's Canvas lists show one column, not two.</summary>
     public const double NarrowBelow = 900;
+    /// <summary>The window's width below which the sidebar folds away by itself (half a laptop's screen).</summary>
+    public const double TuckBelow = 760;
 
     public ObservableCollection<ClassItem> Classes { get; } = [];
     /// <summary>What's due, if Canvas has anything: the sidebar draws it under Home.</summary>
@@ -432,6 +434,13 @@ public sealed partial class LibraryModel : ObservableObject
     /// <summary>Notes from an AI Syft Notes doesn't run, for the open note: the offer over a lecture with none, Copy for
     /// your AI and Paste notes. Null with no note open, or one being recorded.</summary>
     [ObservableProperty] public partial FreeAiModel? FreeAi { get; set; }
+
+    /// <summary>The window is <paramref name="width"/> wide now.</summary>
+    public void FitTo(double width)
+    {
+        Narrow = width < NarrowBelow;
+        Small = width < TuckBelow;
+    }
 
     /// <summary>The window is narrow (below <see cref="NarrowBelow"/>).</summary>
     [ObservableProperty] public partial bool Narrow { get; set; }
@@ -874,7 +883,16 @@ public sealed partial class LibraryModel : ObservableObject
 
     /// <summary>The sidebar is folded away, leaving the page the whole window.</summary>
     [ObservableProperty] public partial bool SidebarHidden { get; set; }
-    public bool ShowSidebar => !SidebarHidden;
+    /// <summary>The window is too small for the sidebar and a page beside it (below <see cref="TuckBelow"/>): the sidebar
+    /// folds away by itself, and comes back as it was once there's room. Its button opens it here for now.</summary>
+    [ObservableProperty] public partial bool Small { get; set; }
+    bool openWhileSmall;
+    public bool ShowSidebar => Small ? openWhileSmall : !SidebarHidden;
+    partial void OnSmallChanged(bool value)
+    {
+        openWhileSmall = false;
+        OnPropertyChanged(nameof(ShowSidebar));
+    }
     partial void OnSidebarHiddenChanged(bool value)
     {
         OnPropertyChanged(nameof(ShowSidebar));
@@ -896,7 +914,16 @@ public sealed partial class LibraryModel : ObservableObject
         if (!string.IsNullOrEmpty(name) && name != Configs.Unsorted) OnFolder?.Invoke(name);
     }
 
-    [RelayCommand] void ToggleSidebar() => SidebarHidden = !SidebarHidden;
+    [RelayCommand] void ToggleSidebar()
+    {
+        if (!Small)
+        {
+            SidebarHidden = !SidebarHidden;
+            return;
+        }
+        openWhileSmall = !openWhileSmall;
+        OnPropertyChanged(nameof(ShowSidebar));
+    }
     [RelayCommand] void GoBack() => OnGoBack?.Invoke();
     [RelayCommand] void GoForward() => OnGoForward?.Invoke();
 

@@ -11,7 +11,9 @@
              x:DataType="vm:DueCalendarModel"
              ClipToBounds="False">
   <StackPanel Spacing="12">
-    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,8,Auto">
+    <!-- In a small window the filter and Month | Week go under the month's name -->
+    <c:EndsRow>
+    <Grid ColumnDefinitions="Auto,Auto,Auto,Auto">
       <Button Classes="icon-btn" Command="{Binding PreviousCommand}" ToolTip.Tip="{Binding PreviousTip}" AutomationProperties.Name="{Binding PreviousTip}">
         <c:Icon Glyph="chevron_left" Size="18" />
       </Button>
@@ -20,8 +22,10 @@
       </Button>
       <TextBlock Name="Heading" Grid.Column="2" Classes="h2" FontSize="{DynamicResource FontTitle}" Text="{Binding Heading}" MinWidth="140" Margin="10,0,14,0" VerticalAlignment="Center" />
       <Button Name="Today" Grid.Column="3" Classes="btn sm" Content="Today" Command="{Binding GoTodayCommand}" VerticalAlignment="Center" />
+    </Grid>
+    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
       <!-- Which class it's for -->
-      <Button Name="Filter" Grid.Column="5" Classes="picker" VerticalAlignment="Center" AutomationProperties.Name="{Binding FilterName}">
+      <Button Name="Filter" Classes="picker" VerticalAlignment="Center" AutomationProperties.Name="{Binding FilterName}">
         <StackPanel Orientation="Horizontal" Spacing="6">
           <TextBlock Text="{Binding FilterName}" VerticalAlignment="Center" />
           <c:Icon Glyph="expand_more" Size="14" VerticalAlignment="Center" />
@@ -46,13 +50,14 @@
           </Flyout>
         </Button.Flyout>
       </Button>
-      <Border Grid.Column="7" Classes="seg-group" VerticalAlignment="Center">
+      <Border Classes="seg-group" VerticalAlignment="Center">
         <StackPanel Orientation="Horizontal">
           <Button Classes="seg-item" Classes.on="{Binding MonthView}" Content="Month" Command="{Binding ShowMonthCommand}" />
           <Button Classes="seg-item" Classes.on="{Binding WeekView}" Content="Week" Command="{Binding ShowWeekCommand}" />
         </StackPanel>
       </Border>
-    </Grid>
+    </StackPanel>
+    </c:EndsRow>
 
     <!-- The month -->
     <Border Name="Month" Classes="cal" IsVisible="{Binding MonthView}">

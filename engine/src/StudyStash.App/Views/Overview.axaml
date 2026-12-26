@@ -253,10 +253,10 @@
             </Button.Flyout>
           </Button>
         </Grid>
-        <StackPanel Orientation="Horizontal" Spacing="18" IsVisible="{Binding NoNotes}">
+        <DockPanel HorizontalSpacing="18" IsVisible="{Binding NoNotes}">
           <c:SyftMark Size="96" VerticalAlignment="Center" />
-          <TextBlock Name="NoNotes" Classes="empty" Text="{Binding NotesEmpty}" IsVisible="{Binding NoNotes}" MaxWidth="560" VerticalAlignment="Center" />
-        </StackPanel>
+          <TextBlock Name="NoNotes" Classes="empty" Text="{Binding NotesEmpty}" MaxWidth="560" HorizontalAlignment="Left" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </DockPanel>
         <ItemsControl Name="NoteRows" ItemsSource="{Binding Notes}" ClipToBounds="False">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:NoteItem">
@@ -272,10 +272,10 @@
       <Grid Name="Folder" Classes.narrow="{Binding Tight}" IsVisible="{Binding IsFolder}" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,36,0,0">
         <StackPanel>
           <TextBlock Name="FolderNotes" Classes="h2" Text="{Binding NotesHeading}" Margin="0,0,0,14" />
-          <StackPanel Orientation="Horizontal" Spacing="18" IsVisible="{Binding NoNotes}">
+          <DockPanel HorizontalSpacing="18" IsVisible="{Binding NoNotes}">
             <c:SyftMark Look="OddOneOut" Size="80" VerticalAlignment="Center" />
-            <TextBlock Classes="empty" Text="{Binding NotesEmpty}" IsVisible="{Binding NoNotes}" VerticalAlignment="Center" />
-          </StackPanel>
+            <TextBlock Classes="empty" Text="{Binding NotesEmpty}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          </DockPanel>
           <ItemsControl ItemsSource="{Binding Groups}" ClipToBounds="False">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:NoteGroup">

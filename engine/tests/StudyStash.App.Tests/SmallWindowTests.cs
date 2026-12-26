@@ -58,4 +58,41 @@ public class SmallWindowTests
         }
     }
 
+    [AvaloniaTheory]
+    [InlineData(SkinKind.Mac)]
+    [InlineData(SkinKind.Win)]
+    public void The_smallest_window_folds_the_sidebar_and_keeps_Stop_on_the_page(SkinKind skin)
+    {
+        try
+        {
+            ((App)Application.Current!).UseSkin(skin);
+            var m = Demo.Semester(Demo.Page.Recording, recording: true);
+            Control view = skin == SkinKind.Mac ? new MacLibrary { DataContext = m } : new WinLibrary { DataContext = m };
+            var window = new Window { Width = 1280, Height = 800, Content = view };
+            window.Show();
+            window.UpdateLayout();
+            Assert.True(m.ShowSidebar);
+
+            window.Width = 600;
+            window.Height = 560;
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            Assert.False(m.ShowSidebar);
+            var stop = view.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "Stop" && b.IsEffectivelyVisible);
+            Assert.True(In(stop, view).Right <= 600, "Stop runs off the window");
+
+            // Its button still opens it here, and a bigger window has it back as it was.
+            m.ToggleSidebarCommand.Execute(null);
+            Assert.True(m.ShowSidebar);
+            m.ToggleSidebarCommand.Execute(null);
+            window.Width = 1280;
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Assert.True(m.ShowSidebar);
+            window.Close();
+        }
+        finally
+        {
+            ((App)Application.Current!).UseSkin(SkinKind.Mac);
+        }
+    }
 }
