@@ -43,6 +43,11 @@ public sealed class Notice
     /// <see cref="NoticeTimes.WithAction"/> with a button).</summary>
     public TimeSpan? Stay { get; init; }
 
+    /// <summary>Always the app's own card, never handed to the system: a call's. The system holds notifications back while
+    /// the screen is shared or a Focus is on, which is most calls, and puts a Mac's away after a few seconds, its buttons
+    /// hidden until it's pointed at.</summary>
+    public bool OwnCard { get; init; }
+
     /// <summary>Stays until it's closed or acted on: a problem that needs you (the lecture paused).</summary>
     public bool UntilClosed { get; init; }
 

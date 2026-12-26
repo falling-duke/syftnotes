@@ -280,6 +280,11 @@ public class AppHostTests
         Assert.False((await host.RecordAsync("")).Lecture!.TitleTyped);
         Assert.False(host.RecordsCall);
         host.StopRecording();
+        // Any other Record during a call hears both sides too.
+        host.OnACall = () => true;
+        await host.RecordAsync("CS 101");
+        Assert.True(host.RecordsCall);
+        host.StopRecording();
     }
 
     /// <summary>⌘Q while a lecture records asks first; pressed again while the question shows, it neither asks again

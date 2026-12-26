@@ -40,7 +40,7 @@ public static partial class Shell
     /// <summary>
     /// Starts a recording: into <paramref name="className"/> ("" lets the event that's on, or the library, say where),
     /// or of <paramref name="forEvent"/> (its title, its folder). <paramref name="openPage"/> opens its page in the
-    /// library window. <paramref name="call"/>: a call's name ("Zoom call"), recording both sides. False when it couldn't
+    /// library window. <paramref name="call"/>: the call it's of ("Zoom call"), from the call's ask. False when it couldn't
     /// start, which a notice or a toast has said why.
     /// </summary>
     static Task<bool> StartRecordingAsync(string className, CalendarEvent? forEvent, bool openPage, string? call = null) =>
@@ -55,12 +55,19 @@ public static partial class Shell
     /// <summary>How long after its call ends a call's recording stops by itself, unless the student says Keep going.</summary>
     static readonly TimeSpan CallStopsAfter = TimeSpan.FromMinutes(2);
 
-    /// <summary>Record, on a call's ask. On a Mac, a call that's still silent half a minute in most likely wasn't let
-    /// through by macOS: the student is told how to allow it, and the microphone goes on recording.</summary>
+    /// <summary>The recording started from a call's ask: the only one that's offered to stop when its call ends.</summary>
+    static string? askedCallId;
+
     static async Task RecordCallAsync(MicUser call)
     {
-        if (!await StartRecordingAsync("", null, openPage: false, call: NoticeWords.CallTitle(call)) || host.Recorder.Current is not { } l) return;
-        if (!OperatingSystem.IsMacOS()) return;
+        if (await StartRecordingAsync("", null, openPage: false, call: NoticeWords.CallTitle(call))) askedCallId = host.Recorder.Current?.Id;
+    }
+
+    /// <summary>A call being recorded on a Mac that's still silent half a minute in most likely wasn't let through by
+    /// macOS: the student is told how to allow it, and the microphone goes on recording.</summary>
+    static async Task SayIfOnlyYouAsync()
+    {
+        if (!OperatingSystem.IsMacOS() || host.Recorder.Current is not { } l) return;
         bool Same() => host.Recorder.Current?.Id == l.Id;
         await Services.Kit.Poll.AfterAsync(TimeSpan.FromSeconds(30));
         if (Same() && host.HearsOnlyMic)
@@ -68,23 +75,23 @@ public static partial class Shell
     }
 
     /// <summary>The call being recorded ended (<see cref="CallWatch"/>): Stop now, or Keep going; otherwise it stops by
-    /// itself after <see cref="CallStopsAfter"/>, its notes written as usual. Only a recording started from a call's ask.</summary>
+    /// itself after <see cref="CallStopsAfter"/>, its notes written as usual. A call that comes back meanwhile (they'd
+    /// dropped off, or changed rooms) goes on recording. Only a recording started from a call's ask.</summary>
     static void OfferToStopCall()
     {
-        if (!host.RecordsCall || host.Recorder.Current is not { } l) return;
-        var keep = new CancellationTokenSource();
-        bool Same() => host.Recorder.Current?.Id == l.Id;
+        if (host.Recorder.Current is not { } l || l.Id != askedCallId) return;
+        bool keep = false;
+        bool Settled() => keep || host.Recorder.Current?.Id != l.Id || calls.Call is not null;
         Notify(NoticeWords.CallEnded(
             stop: () =>
             {
-                if (Same()) StopRecording();
+                if (host.Recorder.Current?.Id == l.Id) StopRecording();
             },
-            keepGoing: keep.Cancel,
-            stillOn: () => Same() && !keep.IsCancellationRequested));
+            keepGoing: () => keep = true,
+            stillOn: () => !Settled()));
         Run(async () =>
         {
-            await Services.Kit.Poll.AfterAsync(CallStopsAfter, keep.Token);
-            if (Same()) StopRecording();
+            if (!await Services.Kit.Poll.UntilAsync(Settled, TimeSpan.FromSeconds(1), CallStopsAfter)) StopRecording();
         }, "StopCallByItself");
     }
 
@@ -184,6 +191,7 @@ public static partial class Shell
             ShowRecordingPage();
         }
         ShowRecorderIfAway();
+        if (host.RecordsCall) Run(SayIfOnlyYouAsync, "SayIfOnlyYou");
         return true;
     }
 
@@ -306,6 +314,8 @@ public static partial class Shell
         bool record = wants.RecordClasses && started.Class is not null;
         if (!record && !wants.AskAtStart) return;
         eventsOffered.Add(e.Id);
+        // On a call already: its own ask covers the event (Record there takes the event's name), so there aren't two.
+        if (!record && calls.Sure is not null) return;
         Program.Log($"[calendar] an event started: {(record ? "recording" : "asking")}");
         if (record)
             Run(async () =>
@@ -314,7 +324,7 @@ public static partial class Shell
             }, "StartEvent");
         else
             Notify(NoticeWords.EventStarted(e.Title, () => Run(() => RecordEventAsync(e.Id), "RecordEvent"),
-                () => host.Recorder.Current is null && DateTimeOffset.Now < e.Start + Upcoming.JustStarted && DateTimeOffset.Now < e.End));
+                () => host.Recorder.Current is null && calls.Sure is null && DateTimeOffset.Now < e.Start + Upcoming.JustStarted && DateTimeOffset.Now < e.End));
     }
 
     static string? overToldFor;

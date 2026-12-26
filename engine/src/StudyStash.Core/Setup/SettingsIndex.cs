@@ -97,7 +97,7 @@ public static class SettingsIndex
         new() { Section = "Recording", Title = "Also record what this computer plays (a lecture on Zoom or Teams)",
             Detail = "Records the computer's own sound as well as the microphone.",
             Words = "zoom teams meet online system audio computer sound video call", Key = "computer_audio", Short = "Recording the computer's sound", Takes = OnOff, Only = "records" },
-        new() { Section = "Recording", Title = AskAtCalls, Detail = "Asks whether to record a call (Teams, Webex, a call in a browser) when it starts.", Words = "call calls meeting webex ask pop up notice", Only = "records" },
+        new() { Section = "Recording", Title = AskAtCalls, Detail = "Asks whether to record a call (Zoom, Teams, Discord, Webex, one in a browser) when it starts. Recording during a call hears everyone on it.", Words = "call calls meeting zoom teams discord webex ask pop up popup notice", Only = "records" },
         new() { Section = "Recording", Title = "Show the small recorder over other apps while recording", Detail = "Off, a recording shows only in the menu bar or tray.",
             Words = "pill floating recorder hide meeting screen share overlay", Key = "show_pill", Short = "The small recorder over other apps", Takes = OnOff, Only = "records" },
         new() { Section = "Recording", Title = "Tell speakers apart in the transcript", Detail = "Marks where a voice other than the lecturer's speaks.",

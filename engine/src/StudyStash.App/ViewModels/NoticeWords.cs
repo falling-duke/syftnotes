@@ -45,7 +45,7 @@ public static class NoticeWords
     {
         Title = "Record this meeting?",
         Text = (call.Browser ? $"You're in a call in {call.App}." : $"You're in a {call.App} call.") + " Syft Notes can take the notes for you.",
-        ActionLabel = "Record", SecondLabel = "Not now", Act = record, UntilClosed = true, StillTrue = stillOn,
+        ActionLabel = "Record", SecondLabel = "Not now", Act = record, UntilClosed = true, StillTrue = stillOn, OwnCard = true,
     };
 
     /// <summary>A call's recording's name: "Zoom call", or "Call in Chrome" for a browser.</summary>
@@ -56,7 +56,7 @@ public static class NoticeWords
     public static Notice CallEnded(Action stop, Action keepGoing, Func<bool> stillOn) => new()
     {
         Title = "The call ended", Text = "Stop taking notes? Syft Notes stops by itself in 2 minutes.",
-        ActionLabel = "Stop", Act = stop, SecondLabel = "Keep going", SecondAct = keepGoing, UntilClosed = true, StillTrue = stillOn,
+        ActionLabel = "Stop", Act = stop, SecondLabel = "Keep going", SecondAct = keepGoing, UntilClosed = true, StillTrue = stillOn, OwnCard = true,
     };
 
     /// <summary>A Mac recording a call heard nothing from the call itself for its first half minute: most likely macOS
@@ -64,7 +64,7 @@ public static class NoticeWords
     public static Notice HearsOnlyYou(Action openSettings, Func<bool> stillOn) => new()
     {
         Title = "Syft Notes can only hear you", Text = "To hear everyone on the call, allow it in System Settings.",
-        ActionLabel = "Open Settings", Act = openSettings, UntilClosed = true, StillTrue = stillOn,
+        ActionLabel = "Open Settings", Act = openSettings, UntilClosed = true, StillTrue = stillOn, OwnCard = true,
     };
 
     /// <summary>A lecture the library has filed: its class, its title, and whether its notes were written (when they

@@ -437,9 +437,13 @@ public sealed partial class AppHost : IDisposable, IProblemSource
     /// likely it wasn't allowed to (System Settings → Privacy &amp; Security).</summary>
     public bool HearsOnlyMic => OperatingSystem.IsMacOSVersionAtLeast(14, 2) && opened is MacSound { HearsComputer: false };
 
-    /// <summary>The recording now is a call's (Record on a call's ask): it records what the computer plays too, the
-    /// others on the call, whatever Settings → Recording says.</summary>
+    /// <summary>The recording now is a call's (it was started from the call's ask, or while a call was on): it records
+    /// what the computer plays too, the others on the call, whatever Settings → Recording says.</summary>
     public bool RecordsCall { get; private set; }
+
+    /// <summary>A call is on now, as <see cref="CallWatch"/> sees it. Asked as a recording starts, so Record pressed
+    /// during a call, by whatever button, hears everyone on it and not only the student.</summary>
+    public Func<bool> OnACall { get; set; } = () => false;
 
     /// <summary>Where the student turns the microphone on for Syft Notes.</summary>
     public string MicSettingsUrl => Microphones.SettingsUrl;
@@ -1151,7 +1155,7 @@ public sealed partial class AppHost : IDisposable, IProblemSource
                 x.FiledTitle = title;
                 if (x.TitleTyped) x.Title = title;
             });
-        if (Recorder.Current is null) RecordsCall = false;
+        if (Recorder.Current is null) RecordsCall = OnACall();
         var l = Recorder.Continue(id);
         RecorderStarted();
         return l;
@@ -1197,7 +1201,7 @@ public sealed partial class AppHost : IDisposable, IProblemSource
     /// unless a calendar event that's on names it.</param>
     public Lecture StartRecording(string className, CalendarEvent? forEvent = null, string? call = null)
     {
-        if (Recorder.Current is null) RecordsCall = call is not null;
+        if (Recorder.Current is null) RecordsCall = call is not null || OnACall();
         // Before the model has arrived (a first lecture, minutes after setup) Record still records: the lecture is
         // written down once the model is here, and the download is started if it isn't going.
         bool waits = !ModelReady;

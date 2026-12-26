@@ -84,7 +84,8 @@ public sealed class ToastShelf
             var view = notice.Model is CanvasToastModel canvasToast ? ToastView.For(canvasToast)
                 : new ToastView { Title = notice.Title, Text = notice.Text, ActionLabel = notice.ActionLabel, SecondLabel = notice.SecondLabel,
                     SecondCommand = notice.SecondAct is { } second ? new CommunityToolkit.Mvvm.Input.RelayCommand(second) : null };
-            var w = new Floating { Content = view, Title = notice.Title, ShowActivated = false, Notification = true };
+            // A call may be full screen: its card has to show over it, as the recorder pill does.
+            var w = new Floating { Content = view, Title = notice.Title, ShowActivated = false, Notification = true, OverFullScreen = notice.OwnCard };
             view.Acted += () =>
             {
                 Close(notice);

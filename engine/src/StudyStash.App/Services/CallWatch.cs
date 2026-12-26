@@ -17,8 +17,8 @@ public enum CallChange
 /// When a call is worth asking about, from what holds the microphone every few seconds. A call app has to hold it for
 /// <see cref="AskAfter"/> (a browser, which could be anything, for <see cref="BrowserAskAfter"/>) before it's asked
 /// about, so a microphone test or a voice message doesn't set it off. Each call is asked about once, never while Syft
-/// Notes records, and it's over once its app has let go of the microphone for <see cref="EndedAfter"/>: muting, new
-/// headphones or a breakout room isn't the end of it.
+/// Notes records, and it's over once its app has let go of the microphone, and plays nothing, for
+/// <see cref="EndedAfter"/>: muting, new headphones or a breakout room isn't the end of it.
 /// </summary>
 public sealed class CallRules
 {
@@ -30,13 +30,18 @@ public sealed class CallRules
     /// <summary>The call on now (counted from when its app took the microphone), or null.</summary>
     public MicUser? Call { get; private set; }
 
+    /// <summary>The call on now, once it has gone on long enough to be one (and not a microphone test); else null.</summary>
+    public MicUser? Sure => asked ? Call : null;
+
     /// <summary>What <paramref name="holding"/> the microphone at <paramref name="now"/> means. <paramref name="quiet"/>:
-    /// Syft Notes is recording (or isn't to ask), so a call that would be asked about now never is.</summary>
-    public CallChange See(IReadOnlyList<MicUser> holding, bool quiet, DateTimeOffset now)
+    /// Syft Notes is recording (or isn't to ask), so a call that would be asked about now never is. <paramref name="playing"/>:
+    /// the apps playing sound, which keeps a call that's muted going but never starts one.</summary>
+    public CallChange See(IReadOnlyList<MicUser> holding, bool quiet, DateTimeOffset now, IReadOnlyList<MicUser>? playing = null)
     {
         if (Call is { } call)
         {
-            if (holding.Contains(call)) held = now;
+            // A browser could be playing anything (a video, once the call is over), so its sound doesn't count.
+            if (holding.Contains(call) || asked && !call.Browser && playing?.Contains(call) == true) held = now;
             // Let go before it was asked about: it starts again from nothing if it comes back.
             else if (!asked) Call = null;
             else if (now - held >= EndedAfter)
@@ -50,7 +55,8 @@ public sealed class CallRules
             // A call app before a browser.
             Call = holding.OrderBy(u => u.Browser).First();
             since = held = now;
-            asked = false;
+            // Back on while its recording still runs (it was away a little too long): it's the same call, and its end counts.
+            asked = quiet;
         }
         if (Call is not { } on || asked || now - since < (on.Browser ? BrowserAskAfter : AskAfter)) return CallChange.None;
         asked = true;
@@ -59,7 +65,7 @@ public sealed class CallRules
 }
 
 /// <summary>
-/// Notices a call on this computer (Zoom, Teams, Webex, or a browser holding the microphone), looking every
+/// Notices a call on this computer (Zoom, Teams, Webex, Discord, or a browser holding the microphone), looking every
 /// <see cref="Every"/> through <see cref="CallApps"/>, and says so on the app's messenger (<see cref="CallStarted"/>,
 /// <see cref="CallEnded"/>) as <see cref="CallRules"/> decide. Whether Syft Notes is recording is the recorder's to say,
 /// read at each look.
@@ -74,23 +80,29 @@ public sealed class CallWatch(AppHost host, IMessenger messages, TimeProvider cl
     /// <summary>The call on now, or null.</summary>
     public MicUser? Call => rules.Call;
 
+    /// <summary>The call on now, once it's surely one (<see cref="CallRules.Sure"/>), or null.</summary>
+    public MicUser? Sure => Asks ? rules.Sure : null;
+
     /// <summary>Starts looking (once; never where the computer can't tell, or in a self-test).</summary>
     public void Start()
     {
         if (poll is not null || !CallApps.Supported || Desktop.SystemChangesOff) return;
+        host.OnACall = () => Sure is not null;
         poll = Poll.Every(Every, async _ =>
         {
-            if (Asks) Look(await Task.Run(CallApps.Holding));
+            if (!Asks) return;
+            var (holding, playing) = await Task.Run(() => (CallApps.Holding(), CallApps.Playing()));
+            Look(holding, playing);
         }, clock: clock);
     }
 
     /// <summary>Settings → Recording's switch is on, on a computer that records and is set up: nothing is read otherwise.</summary>
     bool Asks => host.Settings is { AskAtCalls: true, SetupDone: true, Role: not AppRole.Library };
 
-    void Look(IReadOnlyList<MicUser> holding)
+    void Look(IReadOnlyList<MicUser> holding, IReadOnlyList<MicUser> playing)
     {
         var call = rules.Call;
-        switch (rules.See(holding, quiet: host.Recorder.Current is not null, clock.GetUtcNow()))
+        switch (rules.See(holding, quiet: host.Recorder.Current is not null, clock.GetUtcNow(), playing))
         {
             case CallChange.Ask when rules.Call is { } on:
                 start.Log($"[calls] a call in {on.App}: asking to take notes");

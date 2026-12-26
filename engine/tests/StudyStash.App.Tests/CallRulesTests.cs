@@ -8,15 +8,15 @@ namespace StudyStash.App.Tests;
 public class CallRulesTests
 {
     static readonly DateTimeOffset T0 = new(2026, 11, 9, 10, 0, 0, TimeSpan.Zero);
-    static readonly MicUser Zoom = new("Zoom", false), Chrome = new("Chrome", true);
+    static readonly MicUser Zoom = new("Zoom", false), Discord = new("Discord", false), Chrome = new("Chrome", true);
 
     /// <summary>Feeds the same reading every 4 seconds from <paramref name="from"/> to before <paramref name="to"/>, and
     /// says when each change came.</summary>
-    static List<(double At, CallChange Change)> Feed(CallRules rules, double from, double to, MicUser[] holding, bool recording = false)
+    static List<(double At, CallChange Change)> Feed(CallRules rules, double from, double to, MicUser[] holding, bool recording = false, MicUser[]? playing = null)
     {
         var seen = new List<(double, CallChange)>();
         for (double t = from; t < to; t += 4)
-            if (rules.See(holding, recording, T0.AddSeconds(t)) is var c and not CallChange.None) seen.Add((t, c));
+            if (rules.See(holding, recording, T0.AddSeconds(t), playing) is var c and not CallChange.None) seen.Add((t, c));
         return seen;
     }
 
@@ -46,5 +46,24 @@ public class CallRulesTests
         // A call that starts while Syft Notes records isn't asked about, even once the recording stops.
         Assert.Empty(Feed(rules, 100, 120, [Zoom], recording: true));
         Assert.Empty(Feed(rules, 120, 300, [Zoom]));
+    }
+
+    [Fact]
+    public void Muted_with_the_others_still_talking_the_call_goes_on_and_one_that_comes_back_can_end_again()
+    {
+        var rules = new CallRules();
+        // Sound alone (music, a video) never starts one.
+        Assert.Empty(Feed(rules, 0, 60, [], playing: [Discord]));
+        Assert.Equal([(76d, CallChange.Ask)], Feed(rules, 60, 80, [Discord]));
+        // Muted for minutes: Discord lets go of the microphone but still plays everyone else.
+        Assert.Empty(Feed(rules, 80, 400, [], recording: true, playing: [Discord]));
+        Assert.Equal(Discord, rules.Sure);
+        // Dropped off long enough to count as over, then back in: not asked about again, and its end is said again.
+        Assert.Equal([(416d, CallChange.Ended)], Feed(rules, 400, 440, [], recording: true));
+        Assert.Empty(Feed(rules, 440, 500, [Discord], recording: true));
+        Assert.Equal([(516d, CallChange.Ended)], Feed(rules, 500, 540, [], recording: true));
+        // A browser's sound could be anything, so it doesn't keep its call going.
+        Assert.Equal([(660d, CallChange.Ask)], Feed(rules, 600, 664, [Chrome]));
+        Assert.Equal([(680d, CallChange.Ended)], Feed(rules, 664, 700, [], playing: [Chrome]));
     }
 }

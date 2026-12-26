@@ -25,6 +25,7 @@ public static class CallApps
         new("Zoom", false, ["us.zoom."], ["Zoom.exe"]),
         new("Teams", false, ["com.microsoft.teams"], ["ms-teams.exe", "Teams.exe", "MSTeams_"]),
         new("Webex", false, ["com.webex.", "Cisco-Systems.Spark"], ["CiscoCollabHost.exe", "atmgr.exe"]),
+        new("Discord", false, ["com.hnc.Discord"], ["Discord.exe", "DiscordPTB.exe", "DiscordCanary.exe"]),
         new("Chrome", true, ["com.google.Chrome"], ["chrome.exe"]),
         new("Edge", true, ["com.microsoft.edgemac"], ["msedge.exe"]),
         new("Firefox", true, ["org.mozilla.firefox"], ["firefox.exe"]),
@@ -43,12 +44,19 @@ public static class CallApps
     public static IReadOnlyList<MicUser> Holding()
     {
         if (OperatingSystem.IsMacOSVersionAtLeast(14, 2))
-            return Pick(MacHolding(), (app, id) => app.Mac.Any(p => id.StartsWith(p, StringComparison.Ordinal)));
+            return Pick(MacUsing(TakingInput), OnMac);
         if (OperatingSystem.IsWindows())
             return Pick(WinHolding(), (app, name) => app.Win.Any(w => w.EndsWith('_')
                 ? name.StartsWith(w, StringComparison.OrdinalIgnoreCase) : name.Equals(w, StringComparison.OrdinalIgnoreCase)) && WinRunning(app));
         return [];
     }
+
+    /// <summary>The known apps playing sound now: one that let go of the microphone and still plays the others is muted,
+    /// not gone. Only a Mac says; on Windows a call app keeps hold of the microphone while it's muted.</summary>
+    public static IReadOnlyList<MicUser> Playing() =>
+        OperatingSystem.IsMacOSVersionAtLeast(14, 2) ? Pick(MacUsing(GivingOutput), OnMac) : [];
+
+    static bool OnMac(Known app, string id) => app.Mac.Any(p => id.StartsWith(p, StringComparison.Ordinal));
 
     static List<MicUser> Pick(IEnumerable<string> holders, Func<Known, string, bool> matches) =>
         [.. Apps.Where(app => holders.Any(h => matches(app, h))).Select(app => new MicUser(app.Name, app.Browser))];
@@ -58,7 +66,7 @@ public static class CallApps
     const string CoreAudio = "/System/Library/Frameworks/CoreAudio.framework/CoreAudio";
     const string CoreFoundation = "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation";
     const uint SystemObject = 1, Global = 0x676C6F62; // kAudioObjectSystemObject, 'glob'
-    const uint ProcessList = 0x70727323, Pid = 0x70706964, BundleId = 0x70626964, TakingInput = 0x70697269; // 'prs#' 'ppid' 'pbid' 'piri'
+    const uint ProcessList = 0x70727323, Pid = 0x70706964, BundleId = 0x70626964, TakingInput = 0x70697269, GivingOutput = 0x7069726F; // 'prs#' 'ppid' 'pbid' 'piri' 'piro'
 
     [StructLayout(LayoutKind.Sequential)]
     struct Address
@@ -84,8 +92,8 @@ public static class CallApps
     [DllImport(CoreFoundation)]
     static extern void CFRelease(IntPtr cf);
 
-    /// <summary>The bundle ids of the processes taking in sound now, other than this one.</summary>
-    static List<string> MacHolding()
+    /// <summary>The bundle ids of the processes taking in sound now (or playing it: <paramref name="way"/>), other than this one.</summary>
+    static List<string> MacUsing(uint way)
     {
         var found = new List<string>();
         try
@@ -95,7 +103,7 @@ public static class CallApps
             var ids = new uint[size / sizeof(uint)];
             if (AudioObjectGetPropertyData(SystemObject, ref list, 0, IntPtr.Zero, ref size, ids) != 0) return found;
             foreach (uint id in ids.AsSpan(0, (int)(size / sizeof(uint))))
-                if (Read(id, TakingInput) is > 0 && Read(id, Pid) != (uint)Environment.ProcessId && BundleOf(id) is { Length: > 0 } bundle)
+                if (Read(id, way) is > 0 && Read(id, Pid) != (uint)Environment.ProcessId && BundleOf(id) is { Length: > 0 } bundle)
                     found.Add(bundle);
         }
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException)
