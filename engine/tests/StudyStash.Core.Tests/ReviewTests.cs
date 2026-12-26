@@ -250,6 +250,10 @@ public class ReviewTests
         Assert.False(lib.Cfg.IsClass("Robotics Club"));
         Assert.False(lib.Cfg.IsClass(Configs.Unsorted));
         Assert.False(lib.Cfg.IsClass(""));
+        // A library for work has folders, and no classes: no meeting is flagged for an exam.
+        lib.Cfg.Uses = ["work"];
+        Assert.False(lib.Cfg.IsClass("BIO 110"));
+        lib.Cfg.Uses = [];
     }
 
     [Fact]
