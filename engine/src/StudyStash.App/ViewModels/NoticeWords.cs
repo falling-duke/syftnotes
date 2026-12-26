@@ -38,6 +38,35 @@ public static class NoticeWords
         ActionLabel = "Stop", Act = stop, UntilClosed = true, StillTrue = still,
     };
 
+    /// <summary>A call has started (<see cref="CallWatch"/>): a plain question, not a promotion. It stays while the call is
+    /// on (<paramref name="stillOn"/>) and goes by itself when it ends; Not now only puts it away, since each call is asked
+    /// about once.</summary>
+    public static Notice CallAsk(Platform.MicUser call, Action record, Func<bool> stillOn) => new()
+    {
+        Title = "Record this meeting?",
+        Text = (call.Browser ? $"You're in a call in {call.App}." : $"You're in a {call.App} call.") + " Syft Notes can take the notes for you.",
+        ActionLabel = "Record", SecondLabel = "Not now", Act = record, UntilClosed = true, StillTrue = stillOn,
+    };
+
+    /// <summary>A call's recording's name: "Zoom call", or "Call in Chrome" for a browser.</summary>
+    public static string CallTitle(Platform.MicUser call) => call.Browser ? $"Call in {call.App}" : $"{call.App} call";
+
+    /// <summary>The call being recorded has ended: Stop now, or Keep going (it stops by itself otherwise). It stays until
+    /// it's answered or the recording stops (<paramref name="stillOn"/>).</summary>
+    public static Notice CallEnded(Action stop, Action keepGoing, Func<bool> stillOn) => new()
+    {
+        Title = "The call ended", Text = "Stop taking notes? Syft Notes stops by itself in 2 minutes.",
+        ActionLabel = "Stop", Act = stop, SecondLabel = "Keep going", SecondAct = keepGoing, UntilClosed = true, StillTrue = stillOn,
+    };
+
+    /// <summary>A Mac recording a call heard nothing from the call itself for its first half minute: most likely macOS
+    /// wasn't allowed to let Syft Notes record what it plays. The microphone goes on recording.</summary>
+    public static Notice HearsOnlyYou(Action openSettings, Func<bool> stillOn) => new()
+    {
+        Title = "Syft Notes can only hear you", Text = "To hear everyone on the call, allow it in System Settings.",
+        ActionLabel = "Open Settings", Act = openSettings, UntilClosed = true, StillTrue = stillOn,
+    };
+
     /// <summary>A lecture the library has filed: its class, its title, and whether its notes were written (when they
     /// weren't, the transcript is there all the same). Notes its AI couldn't write because it needs signing in again
     /// say so, and the button is Sign in, to Settings → Your AI.</summary>
