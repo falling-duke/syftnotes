@@ -33,7 +33,7 @@ public static class Checksums
 /// <summary>New releases on GitHub, and finding the right installer by name (D2); installing one is Updater.cs.</summary>
 public static partial class Updates
 {
-    public const string RepoSlug = "Joseph-Rus/syftnotes";
+    public const string RepoSlug = "falling-duke/syftnotes";
     public const string LatestApi = $"https://api.github.com/repos/{RepoSlug}/releases/latest";
 
     // One download per system: the same app whatever the computer is for (setup asks, and Settings can change it).

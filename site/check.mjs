@@ -14,7 +14,7 @@ import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
-const releases = "https://github.com/Joseph-Rus/study-stash/releases/latest/download/";
+const releases = "https://github.com/falling-duke/syftnotes/releases/latest/download/";
 const downloads = [releases + "Syft-Notes.dmg", releases + "SyftNotes-win-x64-Setup.exe", releases + "SyftNotes-linux-x64.AppImage",
   releases + "SyftNotes-linux-arm64.AppImage"];
 const types = {

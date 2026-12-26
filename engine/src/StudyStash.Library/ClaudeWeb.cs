@@ -278,7 +278,7 @@ public static class ClaudeWeb
     static string? OriginOf(string uri) =>
         Uri.TryCreate(uri, UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttp || u.Scheme == Uri.UriSchemeHttps) && u.UserInfo.Length == 0
             ? $"{u.Scheme}://{u.IdnHost.ToLowerInvariant()}{(u.IsDefaultPort ? "" : ":" + u.Port)}" : null;
-    const string Docs = "https://github.com/Joseph-Rus/study-stash/blob/main/docs/claude-connector.md";
+    const string Docs = "https://github.com/falling-duke/syftnotes/blob/main/docs/claude-connector.md";
 
     static readonly string[] Loopbacks = ["localhost", "127.0.0.1", "[::1]"];
 
