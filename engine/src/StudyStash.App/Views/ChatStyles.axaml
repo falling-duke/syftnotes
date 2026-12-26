@@ -77,4 +77,11 @@
   <Style Selector="Border.ai-field-send c|Icon">
     <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
   </Style>
+  <!-- Nothing typed yet: quiet, until there's a question to send. -->
+  <Style Selector="Border.ai-field-send.idle">
+    <Setter Property="Background" Value="{DynamicResource Fill2}" />
+  </Style>
+  <Style Selector="Border.ai-field-send.idle c|Icon">
+    <Setter Property="Foreground" Value="{DynamicResource InkMuted}" />
+  </Style>
 </Styles>

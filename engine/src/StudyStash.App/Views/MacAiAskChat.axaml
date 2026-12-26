@@ -37,11 +37,12 @@
           <c:Icon Glyph="close" Size="14" Foreground="{DynamicResource Fg2}" />
         </Button>
       </Grid>
-      <ScrollViewer Name="Thread" MaxHeight="240" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" c:FollowEnd.IsOn="True"
-                  IsVisible="{Binding HasLatest}">
+      <ScrollViewer Name="Thread" MaxHeight="240" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" c:FollowEnd.IsOn="True" c:FollowEnd.KeepsLast="True"
+                  Margin="0,0,-10,0" IsVisible="{Binding HasLatest}">
         <!-- The questions and answers select as one, a drag running on from a question into its answer; the room
-             between them is left to what's under it (the recorder's background moves it). -->
-        <ItemsControl ItemsSource="{Binding Turns}" Background="{x:Null}" c:TextSelection.Area="True">
+             between them is left to what's under it (the recorder's background moves it). The scroll bar has the
+             card's own margin, beside the bubbles. -->
+        <ItemsControl ItemsSource="{Binding Turns}" Background="{x:Null}" Margin="0,0,10,0" c:TextSelection.Area="True">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><StackPanel Spacing="10" /></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
@@ -136,7 +137,7 @@
               </Flyout>
             </Button.Flyout>
           </Button>
-          <Border Grid.Column="5" Classes="ai-field-send">
+          <Border Grid.Column="5" Classes="ai-field-send" Classes.idle="{Binding ShowKeys}">
             <Panel>
               <Button AutomationProperties.Name="Send question" Classes="ai-send" Command="{Binding AskCommand}" IsVisible="{Binding !Busy}">
                 <c:Icon Glyph="arrow_upward" Size="18" />

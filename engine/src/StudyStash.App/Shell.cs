@@ -1080,6 +1080,11 @@ public static partial class Shell
         {
             if (e.Property == Visual.IsVisibleProperty && !w.IsVisible) recorder.Hovered = false;
         };
+        // Opened up, it's ready to be asked: type, and Return sends it.
+        w.Activated += (_, _) =>
+        {
+            if (recorder.Expanded) AskKeys.Focus(w);
+        };
         AppMenu.AddSettingsKey(w, SettingsFromAnywhere);
         // Drag it anywhere by its background; where it lands is saved once the drag ends, not on every pixel moved.
         // It moves by hand, not by the system's own window drag, so it can go right up to a Mac's menu bar (see
