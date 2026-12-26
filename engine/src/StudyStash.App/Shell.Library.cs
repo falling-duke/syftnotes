@@ -48,7 +48,7 @@ public static partial class Shell
         }, TimeSpan.FromSeconds(1));
     }
 
-    const string UnreachableText = "Can't reach your library. What you record waits on this computer until it's back.";
+    const string UnreachableText = "Can't reach your library. Lectures you record wait on this computer until it's back.";
 
     /// <summary>The sidebar's lecture counts, as the library says them now: only the numbers change, not the page showing.</summary>
     static async Task RefreshCountsAsync()
@@ -218,7 +218,7 @@ public static partial class Shell
             ClearPane();
             library.Overview = null;
             SelectInSidebar(null, home: true);
-            library.Empty = host.OlderLibrary ? "Your library runs an older Syft Notes. It files your lectures, but update it to browse, search and ask here."
+            library.Empty = host.OlderLibrary ? "Your library runs an older Syft Notes. It files your recordings, but update it to browse, search and ask here."
                 : host.Library switch
             {
                 LibraryState.NotSetUp => "Connect to your library in Settings to see your notes here.",

@@ -307,7 +307,7 @@ public sealed class FunnelFilms
             AddOn.Run();
         }
 
-        /// <summary>Home, as the funnel leaves it: the classes Canvas brought in, "Ready when class starts", and what's
+        /// <summary>Home, as the funnel leaves it: the classes Canvas brought in, "Ready when you are", and what's
         /// still to do (an AI, classes by hand).</summary>
         public async Task<Control> HomeAsync()
         {
@@ -339,12 +339,12 @@ public sealed class FunnelFilms
         }
     }
 
-    /// <summary>The welcome: Get started, until "Are you a student?".</summary>
+    /// <summary>The welcome: Get started, until "What will you record?".</summary>
     static async Task WelcomeAsync(Run run)
     {
         run.Desk.Hold(2.2);
         run.Desk.Press(run.View.Part<Button>("GetStarted"));
-        await run.Desk.UntilAsync(() => run.Funnel.OnStudent, "Are you a student?");
+        await run.Desk.UntilAsync(() => run.Funnel.OnStudent, "What will you record?");
         run.Desk.Hold(1.6);
     }
 
@@ -551,7 +551,7 @@ public sealed class FunnelFilms
     static readonly (string Film, int Frame, string Label)[] Tiles =
     [
         ("01-funnel-canvas-gemini", 15, "1 · Welcome: one button"),
-        ("01-funnel-canvas-gemini", 55, "1 · Are you a student?"),
+        ("01-funnel-canvas-gemini", 55, "1 · What will you record?"),
         ("01-funnel-canvas-gemini", 100, "1 · Connect your classes: nothing to type"),
         ("01-funnel-canvas-gemini", 128, "1 · The store's page is open: waiting for Chrome"),
         ("01-funnel-canvas-gemini", 150, "1 · The add-on asks: Allow, or That wasn't me"),

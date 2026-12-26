@@ -298,8 +298,8 @@ public sealed partial class GuidedSetupModel : ObservableObject, IDisposable
         ? $"Syft Notes never sees your password. The sign-in is Google's own, and stays on this {Device}."
         : $"Syft Notes never sees your password. The sign-in is {Brand}'s own, and stays on this {Device}.";
     public string PlanNote => ForNotes
-        ? Cli.Id == "gemini" ? "Each lecture's notes use a little of your Google account's free Gemini allowance. Google's free plan may use what's sent to improve its products."
-            : $"Each lecture's notes use your {Brand} plan."
+        ? Cli.Id == "gemini" ? "Each recording's notes use a little of your Google account's free Gemini allowance. Google's free plan may use what's sent to improve its products."
+            : $"Each recording's notes use your {Brand} plan."
         : Cli.Id == "gemini" ? "Your chat with Gemini uses a little of your Google account's Gemini allowance." : $"Your chat with {Brand} uses your {Brand} plan.";
     public string ReadyWords => $"{Brand} is ready.";
     public bool HasAllowance => AllowanceWords.Length > 0 && ShowReady;
@@ -309,9 +309,9 @@ public sealed partial class GuidedSetupModel : ObservableObject, IDisposable
     public string PlanTooSmallTitle => Cli.Id == "gemini" ? "This Google account can't use Gemini from other apps" : $"This {Brand} account is on a plan that other apps can't use";
     public string PlanTooSmallText => Cli.Id switch
     {
-        "codex" => "Syft Notes needs ChatGPT Plus or higher. Without one, it still records and transcribes your lectures. Have an API key? Carry on, and add it on the notes step.",
-        "gemini" => "A personal Google account works; school and work accounts often don't. Without one, Syft Notes still records and transcribes your lectures. Have an API key? Carry on, and add it on the notes step.",
-        _ => "Syft Notes needs Claude Pro or Max. Without one, it still records and transcribes your lectures. Have an API key? Carry on, and add it on the notes step.",
+        "codex" => "Syft Notes needs ChatGPT Plus or higher. Without one, it still records and transcribes. Have an API key? Carry on, and add it on the notes step.",
+        "gemini" => "A personal Google account works; school and work accounts often don't. Without one, Syft Notes still records and transcribes. Have an API key? Carry on, and add it on the notes step.",
+        _ => "Syft Notes needs Claude Pro or Max. Without one, it still records and transcribes. Have an API key? Carry on, and add it on the notes step.",
     };
     public bool ShowOpenSignIn => !WaitingSignIn && !SignedIn && !CheckingSignIn && PlanProblem == ChatProblem.None;
     public bool HasSignInProblem => !string.IsNullOrEmpty(SignInProblem);

@@ -836,7 +836,7 @@
               <c:Later When="{Binding OnRecording}">
               <StackPanel Spacing="8">
                 <TextBlock Classes="h" Text="Recording" />
-                <TextBlock Classes="body lede" Text="Each lecture is written down on this computer by the model you pick. The recording never leaves it; the library gets the transcript." />
+                <TextBlock Classes="body lede" Text="What you record is written down on this computer by the model you pick. The recording never leaves it; the library gets the transcript." />
                 <TextBlock Classes="section" Text="Transcription model" />
                 <!-- Unclipped, so a card's focus ring shows whole. -->
                 <ItemsControl ItemsSource="{Binding Models}" MaxWidth="480" HorizontalAlignment="Left" ClipToBounds="False">
@@ -879,26 +879,26 @@
                 <!-- When a lecture is written down: one choice, the model's cards' look. -->
                 <TextBlock Classes="section" Text="When it's written down" />
                 <StackPanel Width="480" HorizontalAlignment="Left" ClipToBounds="False">
-                  <Button AutomationProperties.Name="As you record" AutomationProperties.HelpText="The recorder shows the transcript as the lecture goes, and you can ask about what's been said so far." Name="WrittenAsYouRecord" Classes="quiet card" Theme="{StaticResource Surface}" Margin="0,0,0,8" Padding="0"
+                  <Button AutomationProperties.Name="As you record" AutomationProperties.HelpText="The recorder shows the transcript as you record, and you can ask about what's been said so far." Name="WrittenAsYouRecord" Classes="quiet card" Theme="{StaticResource Surface}" Margin="0,0,0,8" Padding="0"
                           Command="{Binding PickLiveTranscriptCommand}" CommandParameter="live">
                     <Panel>
                       <Border Classes="focusring cardring" Margin="-4" />
                       <Border Classes="choice" Classes.on="{Binding LiveTranscript}">
                         <StackPanel Spacing="2">
                           <TextBlock Classes="choice-title" Text="As you record" />
-                          <TextBlock Classes="choice-about" Text="The recorder shows the transcript as the lecture goes, and you can ask about what's been said so far." />
+                          <TextBlock Classes="choice-about" Text="The recorder shows the transcript as you record, and you can ask about what's been said so far." />
                         </StackPanel>
                       </Border>
                     </Panel>
                   </Button>
-                  <Button AutomationProperties.Name="After class" AutomationProperties.HelpText="Only records during the lecture, which saves battery. It's written down once you stop, so the transcript, and asking about it, come then." Name="WrittenAfterClass" Classes="quiet card" Theme="{StaticResource Surface}" Margin="0,0,0,8" Padding="0"
+                  <Button AutomationProperties.Name="Afterwards" AutomationProperties.HelpText="Only records at first, which saves battery. It's written down once you stop, so the transcript, and asking about it, come then." Name="WrittenAfterClass" Classes="quiet card" Theme="{StaticResource Surface}" Margin="0,0,0,8" Padding="0"
                           Command="{Binding PickLiveTranscriptCommand}" CommandParameter="after">
                     <Panel>
                       <Border Classes="focusring cardring" Margin="-4" />
                       <Border Classes="choice" Classes.on="{Binding AfterClass}">
                         <StackPanel Spacing="2">
-                          <TextBlock Classes="choice-title" Text="After class" />
-                          <TextBlock Classes="choice-about" Text="Only records during the lecture, which saves battery. It's written down once you stop, so the transcript, and asking about it, come then." />
+                          <TextBlock Classes="choice-title" Text="Afterwards" />
+                          <TextBlock Classes="choice-about" Text="Only records at first, which saves battery. It's written down once you stop, so the transcript, and asking about it, come then." />
                         </StackPanel>
                       </Border>
                     </Panel>
@@ -907,9 +907,9 @@
                 <TextBlock Classes="say" Text="{Binding LiveTranscriptLine}" TextWrapping="Wrap" MaxWidth="480" HorizontalAlignment="Left"
                            IsVisible="{Binding LiveTranscriptLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                 <TextBlock Classes="section" Text="Language" />
-                <Border Classes="field" Width="240" HorizontalAlignment="Left"><TextBox Classes="bare" Text="{Binding Language}" PlaceholderText="Found for each lecture (or en, es, fr…)" /></Border>
+                <Border Classes="field" Width="240" HorizontalAlignment="Left"><TextBox Classes="bare" Text="{Binding Language}" PlaceholderText="Found for each recording (or en, es, fr…)" /></Border>
                 <CheckBox IsVisible="{Binding CanRecordComputerAudio}" IsChecked="{Binding ComputerAudio}" Margin="0,16,0,0">
-                  <TextBlock Text="Also record what this computer plays (a lecture on Zoom or Teams)" FontSize="{DynamicResource FontBody}" />
+                  <TextBlock Text="Also record what this computer plays (a call on Zoom or Teams)" FontSize="{DynamicResource FontBody}" />
                 </CheckBox>
                 <CheckBox IsChecked="{Binding Speakers}" Margin="0,16,0,0">
                   <TextBlock Text="Tell speakers apart in the transcript" FontSize="{DynamicResource FontBody}" />
@@ -1139,12 +1139,12 @@
                     <Border Classes="group" Margin="0" Padding="16,12">
                       <Grid ColumnDefinitions="Auto,12,3*,8,2*,8,Auto">
                         <Ellipse Width="8" Height="8" Fill="{DynamicResource Fill2}" VerticalAlignment="Center" />
-                        <Border Grid.Column="2" Classes="field"><TextBox Name="NewLibraryClass" Classes="bare" Text="{Binding Lib.NewClass}" PlaceholderText="A new class" MaxLength="{x:Static canvas:CourseNames.MaxLength}" AutomationProperties.Name="New class name" VerticalAlignment="Center" /></Border>
+                        <Border Grid.Column="2" Classes="field"><TextBox Name="NewLibraryClass" Classes="bare" Text="{Binding Lib.NewClass}" PlaceholderText="A new class or folder" MaxLength="{x:Static canvas:CourseNames.MaxLength}" AutomationProperties.Name="New class name" VerticalAlignment="Center" /></Border>
                         <TextBlock Grid.Column="4" Classes="row-sub" Text="Its other names and what it covers come next." VerticalAlignment="Center" TextWrapping="Wrap" />
                         <Button Grid.Column="6" Classes="btn sm" Command="{Binding Lib.AddClassCommand}" VerticalAlignment="Center"><TextBlock Text="Add" /></Button>
                       </Grid>
                     </Border>
-                    <TextBlock Classes="say" Text="Renaming a class takes its lectures with it. Removing one moves them to Unsorted." />
+                    <TextBlock Classes="say" Text="Renaming one takes its recordings with it. Removing one moves them to Unsorted." />
                   </StackPanel>
 
                   <!-- Notes and sorting -->
@@ -1155,20 +1155,20 @@
                         <Border Classes="row">
                           <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Spacing="2" VerticalAlignment="Center">
-                              <TextBlock Classes="row-title" Text="Write study notes from each lecture" />
+                              <TextBlock Classes="row-title" Text="Write notes from each recording" />
                               <TextBlock Classes="row-sub" Text="{Binding Lib.WriteNotesSub}" />
                             </StackPanel>
-                            <ToggleButton AutomationProperties.Name="Write study notes from each lecture" Grid.Column="1" Classes="switch act" IsChecked="{Binding Lib.WriteNotes}" />
+                            <ToggleButton AutomationProperties.Name="Write notes from each recording" Grid.Column="1" Classes="switch act" IsChecked="{Binding Lib.WriteNotes}" />
                           </Grid>
                         </Border>
                         <Border Classes="rowsep" />
                         <Border Classes="row">
                           <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Spacing="2" VerticalAlignment="Center">
-                              <TextBlock Classes="row-title" Text="Sort lectures into classes with AI" />
-                              <TextBlock Classes="row-sub" Text="Otherwise only the class it was recorded for, or its title, sorts it" />
+                              <TextBlock Classes="row-title" Text="Sort recordings into folders with AI" />
+                              <TextBlock Classes="row-sub" Text="Otherwise only the folder it was recorded for, or its title, sorts it" />
                             </StackPanel>
-                            <ToggleButton AutomationProperties.Name="Sort lectures into classes with AI" Grid.Column="1" Classes="switch act" IsChecked="{Binding Lib.SortWithAi}" />
+                            <ToggleButton AutomationProperties.Name="Sort recordings into folders with AI" Grid.Column="1" Classes="switch act" IsChecked="{Binding Lib.SortWithAi}" />
                           </Grid>
                         </Border>
                         <Border Classes="rowsep" IsVisible="{Binding Lib.SortWithAi}" />
@@ -1176,7 +1176,7 @@
                           <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Spacing="2" VerticalAlignment="Center">
                               <TextBlock Classes="row-title" Text="Sorts them with" />
-                              <TextBlock Classes="row-sub" Text="The AI that reads a lecture to pick its class" />
+                              <TextBlock Classes="row-sub" Text="The AI that reads a recording to pick its folder" />
                             </StackPanel>
                             <Button Grid.Column="1" Classes="select act" MaxWidth="260">
                               <Grid ColumnDefinitions="*,6,Auto">
@@ -1193,8 +1193,8 @@
                         <Border Classes="row">
                           <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Spacing="2" VerticalAlignment="Center">
-                              <TextBlock Classes="row-title" Text="Files a lecture when the AI is at least" />
-                              <TextBlock Classes="row-sub" Text="Less sure, and the lecture waits in Unsorted for you" />
+                              <TextBlock Classes="row-title" Text="Files a recording when the AI is at least" />
+                              <TextBlock Classes="row-sub" Text="Less sure, and it waits in Unsorted for you" />
                             </StackPanel>
                             <Button Grid.Column="1" Classes="select act" MinWidth="90">
                               <Grid ColumnDefinitions="*,6,Auto">
@@ -1234,7 +1234,7 @@
                         <Border Classes="row">
                           <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Spacing="2" VerticalAlignment="Center">
-                              <TextBlock Classes="row-title" Text="Sorts lectures into classes" />
+                              <TextBlock Classes="row-title" Text="Sorts recordings into folders" />
                               <TextBlock Classes="row-sub" Text="When Ollama sorts them" />
                             </StackPanel>
                             <Button Grid.Column="1" Classes="select act" MaxWidth="260">
@@ -1384,7 +1384,7 @@
                         <Grid ColumnDefinitions="*,16,Auto">
                           <StackPanel Spacing="2" VerticalAlignment="Center">
                             <c:PageText Classes="row-title" Text="{Binding ConnectedLine}" ToolTip.Tip="{Binding ConnectedLine}" c:Tips.WhenCut="True" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Classes="row-sub" Text="Syft Notes looks for new lectures every few minutes." TextWrapping="Wrap" />
+                            <TextBlock Classes="row-sub" Text="Syft Notes looks for new recordings every few minutes." TextWrapping="Wrap" />
                           </StackPanel>
                           <Button Name="GranolaDisconnect" Grid.Column="2" Classes="btn sm" Command="{Binding DisconnectCommand}" VerticalAlignment="Center">
                             <TextBlock Text="Disconnect" />
@@ -1395,10 +1395,10 @@
                       <Border Classes="row" IsVisible="{Binding SignedIn}">
                         <Grid ColumnDefinitions="*,Auto">
                           <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Classes="row-title" Text="Tell me when Granola has a new lecture" />
+                            <TextBlock Classes="row-title" Text="Tell me when Granola has a new recording" />
                             <TextBlock Classes="row-sub" Text="A notification with a Transfer button" />
                           </StackPanel>
-                          <ToggleButton AutomationProperties.Name="Tell me when Granola has a new lecture" Grid.Column="1" Classes="switch" IsChecked="{Binding Notify}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                          <ToggleButton AutomationProperties.Name="Tell me when Granola has a new recording" Grid.Column="1" Classes="switch" IsChecked="{Binding Notify}" VerticalAlignment="Center" Margin="12,0,0,0" />
                         </Grid>
                       </Border>
                     </StackPanel>
@@ -1480,7 +1480,7 @@
                     <c:BySkin Mac="{x:Type v:MacAiAccess}" Win="{x:Type v:WinAiAccess}" DataContext="{Binding Access}" />
                   </Panel>
                   <StackPanel>
-                    <TextBlock Classes="section gap" Text="Open a class in Claude Code" IsVisible="{Binding Lib.HasTerminals}" />
+                    <TextBlock Classes="section gap" Text="Open a folder in Claude Code" IsVisible="{Binding Lib.HasTerminals}" />
                     <Border Classes="group" IsVisible="{Binding Lib.HasTerminals}">
                       <Border Classes="row">
                         <Grid ColumnDefinitions="*,Auto">

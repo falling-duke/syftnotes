@@ -63,7 +63,7 @@ public sealed partial class LibraryWeb
             + "<button class=\"danger\">Remove</button></form>"));
         return "<div class=\"group-head\" id=\"phone\">Your phone</div>" + shown
             + $"<div class=\"group\">{rows}<form class=\"row\" method=\"post\" action=\"/settings/phone\"><span class=\"grow\">"
-            + (phones.Count == 0 ? "Read your notes and lectures on your phone" : "Add another phone") + "</span>"
+            + (phones.Count == 0 ? "Read your notes on your phone" : "Add another phone") + "</span>"
             + "<button class=\"primary\">Add a phone</button></form></div>"
             + "<p class=\"group-foot\">Your phone reaches the library over Tailscale, so install Tailscale on it and sign in to the same "
             + "account. Removing a phone locks it out straight away.</p>";

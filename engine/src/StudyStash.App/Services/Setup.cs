@@ -229,7 +229,7 @@ public static class Setup
         {
             s.Role = m.Role;
             s.SetupDone = true;
-            // A first run's one page ends on Home, with "Ready when class starts" over it.
+            // A first run's one page ends on Home, with "Ready when you are" over it.
             if (m.OneButton && !m.Again)
             {
                 s.WelcomeCard = true;

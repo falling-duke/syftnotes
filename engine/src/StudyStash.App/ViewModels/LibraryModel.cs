@@ -368,7 +368,11 @@ public sealed partial class LibraryModel : ObservableObject
     /// <summary>The library is for school (or hasn't been told otherwise): its sidebar says Classes, else Folders.</summary>
     [ObservableProperty] public partial bool ForSchool { get; set; } = true;
     public string ClassesHeading => ForSchool ? "Classes" : "Folders";
-    partial void OnForSchoolChanged(bool value) => OnPropertyChanged(nameof(ClassesHeading));
+    partial void OnForSchoolChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ClassesHeading));
+        OnPropertyChanged(nameof(HasStudy));
+    }
 
     /// <summary>What's coming up on the student's calendars, at the foot of the sidebar: each a button that records it.</summary>
     public ComingUpModel ComingUp { get; } = new();
@@ -470,6 +474,8 @@ public sealed partial class LibraryModel : ObservableObject
     /// <summary>The sidebar's Study row: how many cards are due, and whether it's the page showing.</summary>
     [ObservableProperty] public partial int StudyDue { get; set; }
     public bool ShowStudyDue => StudyDue > 0;
+    /// <summary>Flashcards and exams are for school: without it the row shows only while cards wait in Review.</summary>
+    public bool HasStudy => ForSchool || StudyDue > 0;
     public string StudySaid => StudyDue > 0 ? $"Study, {StudyDue} card{(StudyDue == 1 ? "" : "s")} to review" : "Study";
     [ObservableProperty] public partial bool StudySelected { get; set; }
     /// <summary>Opens the Study page (the host wires it).</summary>
@@ -487,6 +493,7 @@ public sealed partial class LibraryModel : ObservableObject
     partial void OnStudyDueChanged(int value)
     {
         OnPropertyChanged(nameof(ShowStudyDue));
+        OnPropertyChanged(nameof(HasStudy));
         OnPropertyChanged(nameof(StudySaid));
     }
     /// <summary>Where the page sits: beside the list, or in its place when there's none (or no room for both).</summary>
@@ -561,7 +568,7 @@ public sealed partial class LibraryModel : ObservableObject
         if (newValue is not null)
         {
             newValue.Narrow = Narrow;
-            // "Ready when class starts" shows on Home, after a first run.
+            // "Ready when you are" shows on Home, after a first run.
             newValue.Welcome = newValue.IsHome ? Welcome : null;
             newValue.CloseAsk = newValue.IsHome ? CloseAsk : null;
             // A page read while the library was still deleting a note lists it: it's shown without it.
@@ -644,7 +651,7 @@ public sealed partial class LibraryModel : ObservableObject
 
     partial void OnSupportChanged(SupportAskModel? oldValue, SupportAskModel? newValue) => oldValue?.PutAway();
 
-    /// <summary>Home's "Ready when class starts", after a first run; null once it's put away (or never, for an update).</summary>
+    /// <summary>Home's "Ready when you are", after a first run; null once it's put away (or never, for an update).</summary>
     [ObservableProperty] public partial WelcomeCardModel? Welcome { get; set; }
 
     partial void OnWelcomeChanged(WelcomeCardModel? value)

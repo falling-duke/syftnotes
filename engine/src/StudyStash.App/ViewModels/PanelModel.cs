@@ -90,7 +90,7 @@ public sealed partial class PanelModel : ObservableObject
     [ObservableProperty] public partial LibraryPanelLines? Library { get; set; }
 
     public string RecordLabel => ClassName.Length > 0 ? $"Record · {ClassName}" : "Record";
-    public string RecordingLabel => (IsPaused ? "Paused · " : "Recording · ") + (ClassName.Length > 0 ? ClassName : "Lecture");
+    public string RecordingLabel => (IsPaused ? "Paused" : "Recording") + (ClassName.Length > 0 ? $" · {ClassName}" : "");
     public bool HasHint => !string.IsNullOrEmpty(Hint);
     public bool HasNextDue => NextDue is not null;
     public bool HasLastLine => LastLine.Length > 0;

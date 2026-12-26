@@ -18,8 +18,8 @@ public static class ToolAccess
     /// <summary>Each scope as its toggle is named in Settings → Your AI → Advanced settings, and what it lets tools read.</summary>
     static readonly Dictionary<string, (string Toggle, string What)> Toggles = new()
     {
-        ["lectures"] = ("Lectures and transcripts", "lectures and transcripts"),
-        ["notes"] = ("Study notes", "study notes"),
+        ["lectures"] = ("Transcripts", "transcripts"),
+        ["notes"] = ("Notes", "notes"),
         ["canvas"] = ("Canvas assignments and files", "Canvas"),
     };
 

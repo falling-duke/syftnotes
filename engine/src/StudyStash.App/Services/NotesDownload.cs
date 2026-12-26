@@ -122,14 +122,14 @@ public static class NotesDownload
         var file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = "Send to a Syft Notes user", SuggestedFileName = suggestedName, DefaultExtension = "syft",
-            FileTypeChoices = [new FilePickerFileType("Syft Notes lecture") { Patterns = ["*.syft"], AppleUniformTypeIdentifiers = [SyftFile.TypeId] }],
+            FileTypeChoices = [new FilePickerFileType("Syft Notes file") { Patterns = ["*.syft"], AppleUniformTypeIdentifiers = [SyftFile.TypeId] }],
         });
         if (file is null) return;
         var got = await LibraryCall.Run(() => lib.LectureAsync(lectureId));
         if (got.Value is not { } lecture)
         {
             // No such lecture is the library's 404, which reads as an older library: here it means it was deleted.
-            Say("Couldn't save it", got.Failure?.Kind == FailureKind.OlderLibrary ? "That lecture isn't there any more." : got.Failure?.Words ?? "");
+            Say("Couldn't save it", got.Failure?.Kind == FailureKind.OlderLibrary ? "It isn't there any more." : got.Failure?.Words ?? "");
             return;
         }
         // Made in memory first, away from the window: a file that couldn't be made leaves the one picked as it was.
@@ -214,7 +214,7 @@ public static class NotesDownload
             Say("Couldn't download it", "Your library couldn't be reached.");
             return;
         }
-        string title = $"Saved {saved} lecture{(saved == 1 ? "" : "s")}" + (failed > 0 ? $" of {saved + failed}" : "");
+        string title = $"Saved {saved} note{(saved == 1 ? "" : "s")}" + (failed > 0 ? $" of {saved + failed}" : "");
         string text = failed == 0 ? $"In {className}"
             : failed == 1 ? "One couldn't be read from your library." : $"{failed} couldn't be read from your library.";
         Say(title, text, "Show", () => Machine.Open(classDir));

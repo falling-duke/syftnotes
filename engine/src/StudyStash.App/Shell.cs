@@ -155,7 +155,7 @@ public static partial class Shell
             if (title == AppHost.RecordingPaused) SayRecordingPaused(why);
             else Toast(title, why, null, null);
         });
-        // Granola has a lecture Syft Notes doesn't: said once, with Transfer.
+        // Granola has a recording Syft Notes doesn't: said once, with Transfer.
         host.Granola.Found += found => Dispatcher.UIThread.Post(() => SayGranolaHas(found));
         if (host.PretendMic) Program.Log("[app] recording from a pretend microphone (STUDYSTASH_MIC_FILE)");
         Wire();
@@ -225,7 +225,7 @@ public static partial class Shell
         public static ViewModels.GuidedSetupModel? Guided => guidedSetup;
             /// <summary>The first run's funnel, while its window is open.</summary>
         public static ViewModels.FunnelModel? Funnel => funnel;
-        /// <summary>Home's "Ready when class starts", while it shows.</summary>
+        /// <summary>Home's "Ready when you are", while it shows.</summary>
         public static ViewModels.WelcomeCardModel? WelcomeCard => library.Welcome;
         public static void TogglePanel() => Shell.TogglePanel();
         public static void ToggleQuick() => Shell.ToggleQuick();
@@ -557,7 +557,7 @@ public static partial class Shell
             menu.Add(i);
         }
         if (role != AppRole.Library) Item("Record", ToggleRecording);
-        Item("Search notes and lectures", ToggleQuick);
+        Item("Search your notes", ToggleQuick);
         Item("Open Syft Notes", ShowLibrary);
         Item("Settings…", SettingsFromAnywhere);
         menu.Add(new NativeMenuItemSeparator());
@@ -1487,7 +1487,7 @@ public static partial class Shell
     /// <summary>
     /// A first run (<see cref="FunnelModel"/>): the welcome's Get started makes the library here, asks for the
     /// microphone, starts the model's download and picks an AI already signed in here for the notes (FirstRun); then
-    /// "Are you a student?", connect your classes (Syft Notes added to the browser, Canvas found by itself), the first
+    /// "What will you record?", connect your classes (Syft Notes added to the browser, Canvas found by itself), the first
     /// sync, and connect your AI, each in this one window; then it closes on the library's Home. No guided setup chat and
     /// no setup tools' door: there's nothing left to guide.
     /// </summary>
@@ -1517,7 +1517,7 @@ public static partial class Shell
                 w.Close();
                 ShowLibrary();
                 AskWhichNotesFolderSoon();
-                // Home's "Ready when class starts", and the classes Canvas brought in, show at once.
+                // Home's "Ready when you are", and the classes Canvas brought in, show at once.
                 RequestRefresh();
             };
             w.Closed += (_, _) =>
@@ -2020,7 +2020,7 @@ public static partial class Shell
         ShowWelcomeCard();
     }
 
-    /// <summary>Home's "Ready when class starts" after a first run, kept up to date: the Record keys, where the S. is,
+    /// <summary>Home's "Ready when you are" after a first run, kept up to date: the Record keys, where the S. is,
     /// the model's download, the microphone. Gone once put away (Got it, or the first recording), and never for an
     /// update or a library.</summary>
     static void ShowWelcomeCard()
@@ -2051,6 +2051,7 @@ public static partial class Shell
         card.Intro = host.Settings.WelcomeCard;
         card.NeedsAi = needsAi;
         card.AddClasses = host.Settings.AddClassesOnHome;
+        card.ForSchool = host.ForSchool;
         card.RecordKeys = Keybindings.Show(KeyAction.Record, mac);
         card.IconHidden = mac && MacStatusItem.Check() is { Seen: false };
         card.ShowModel(host.ModelReady, host.Downloading?.Fraction, host.DownloadProblem, Machine.DeviceForLook(mac));
@@ -2061,7 +2062,7 @@ public static partial class Shell
         card.MicButton = mac ? "Open System Settings" : "Open microphone settings";
     }
 
-    /// <summary>"Ready when class starts" goes for good (Got it, or the first recording started).</summary>
+    /// <summary>"Ready when you are" goes for good (Got it, or the first recording started).</summary>
     static void PutWelcomeCardAway()
     {
         if (host.Settings.WelcomeCard || host.Settings.AddClassesOnHome) host.Save(s => (s.WelcomeCard, s.AddClassesOnHome) = (false, false));
@@ -2100,7 +2101,7 @@ public static partial class Shell
             {
                 Id = l.Id,
                 State = l.State,
-                Title = l.FiledTitle.Length > 0 ? l.FiledTitle : l.ClassName.Length > 0 ? $"{l.ClassName} lecture" : "Lecture",
+                Title = l.FiledTitle.Length > 0 ? l.FiledTitle : l.ClassName.Length > 0 ? l.ClassName : "Recording",
                 Detail = l.State switch
                 {
                     LectureState.Transcribing when inClass => $"Transcribing after this class ({Math.Round(l.Progress * 100)}%)",

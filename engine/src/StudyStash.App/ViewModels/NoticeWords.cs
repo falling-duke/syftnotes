@@ -56,8 +56,8 @@ public static class NoticeWords
     public static (string Title, string Text, string Action) GranolaHas(IReadOnlyList<string> titles)
     {
         if (titles.Count == 1)
-            return ("Granola has a lecture Syft Notes doesn't", $"{Named(titles[0])}. Bring it over, and Syft Notes files it and writes its notes.", "Transfer");
-        return ($"Granola has {titles.Count} lectures Syft Notes doesn't", $"{Named(titles[0])} and {(titles.Count == 2 ? "one more" : $"{titles.Count - 1} more")}.", "Show them");
+            return ("Granola has a recording Syft Notes doesn't", $"{Named(titles[0])}. Bring it over, and Syft Notes files it and writes its notes.", "Transfer");
+        return ($"Granola has {titles.Count} recordings Syft Notes doesn't", $"{Named(titles[0])} and {(titles.Count == 2 ? "one more" : $"{titles.Count - 1} more")}.", "Show them");
     }
 
     /// <summary>A lecture brought over from Granola, or why it wasn't.</summary>
@@ -65,7 +65,7 @@ public static class NoticeWords
         ? ("Brought over from Granola", $"{Named(title)} is with your library, which is writing its notes.")
         : ("Couldn't bring it over from Granola", problem);
 
-    static string Named(string title, string none = "A lecture with no title") => title.Trim().Length > 0 ? title.Trim() : none;
+    static string Named(string title, string none = "A recording with no title") => title.Trim().Length > 0 ? title.Trim() : none;
 
     /// <summary>What to do about the lecture that paused by itself (<paramref name="why"/> is the recorder's reason):
     /// Resume once the microphone or the disk is sorted, or the privacy settings when the system won't let Syft Notes
@@ -163,7 +163,7 @@ public static class NoticeWords
 
     /// <summary>Update was pressed during a lecture: nothing's cut short.</summary>
     public static (string Title, string Text) UpdateWaits(string version) =>
-        ("The update waits for your lecture", $"Syft Notes {Plain(version)} installs once you stop recording.");
+        ("The update waits for your recording", $"Syft Notes {Plain(version)} installs once you stop recording.");
 
     /// <summary>The update didn't install: what's running now, that it tries again, and the button gets it by hand.</summary>
     public static (string Title, string Text, string Action) UpdateFailed(string version, string running) =>

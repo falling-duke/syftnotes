@@ -107,7 +107,7 @@ public sealed class AppSettings
     public DateTimeOffset? SupportAskLater { get; set; }
     /// <summary>The ask for a tip never shows again: they tipped, said don't ask again, or put it off twice.</summary>
     public bool SupportAskDone { get; set; }
-    /// <summary>Settings → Granola's "Tell me when Granola has a new lecture": a notification with Transfer. On
+    /// <summary>Settings → Granola's "Tell me when Granola has a new recording": a notification with Transfer. On
     /// until it's switched off; it says nothing until Granola is signed in to.</summary>
     public bool GranolaNotify { get; set; } = true;
     /// <summary>The notes' diagrams have shown, once, how to explore one ("Click a box to follow its arrows").</summary>
@@ -115,7 +115,7 @@ public sealed class AppSettings
     /// <summary>The browser the student added the Canvas extension to on this computer ("Chrome", "Firefox"…): the
     /// one Syft Notes opens Canvas in, and offers first next time. "" until they've added it.</summary>
     public string CanvasBrowser { get; set; } = "";
-    /// <summary>Home shows "Ready when class starts" (how to record, where the S. lives, the model's download): set by a
+    /// <summary>Home shows "Ready when you are" (how to record, where the S. lives, the model's download): set by a
     /// first run's Get started, off once the student presses Got it or records. An update never turns it on.</summary>
     public bool WelcomeCard { get; set; }
     /// <summary>The first run ended with no Canvas (not a student, a school without it, or skipped): Home's card says
@@ -635,7 +635,7 @@ public sealed partial class AppHost : IDisposable, IProblemSource
         if (recorded - written < BehindAfterSeconds) return null;
         var lighter = WhisperModels.Heavier(inUse, advice.Model) ? advice.Model
             : WhisperModels.All.SkipWhile(m => m.Id != inUse.Id).Skip(1).FirstOrDefault(m => m.Id != WhisperModels.Tiny.Id && m.Engine == SpeechEngine.Whisper);
-        string text = $"{inUse.Name} is slower than the lecture on this computer. Nothing is lost: it catches up after class.";
+        string text = $"{inUse.Name} is slower than what's being said on this computer. Nothing is lost: it catches up after you stop.";
         // The notification's Settings button opens Settings → Recording, so the words needn't say where.
         if (lighter is not null) text += $" {lighter.Name} would keep up.";
         return ("The transcript is falling behind", text);
@@ -1145,7 +1145,7 @@ public sealed partial class AppHost : IDisposable, IProblemSource
     /// what is recording, now and every 30 seconds, so a phone's photos know which lecture they belong to.</summary>
     void RecorderStarted()
     {
-        awake ??= new KeepAwake("Recording a lecture");
+        awake ??= new KeepAwake("Recording");
         Whisper.Wake();
         TellLibraryRecording(true);
         beat?.Dispose();

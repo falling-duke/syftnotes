@@ -320,8 +320,8 @@ The first time Syft Notes opens, setup is one screen at a time, with **Back** on
 1. **Get started.** One button. It makes your library on this computer, asks for the microphone and
    starts downloading a speech model that keeps up on your computer (there's nothing to choose). A
    tick box opens Syft Notes when you log in, so your library runs whenever you're logged in.
-2. **Are you a student?** **Yes** brings your classes in from Canvas. **No** (lectures, talks or
-   meetings) goes straight to your AI, and you add your folders on Home. If your school doesn't use
+2. **What will you record?** **My classes** brings them in from Canvas. **Meetings, calls and talks**
+   goes straight to your AI, and you add your own folders on Home. If your school doesn't use
    Canvas, say so there and add your classes on Home too.
 3. **Connect your classes.** Add Syft Notes to your browser and sign in to Canvas the way you usually
    do: there's nothing to type ([the steps](#canvas-assignments-due-dates-and-files)).

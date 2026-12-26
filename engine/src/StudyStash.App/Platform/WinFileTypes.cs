@@ -28,7 +28,7 @@ static partial class WinFileTypes
             using var openWith = ending.CreateSubKey("OpenWithProgids");
             openWith.SetValue(Kind, Array.Empty<byte>(), RegistryValueKind.None);
         }
-        using (var kind = Registry.CurrentUser.CreateSubKey(Classes + Kind)) kind.SetValue("", "Syft Notes lecture");
+        using (var kind = Registry.CurrentUser.CreateSubKey(Classes + Kind)) kind.SetValue("", "Syft Notes file");
         using (var icon = Registry.CurrentUser.CreateSubKey($@"{Classes}{Kind}\DefaultIcon")) icon.SetValue("", $"\"{program}\",0");
         using (var open = Registry.CurrentUser.CreateSubKey($@"{Classes}{Kind}\shell\open\command")) open.SetValue("", command);
         // Explorer shows the new icon and opens with it straight away, not after a restart.

@@ -414,10 +414,10 @@ public static partial class SelfTest
     }
 
     /// <summary>Just this computer, as every first run starts now: the funnel. Get started makes the library here
-    /// (listening to this computer alone), asks for the microphone and starts the model; then "Are you a student?" (yes),
+    /// (listening to this computer alone), asks for the microphone and starts the model; then "What will you record?" (yes),
     /// Connect your classes (pictured: the self-test has no browser or Canvas, so its school "doesn't use Canvas"),
     /// Connect your AI (no AI here: Skip, the one more push to Gemini, then Later), and the window closes on Home with
-    /// "Ready when class starts" and "Notes need an AI". Open when you log in starts ticked and is unticked first (the
+    /// "Ready when you are" and "Notes need an AI". Open when you log in starts ticked and is unticked first (the
     /// self-test never adds a login item).</summary>
     static async Task RunOneComputerSetupAsync(AppHost host)
     {
@@ -435,8 +435,8 @@ public static partial class SelfTest
         if (await Until(() => m.Starting || started.IsCompleted, 5) && m.Starting) Shot(Shell.Windows.Setup, "setup-getting-ready");
         await started;
         bool asked = await Until(() => f.OnStudent, 30);
-        Say(asked ? $"get started: the library is made · \"Are you a student?\" · {f.StepLabel}" : $"get started: no \"Are you a student?\" ({m.LibraryResult})");
-        if (!asked || !m.LibraryOk) throw new InvalidOperationException("Get started didn't make the library and go on to \"Are you a student?\"");
+        Say(asked ? $"get started: the library is made · \"What will you record?\" · {f.StepLabel}" : $"get started: no \"What will you record?\" ({m.LibraryResult})");
+        if (!asked || !m.LibraryOk) throw new InvalidOperationException("Get started didn't make the library and go on to \"What will you record?\"");
         await Settle();
         Shot(Shell.Windows.Setup, "setup-student");
 
@@ -507,8 +507,8 @@ public static partial class SelfTest
         bool card = await Until(() => Shell.Windows.WelcomeCard is not null, 10);
         await Settle();
         Shot(Shell.Windows.Main, "home-welcome-card");
-        Say(card ? $"home: \"{WelcomeCardModel.Title}\" · {Shell.Windows.WelcomeCard!.ModelLine}" : "home: no \"Ready when class starts\" card");
-        if (!card) throw new InvalidOperationException("Home didn't show \"Ready when class starts\" after Get started");
+        Say(card ? $"home: \"{WelcomeCardModel.Title}\" · {Shell.Windows.WelcomeCard!.ModelLine}" : "home: no \"Ready when you are\" card");
+        if (!card) throw new InvalidOperationException("Home didn't show \"Ready when you are\" after Get started");
     }
 
     /// <summary>The addresses something listens on at <paramref name="port"/>, as the system lists them; null where it

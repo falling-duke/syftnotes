@@ -114,12 +114,12 @@ public class GranolaSettingsTests
     public void The_notification_names_one_lecture_and_counts_several()
     {
         var one = NoticeWords.GranolaHas(["Cell membranes and transport"]);
-        Assert.Equal(("Granola has a lecture Syft Notes doesn't", "Transfer"), (one.Title, one.Action));
+        Assert.Equal(("Granola has a recording Syft Notes doesn't", "Transfer"), (one.Title, one.Action));
         Assert.StartsWith("Cell membranes and transport. Bring it over", one.Text);
         var three = NoticeWords.GranolaHas(["Osmosis", "Membranes", "Enzymes"]);
-        Assert.Equal(("Granola has 3 lectures Syft Notes doesn't", "Osmosis and 2 more.", "Show them"), three);
+        Assert.Equal(("Granola has 3 recordings Syft Notes doesn't", "Osmosis and 2 more.", "Show them"), three);
         Assert.Equal("Osmosis and one more.", NoticeWords.GranolaHas(["Osmosis", "Membranes"]).Text);
-        Assert.Equal("A lecture with no title is with your library, which is writing its notes.", NoticeWords.GranolaBrought(" ", null).Text);
+        Assert.Equal("A recording with no title is with your library, which is writing its notes.", NoticeWords.GranolaBrought(" ", null).Text);
     }
 
     /// <summary>The page in Settings, in both looks: not connected, and connected with two lectures waiting, says what it is.</summary>

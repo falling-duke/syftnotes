@@ -34,7 +34,7 @@ public class NoticeWordsTests
         Assert.Equal("Recursion: its notes weren't written because Claude needs you to sign in again.", text);
         Assert.Equal("Sign in", action);
         // Settings' card: with nothing standing in, it says the notes wait for the sign-in, not that Ollama answers.
-        Assert.Equal("Until then, lectures are filed without notes. They're written once you've signed in.",
+        Assert.Equal("Until then, recordings are filed without notes. They're written once you've signed in.",
             AiWords.ProblemMessage("not_signed_in", "Claude", "", "", 0, ""));
         Assert.Equal("Until then, questions go to Ollama.", AiWords.ProblemMessage("not_signed_in", "Claude", "Ollama", "", 0, ""));
     }

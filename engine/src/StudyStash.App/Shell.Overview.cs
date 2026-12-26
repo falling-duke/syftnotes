@@ -609,7 +609,7 @@ public static partial class Shell
     static FolderPickerModel? PickerFor(string id, string folder)
     {
         if (host.Remote() is null) return null;
-        return new FolderPickerModel(host.ClassesInUse().Select(c => (c.Name, host.GroupOf(c.Name), (IBrush)Skin.ClassDot(c.Color), c.Lectures)), folder)
+        return new FolderPickerModel(host.ClassesInUse().Select(c => (c.Name, host.GroupOf(c.Name), (IBrush)Skin.ClassDot(c.Color), c.Lectures)), folder, host.ForSchool)
         {
             OnPick = to => Run(() => MoveNoteAsync(id, folder, to, say: true), "MoveNote"),
             OnNew = name => Run(() => MoveToNewFolderAsync(id, folder, name), "MoveToNewFolder"),

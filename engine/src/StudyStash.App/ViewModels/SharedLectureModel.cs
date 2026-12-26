@@ -11,11 +11,11 @@ namespace StudyStash.App.ViewModels;
 /// <summary>The words of adding a lecture a friend shared (a .syft file), in one place.</summary>
 public static class SharedWords
 {
-    public const string WindowTitle = "Add a lecture a friend shared";
-    public static string Question(string title) => $"Add “{title}” to which class?";
-    public const string ClassLabel = "Class";
+    public const string WindowTitle = "Add notes someone shared";
+    public static string Question(string title) => $"Add “{title}” to which folder?";
+    public const string ClassLabel = "Folder";
     public const string Next = "Its notes and transcript come in as they are. You can ask about it, or have your AI rewrite the notes.";
-    public const string Add = "Add lecture";
+    public const string Add = "Add";
     public const string Cancel = "Cancel";
     public const string Working = "Adding it…";
     public const string CantOpen = "Couldn't open that file";

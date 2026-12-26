@@ -40,7 +40,7 @@ public sealed partial class LibraryClassRow : ObservableObject
         }
     }
     /// <summary>"12 lectures · …/Lecture notes/CS 101", under the class.</summary>
-    public string Meta => (Lectures == 1 ? "1 lecture" : $"{Lectures} lectures") + (Folder.Length > 0 ? " · " + Folder : "");
+    public string Meta => (Lectures == 1 ? "1 recording" : $"{Lectures} recordings") + (Folder.Length > 0 ? " · " + Folder : "");
 }
 
 /// <summary>A class "Use Canvas course names" would rename: from its name now to its Canvas course's name.</summary>
@@ -278,7 +278,7 @@ public sealed partial class LibrarySettingsModel : ObservableObject
     public bool HasSummaries => Lectures > 0;
     public IReadOnlyList<SettingChoice> ConfidenceChoices { get; }
 
-    public string WriteNotesSub => Writer.Length > 0 ? $"With {Writer}, after each lecture" : "After each lecture";
+    public string WriteNotesSub => Writer.Length > 0 ? $"With {Writer}, after each recording" : "After each recording";
     public string ConfidenceLabel => $"{Math.Round(Confidence * 100).ToString(CultureInfo.InvariantCulture)}% sure";
     public string SummaryLabel => SummaryModel.Length > 0 ? SummaryModel : "Same as the sorting model";
     public string SortLabel => SortModel.Length > 0 ? SortModel : "None";
@@ -289,7 +289,7 @@ public sealed partial class LibrarySettingsModel : ObservableObject
         ? "Ollama runs on the library's computer; notes and sorting stay there and cost nothing."
         : OllamaChosen ? $"Ollama isn't answering on the library's computer, so local notes and sorting wait. Open the Ollama app there (the model to get: {SortModel})." : "";
     public string RewriteTitle => Lectures == 1 ? "Rewrite the summary" : $"Rewrite all {Lectures} summaries";
-    public string RewriteSub => Writer.Length > 0 ? $"With {Writer}, one at a time. Lectures stay readable meanwhile." : "One at a time. Lectures stay readable meanwhile.";
+    public string RewriteSub => Writer.Length > 0 ? $"With {Writer}, one at a time. They stay readable meanwhile." : "One at a time. They stay readable meanwhile.";
 
     // Folders it may read
     public ObservableCollection<ReadFolderRow> Folders { get; } = [];
@@ -894,7 +894,7 @@ public sealed partial class LibrarySettingsModel : ObservableObject
         {
             var r = await call(HttpMethod.Post, "/rewrite-all", new JsonObject());
             int n = r?["queued"] is JsonValue v && v.TryGetValue(out int q) ? q : 0;
-            Say = n == 1 ? "1 lecture is queued for a new summary." : $"{n} lectures are queued for a new summary.";
+            Say = n == 1 ? "1 recording is queued for a new summary." : $"{n} recordings are queued for a new summary.";
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or LibraryRefusedException or InvalidOperationException)
         {

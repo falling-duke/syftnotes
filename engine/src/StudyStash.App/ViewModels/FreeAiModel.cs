@@ -131,12 +131,12 @@ public sealed partial class FreeAiModel : ObservableObject
     public bool ShowCopyWay => !Pasting && (ShowFallback || ShowChoose && CopyWayOpen);
     public bool ShowGoogleAgain => Fallback == NotesFallback.GoogleAccount;
 
-    public string ChooseTitle => $"Get study notes from this {Noun}";
+    public string ChooseTitle => $"Get notes from this {Noun}";
     public const string ChooseText = "An AI reads the transcript and writes a summary, the key points, definitions and questions to review.";
     public const string GoogleButton = "Continue with Google";
     /// <summary>Beside the Google button: which AI it is, and that it's free.</summary>
     public const string GoogleBeside = "Gemini, free with your Google account";
-    public const string GoogleLine = "After this, notes are written after every class. Google's free plan may use what's sent to improve its products.";
+    public const string GoogleLine = "After this, notes are written after every recording. Google's free plan may use what's sent to improve its products.";
     /// <summary>Under the four AIs: what the others need. Ollama is for the comfortable with it.</summary>
     public const string PaidLine = "Claude and ChatGPT work with a paid plan. Ollama is free and runs on this computer (advanced).";
     public string OtherWayLabel => CopyWayOpen ? "Hide the other free way" : "Other free way: copy and paste";
@@ -225,7 +225,7 @@ public sealed partial class FreeAiModel : ObservableObject
             var brief = await library.NotesBriefAsync(LectureId);
             if (brief is null || brief.Parts.Count == 0)
             {
-                Say = "Your library runs an older Syft Notes. Update it to copy a lecture for another AI.";
+                Say = "Your library runs an older Syft Notes. Update it to copy a recording for another AI.";
                 return;
             }
             Parts.Clear();

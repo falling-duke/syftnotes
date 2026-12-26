@@ -59,7 +59,7 @@ public sealed partial class SettingsChatModel(SettingsChatServices services) : O
     public IReadOnlyList<string> Suggestions { get; } =
     [
         "Make Syft Notes dark",
-        "Record my Zoom lectures too",
+        "Record my Zoom calls too",
         "Keep recordings for a week",
         "Where do I change my library's password?",
     ];

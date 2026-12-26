@@ -80,7 +80,7 @@ public sealed class SettingsToolsTests : IAsyncLifetime
     [InlineData("make it dark", "Mode")]
     [InlineData("colour", "Mode")]
     [InlineData("color", "Mode")]
-    [InlineData("zoom", "Also record what this computer plays (a lecture on Zoom or Teams)")]
+    [InlineData("zoom", "Also record what this computer plays (a call on Zoom or Teams)")]
     [InlineData("keep recordings", "Keep recordings")]
     [InlineData("password", "Password")]
     [InlineData("canvas", "Canvas")]

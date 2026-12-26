@@ -328,7 +328,7 @@ public class ClaudeTests
         string query = string.Join("&", fields.Select(f => $"{f.Item1}={Uri.EscapeDataString(f.Item2)}"));
         var page = await c.GetAsync("/authorize?" + query);
         string html = await page.Content.ReadAsStringAsync();
-        Assert.Contains("Claude wants to read your lectures", html);
+        Assert.Contains("Claude wants to read your notes", html);
         Assert.Contains("form-action 'self' https://claude.ai", page.Headers.GetValues("Content-Security-Policy").Single());
 
         var wrong = await c.PostAsync("/authorize", Form([.. fields, ("password", "nope"), ("decision", "allow")]));
@@ -453,7 +453,7 @@ public class ClaudeTests
                 {
                     var authorize = context.AuthorizationUri;
                     var page = await browser.GetAsync(authorize.PathAndQuery, ct);
-                    Assert.Contains("Claude Code wants to read your lectures", await page.Content.ReadAsStringAsync(ct));
+                    Assert.Contains("Claude Code wants to read your notes", await page.Content.ReadAsStringAsync(ct));
                     var form = System.Web.HttpUtility.ParseQueryString(authorize.Query);
                     var fields = form.AllKeys.Select(k => (k!, form[k]!)).Append(("password", "pw")).Append(("decision", "allow")).ToArray();
                     var answer = await browser.PostAsync("/authorize", Form(fields), ct);
@@ -618,7 +618,7 @@ public class ClaudeTests
         await using var mcp = await Connect(site, token);
         var refused = await mcp.CallToolAsync("get_lecture", new Dictionary<string, object?> { ["lecture_id"] = "rec-1" });
         Assert.Equal(true, refused.IsError);
-        Assert.Equal("Syft Notes' settings don't let AI tools read study notes right now (Settings → Your AI → Advanced settings → Study notes).", ((TextContentBlock)refused.Content[0]).Text);
+        Assert.Equal("Syft Notes' settings don't let AI tools read notes right now (Settings → Your AI → Advanced settings → Notes).", ((TextContentBlock)refused.Content[0]).Text);
 
         var ok = await mcp.CallToolAsync("search_notes", new Dictionary<string, object?> { ["query"] = "osmosis" });
         Assert.True(ok.IsError is null or false);

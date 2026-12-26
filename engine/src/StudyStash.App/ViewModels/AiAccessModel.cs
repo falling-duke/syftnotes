@@ -66,10 +66,10 @@ public sealed partial class AiAccessModel : ObservableObject
 
     /// <summary>The switch's words, as a tool that's refused names it (<see cref="ToolAccess.SaveToggle"/>).</summary>
     public const string SaveToggle = ToolAccess.SaveToggle;
-    public const string SaveToggleSub = "When you ask an AI app to write a lecture's notes, they're saved on its page. Notes they replace are kept, so you can put them back.";
+    public const string SaveToggleSub = "When you ask an AI app to write a recording's notes, they're saved on its page. Notes they replace are kept, so you can put them back.";
 
     /// <summary>The one line a student with no paid AI is told here: the Claude app can write their notes.</summary>
-    public const string NoPlanLine = "No paid AI? Connect Claude at the top of this page, then ask the free Claude app to “write notes for my last lecture”: they appear on the lecture's page.";
+    public const string NoPlanLine = "No paid AI? Connect Claude at the top of this page, then ask the free Claude app to “write notes for my last recording”: they appear on its page.";
     [ObservableProperty] public partial bool Busy { get; set; }
     [ObservableProperty] public partial string? Say { get; set; }
     [ObservableProperty] public partial bool OlderLibrary { get; set; }

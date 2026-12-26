@@ -8,22 +8,22 @@ using StudyStash.Library;
 
 namespace StudyStash.App.ViewModels;
 
-/// <summary>The words of "Add a lecture from a recording", in one place.</summary>
+/// <summary>The words of "Add a recording", in one place.</summary>
 public static class FromFileWords
 {
-    public const string WindowTitle = "Add a lecture from a recording";
+    public const string WindowTitle = "Add a recording";
     public const string AddButton = "Add a recording";
-    public const string AddTip = "Add a lecture from a recording you already have: a voice memo, or a video of the lecture";
+    public const string AddTip = "Add a recording you already have: a voice memo, or a video of the class or call";
     public const string TitleLabel = "Title";
-    public const string ClassLabel = "Class";
+    public const string ClassLabel = "Folder";
     public const string DateLabel = "Date";
     public const string Next = "It's written down on this computer, then your AI writes the notes.";
     public const string SoundOnly = "Only the sound is used";
-    public const string Add = "Add lecture";
+    public const string Add = "Add";
     public const string Cancel = "Cancel";
     public const string Working = "Getting it ready…";
-    public const string DropTitle = "Drop to add it as a lecture";
-    public const string CantRead = "Syft Notes can't read that kind of file. A recording (.m4a, .mp3, .wav) or a lecture video (.mp4, .mov) works.";
+    public const string DropTitle = "Drop to add it";
+    public const string CantRead = "Syft Notes can't read that kind of file. A recording (.m4a, .mp3, .wav) or a video (.mp4, .mov) works.";
 }
 
 /// <summary>What the form hands the library: the file, the class ("" lets the library sort it), the title, and the day
@@ -67,7 +67,7 @@ public sealed record RecordingFile(string Path, long Bytes, DateTime Date)
 }
 
 /// <summary>
-/// The small form for a lecture that already happened ("Add a lecture from a recording"): the file the student chose or
+/// The small form for a lecture that already happened ("Add a recording"): the file the student chose or
 /// dropped, a title made from its name, the class (the page it was started on, or the library's own sort), and the day.
 /// Add hands them to <c>add</c> (the library's way of taking a file as a lecture, wired by the shell) and closes the
 /// form once it took it; if it didn't, the form stays and says why in the library's own words.

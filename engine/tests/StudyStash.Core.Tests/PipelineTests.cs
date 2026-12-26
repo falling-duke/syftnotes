@@ -46,7 +46,7 @@ public class PipelineTests
         Assert.Equal("queued", store.Get("l1")!.Status);
         Assert.Equal("queued", store.Get("l2")!.Status);
         Assert.Null(store.Get("l1")!.MdPath);
-        Assert.Equal("Ollama isn't answering on your library. New lectures wait and get their notes when it's back.", p.EngineProblem);
+        Assert.Equal("Ollama isn't answering on your library. New recordings wait and get their notes when it's back.", p.EngineProblem);
         Assert.Equal(TimeSpan.FromSeconds(60), p.Pause);
 
         up = true;

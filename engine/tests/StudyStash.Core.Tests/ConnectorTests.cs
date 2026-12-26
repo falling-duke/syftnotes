@@ -324,7 +324,7 @@ public class ConnectorTests
         string html = await page.Content.ReadAsStringAsync();
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
         // The self-asserted name leads the heading; the redirect host and the published-identity host follow it.
-        Assert.Contains("Claude wants to read your lectures", html);
+        Assert.Contains("Claude wants to read your notes", html);
         Assert.Contains("will return to claude.ai", html);
         Assert.Contains("Identified by clients.example", html);
 
@@ -368,7 +368,7 @@ public class ConnectorTests
         string verifier = Verifier();
         var fields = Ask(ChatGptDoc, ChatGptCallback, verifier);
         string html = await (await c.GetAsync("/authorize?" + Query(fields))).Content.ReadAsStringAsync();
-        Assert.Contains("ChatGPT wants to read your lectures", html);
+        Assert.Contains("ChatGPT wants to read your notes", html);
         Assert.Contains("will return to chatgpt.com", html);
         Assert.Contains("Identified by chatgpt.com", html);
 
@@ -479,12 +479,12 @@ public class ConnectorTests
         Assert.Contains("form-action 'self' https://claude.ai", csp);
         string html = await page.Content.ReadAsStringAsync();
         Assert.Contains("Sam&#x27;s library", html);
-        Assert.Contains("Claude Code wants to read your lectures", html);
+        Assert.Contains("Claude Code wants to read your notes", html);
         Assert.Contains("will return to claude.ai", html);
         Assert.DoesNotContain("Identified by", html); // a registered (DCR) client has no published identity to name
         Assert.DoesNotContain("localhost", html); // not a loopback redirect: no loopback warning
-        Assert.Contains("Lectures and transcripts", html);
-        Assert.Contains("Study notes", html);
+        Assert.Contains("<li>Transcripts</li>", html);
+        Assert.Contains("<li>Notes</li>", html);
         Assert.Contains("Canvas assignments and files", html);
         Assert.Contains("It can't change or delete anything.", html);
         Assert.DoesNotContain("Reading is switched off for AI apps", html);
@@ -492,8 +492,8 @@ public class ConnectorTests
         // The list follows the toggles, not a fixed script.
         door.Access.Reading = new ReadingScopes(Lectures: false, Notes: true, Canvas: false);
         html = await (await c.GetAsync("/authorize?" + Query(fields))).Content.ReadAsStringAsync();
-        Assert.DoesNotContain("Lectures and transcripts", html);
-        Assert.Contains("Study notes", html);
+        Assert.DoesNotContain("<li>Transcripts</li>", html);
+        Assert.Contains("<li>Notes</li>", html);
         Assert.DoesNotContain("Canvas assignments and files", html);
 
         // Tools off: Claude is told up front, before it tries a call and gets refused.
@@ -1259,7 +1259,7 @@ public class ConnectorTests
         string html = await page.Content.ReadAsStringAsync();
         Assert.True(page.StatusCode == HttpStatusCode.OK, html);
         Assert.Contains("Sam&#x27;s library", html);
-        Assert.Contains($"{client} wants to read your lectures", html);
+        Assert.Contains($"{client} wants to read your notes", html);
         Assert.Contains("will return to " + returnsTo, html);
         Assert.Contains("<form method=\"post\" action=\"/authorize\">", html);
         var icon = await net.GetAsync("/icon.png");
@@ -1382,7 +1382,7 @@ public class ConnectorTests
                 var authorize = context.AuthorizationUri;
                 Assert.StartsWith(Ts + "/authorize?", authorize.ToString());
                 var page = await browser.GetAsync(authorize, ct);
-                Assert.Contains(client + " wants to read your lectures", await page.Content.ReadAsStringAsync(ct));
+                Assert.Contains(client + " wants to read your notes", await page.Content.ReadAsStringAsync(ct));
                 var form = System.Web.HttpUtility.ParseQueryString(authorize.Query);
                 var answer = await browser.PostAsync("/authorize",
                     Form([.. form.AllKeys.Select(k => (k!, form[k]!)), ("password", "pw"), ("decision", "allow")]), ct);

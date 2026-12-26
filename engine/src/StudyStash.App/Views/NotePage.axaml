@@ -489,7 +489,7 @@
                         </StackPanel>
                       </Button>
                       <Button Name="PasteNotes" Classes="btn sm" Margin="0,0,8,8" Command="{Binding PasteCommand}" AutomationProperties.Name="Paste notes"
-                              ToolTip.Tip="Paste the notes a chat wrote, and they become this lecture's notes">
+                              ToolTip.Tip="Paste the notes a chat wrote, and they become the notes here">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                           <c:Icon Glyph="content_paste" Size="15" VerticalAlignment="Center" />
                           <TextBlock Text="Paste notes" VerticalAlignment="Center" />

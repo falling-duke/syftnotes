@@ -23,7 +23,7 @@
             <StackPanel Classes="ai-row-text" VerticalAlignment="Center" Margin="0,0,12,0">
               <TextBlock Classes="ai-row-title" Text="Let AI apps read your library" />
               <TextBlock Classes="ai-row-sub" TextWrapping="Wrap"
-                         Text="ChatGPT, Claude and other AI apps can read your lectures and notes to answer your questions, and save notes you ask them to write. They can't delete anything." />
+                         Text="ChatGPT, Claude and other AI apps can read your notes and transcripts to answer your questions, and save notes you ask them to write. They can't delete anything." />
             </StackPanel>
             <ToggleButton AutomationProperties.Name="Let AI apps read your library" Grid.Column="1" Classes="switch" IsChecked="{Binding On}" VerticalAlignment="Center" />
           </Grid>
@@ -45,7 +45,7 @@
                   <c:Icon Glyph="check" Size="13" Foreground="{DynamicResource OnAccent}" IsVisible="{Binding ReadLectures}" />
                 </Border>
                 <Border Classes="focusring ai-checkring" />
-                <TextBlock Grid.Column="2" Classes="ai-row-title" Text="Lectures and transcripts" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Classes="ai-row-title" Text="Transcripts" VerticalAlignment="Center" />
               </Grid>
             </Button>
             <Border Classes="ai-sep" />
@@ -55,7 +55,7 @@
                   <c:Icon Glyph="check" Size="13" Foreground="{DynamicResource OnAccent}" IsVisible="{Binding ReadNotes}" />
                 </Border>
                 <Border Classes="focusring ai-checkring" />
-                <TextBlock Grid.Column="2" Classes="ai-row-title" Text="Study notes" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Classes="ai-row-title" Text="Notes" VerticalAlignment="Center" />
               </Grid>
             </Button>
             <Border Classes="ai-sep" />

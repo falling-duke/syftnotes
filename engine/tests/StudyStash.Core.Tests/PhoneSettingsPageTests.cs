@@ -19,7 +19,7 @@ public class PhoneSettingsPageTests
 
         string before = await site.Text("/settings");
         Assert.Contains("id=\"phone\"", before);
-        Assert.Contains("Read your notes and lectures on your phone", before);
+        Assert.Contains("Read your notes on your phone", before);
 
         var r = await site.PostForm("/settings/phone");
         Assert.Equal((HttpStatusCode.SeeOther, "/settings?phone=new#phone"), (r.StatusCode, r.Headers.Location!.OriginalString));

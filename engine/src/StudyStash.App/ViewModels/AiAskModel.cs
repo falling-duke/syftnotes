@@ -187,7 +187,7 @@ public sealed partial class AiAskModel : ObservableObject
     /// with the recording's own id and folder above, so the scope says how far beyond what's been said to look (not
     /// at all, for "This lecture"). Everywhere else it's null.</summary>
     public Func<string?>? Live { get; set; }
-    public string LiveTitle { get; set; } = "This lecture, now";
+    public string LiveTitle { get; set; } = "This recording, now";
 
     [ObservableProperty] public partial string Question { get; set; } = "";
     /// <summary>The engine picked for the question being typed gets ready once it's begun (a local model loads), at

@@ -305,13 +305,13 @@ public sealed partial class SettingsModel : ObservableObject, IDisposable
     /// <summary>One of the library's own pages, which share a heading and what to say when the library can't be reached.</summary>
     public bool OnLibraryPage => OnLibrary || OnClasses || OnNotes || OnFolders;
     /// <summary>The page's heading, above the library's own pages.</summary>
-    public string LibraryPageTitle => Section switch { "Classes" => "Classes", "Notes" => "Notes and sorting", "Folders" => "Your files", _ => "Library" };
+    public string LibraryPageTitle => Section switch { "Classes" => host.ForSchool ? "Classes" : "Folders", "Notes" => "Notes and sorting", "Folders" => "Your files", _ => "Library" };
     public string LibraryPageLine => Section switch
     {
-        "Classes" => "The classes your library files lectures into. It reads each lecture and picks the class it's about from these names and what each covers; a lecture you record for a class goes straight there.",
-        "Notes" => "How your library writes the notes for each lecture and sorts it into a class.",
+        "Classes" => "The classes and folders your library files recordings into. It reads each one and picks where it goes from these names and what each covers; what you record for one of them goes straight there.",
+        "Notes" => "How your library writes the notes for each recording and sorts it into a folder.",
         "Folders" => "Folders on the library's computer (your school or work files) that search, and the AI when you chat, may read.",
-        _ => Lib.IsHere ? $"Your library, on this {Machine.Device}." : "Your library, on the computer that keeps your lectures.",
+        _ => Lib.IsHere ? $"Your library, on this {Machine.Device}." : "Your library, on the computer that keeps your notes.",
     };
     public bool OnAi => Section == "AI";
     public bool OnCanvas => Section == "Canvas";
@@ -593,7 +593,7 @@ public sealed partial class SettingsModel : ObservableObject, IDisposable
             AppRole.Laptop when old is not null => $"This {device} is a laptop: it records lectures and sends them to {OldName(old)} on {RoleSwitch.ComputerOf(old.Url)}.",
             AppRole.Laptop => $"This {device} is a laptop: it records lectures and sends them to your library.",
             AppRole.Library => $"This {device} is your library: it keeps and writes up lectures, but doesn't record its own.",
-            _ => $"This {device} records lectures and is your library, all in one place.",
+            _ => $"This {device} records and is your library, all in one place.",
         };
         JustThisComputerLine = old is null
             ? $"Keep your notes and classes on this {device}: it becomes your library and keeps recording."
@@ -640,7 +640,7 @@ public sealed partial class SettingsModel : ObservableObject, IDisposable
     /// the compact turbo a Mac had before keeps up there as well as ever.</remarks>
     public static string AdviceWords(WhisperModel inUse, ModelAdvice advice, ModelAdvice keepsUp) =>
         WhisperModels.Heavier(inUse, keepsUp.Model)
-            ? $"{advice.Why} {inUse.Name} may fall behind a lecture here: pick {advice.Model.Name} to switch. The one you have stays."
+            ? $"{advice.Why} {inUse.Name} may fall behind here: pick {advice.Model.Name} to switch. The one you have stays."
             : advice.Why;
 
     /// <summary>Under Open when you log in: with the library here, the same login item keeps it running too.</summary>
@@ -730,8 +730,8 @@ public sealed partial class SettingsModel : ObservableObject, IDisposable
     /// way, which it keeps (a lecture is written down one way, start to end).</summary>
     public static string LiveTranscriptWords(Lecture? recording, bool live) => recording switch
     {
-        { AfterClass: true } when live => "The lecture recording now is still written down after class. The next one is written down as you record.",
-        { AfterClass: false } when !live => "The lecture recording now is still written down as you record. The next one is written down after class.",
+        { AfterClass: true } when live => "What's recording now is still written down afterwards. The next one is written down as you record.",
+        { AfterClass: false } when !live => "What's recording now is still written down as you record. The next one is written down afterwards.",
         _ => "",
     };
 
@@ -759,8 +759,8 @@ public sealed partial class SettingsModel : ObservableObject, IDisposable
     {
         string size = WhisperModel.SizeOf(WhisperModels.Speakers.Bytes);
         if (!host.Settings.Speakers)
-            return $"Marks in the transcript where a voice other than the lecturer's seems to speak (\"Speaker 2:\"), so a student's question isn't taken for the lecturer's words. Experimental: it can be wrong. Done on this computer after the lecture; needs a {size} download.";
-        if (host.SpeakerModelReady) return "On. Each lecture's voices are told apart after it's written down, on this computer. A lecture under 2 minutes or over 3 hours is left alone.";
+            return $"Marks in the transcript where a voice other than the main speaker's seems to speak (\"Speaker 2:\"), so a question isn't taken for the main speaker's words. Experimental: it can be wrong. Done on this computer after the recording; needs a {size} download.";
+        if (host.SpeakerModelReady) return "On. Each recording's voices are told apart after it's written down, on this computer. One under 2 minutes or over 3 hours is left alone.";
         if (host.DownloadProblem is { } problem && host.DownloadingModel?.Id == WhisperModels.Speakers.Id) return problem;
         if (host.Downloading is { } d && host.DownloadingModel?.Id == WhisperModels.Speakers.Id) return $"Downloading the voice model: {d.Amount}.";
         return $"On. The voice model ({size}) downloads once the transcription model is here.";

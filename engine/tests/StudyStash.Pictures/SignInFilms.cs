@@ -145,7 +145,7 @@ public sealed class SignInFilms
             desk.Press(welcome.Part<Button>("GetStarted"));
             await desk.UntilAsync(() => finished, "Get started");
 
-            // Home, as the first run leaves it: "Ready when class starts". No AI was found here, so none is asked for yet.
+            // Home, as the first run leaves it: "Ready when you are". No AI was found here, so none is asked for yet.
             var page = FilmParts.Library();
             page.Home.Selected = true;
             var home = OverviewModel.Home(new OverviewModel.Sources { Now = DateTimeOffset.Now, Zone = TimeZoneInfo.Local, NotesOff = true });

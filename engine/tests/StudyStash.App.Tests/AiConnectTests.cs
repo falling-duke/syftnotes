@@ -286,7 +286,7 @@ public class AiConnectTests
         // An earlier Syft Notes' entry under its old name, in the Claude app: the card says what's wrong, and Fix puts it right.
         File.WriteAllText(apps.DesktopConfig, new JsonObject { ["mcpServers"] = new JsonObject { ["study-stash"] = new JsonObject { ["command"] = Program, ["args"] = new JsonArray("mcp") } } }.ToJsonString());
         await model.Load();
-        Assert.Equal(("Needs attention", "Fix", "Claude app isn't reading your lectures yet. Fix connects it."), (Card("claude").StateWords, Card("claude").ActionWords, Card("claude").About));
+        Assert.Equal(("Needs attention", "Fix", "Claude app isn't reading your notes yet. Fix connects it."), (Card("claude").StateWords, Card("claude").ActionWords, Card("claude").About));
 
         await Card("claude").ActCommand.ExecuteAsync(null);
 

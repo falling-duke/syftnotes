@@ -1,4 +1,4 @@
-<!-- "Add a lecture a friend shared" (both looks), in a small window of its own: the one question, which class, with the
+<!-- "Add notes someone shared" (both looks), in a small window of its own: the one question, which class, with the
      lecture (its title, the class and day it had there), one line on what comes in, and Add lecture. A lecture already
      here, or a library that didn't take it, says why in plain words above the buttons. -->
 <UserControl xmlns="https://github.com/avaloniaui"

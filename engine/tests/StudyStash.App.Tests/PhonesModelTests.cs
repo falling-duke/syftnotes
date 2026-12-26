@@ -72,7 +72,7 @@ public class PhonesModelTests
         var ticking = new List<bool>();
         var model = new PhonesModel(() => fake.Call, () => clock.Now) { Ticking = ticking.Add };
         await model.Load();
-        Assert.Equal("Read your notes and lectures on your phone", model.AddTitle);
+        Assert.Equal("Read your notes on your phone", model.AddTitle);
 
         await model.AddPhoneCommand.ExecuteAsync(null);
 

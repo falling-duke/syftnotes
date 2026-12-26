@@ -93,7 +93,7 @@ public static class Problems
             yield return new(ProblemKind.DownloadFailed, "The download stopped", download, "Try again");
 
         if (!host.ModelReady && host.Downloading is null)
-            yield return new(ProblemKind.NoModel, "Download the transcription model", $"Record works now: lectures are written down once it's here, about {Setup.About(host.Model.Bytes)}.", "Download");
+            yield return new(ProblemKind.NoModel, "Download the transcription model", $"Record works now: what's said is written down once it's here, about {Setup.About(host.Model.Bytes)}.", "Download");
 
         if (!host.ModelReady && host.Downloading is { } d)
             yield return new(ProblemKind.Downloading, "Downloading the transcription model",
@@ -103,7 +103,7 @@ public static class Problems
         bool olderCopy = host.Role != AppRole.Laptop && host.LocalLibraryState == LibraryServiceState.Elsewhere && host.LocalLibraryFailure is not null;
         if (olderCopy || host.Role != AppRole.Laptop && host.LocalLibraryState is LibraryServiceState.Stopped or LibraryServiceState.Failed or LibraryServiceState.PortTaken)
             yield return new(ProblemKind.LibraryStopped, "Your library isn't running",
-                host.LocalLibraryFailure ?? "Start it to keep recording lectures.", "Start it");
+                host.LocalLibraryFailure ?? "Start it to keep recording.", "Start it");
 
         if (host.Library == LibraryState.WrongPassword && !olderCopy)
             yield return new(ProblemKind.WrongPassword, "Library password changed", "Type the new one in Settings to keep sending lectures.", "Settings");
