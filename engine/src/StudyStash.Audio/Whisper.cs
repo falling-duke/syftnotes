@@ -452,9 +452,11 @@ internal static class WhisperLoads
 {
     static readonly Lock Gate = new();
 
+    /// <summary>Flash attention writes the same words in less time on Apple's graphics (measured there only, so it's
+    /// left as it was everywhere else).</summary>
     public static WhisperFactory FromPath(string modelPath, bool gpu)
     {
-        lock (Gate) return WhisperFactory.FromPath(modelPath, new WhisperFactoryOptions { UseGpu = gpu });
+        lock (Gate) return WhisperFactory.FromPath(modelPath, new WhisperFactoryOptions { UseGpu = gpu, UseFlashAttention = gpu && OperatingSystem.IsMacOS() });
     }
 }
 

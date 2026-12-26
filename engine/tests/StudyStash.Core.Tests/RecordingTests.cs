@@ -213,6 +213,29 @@ public class RecordingTests
         Assert.InRange(cut / (double)Sound.Rate, 24.0, 24.4);
         Assert.Equal(0, Segmenter.CutLength(window.AsSpan(0, 10 * Sound.Rate), final: false)); // still recording: wait
         Assert.Equal(10 * Sound.Rate, Segmenter.CutLength(window.AsSpan(0, 10 * Sound.Rate), final: true)); // stopped: the rest
+        // Still recording: the pause ends the piece as soon as it's been heard, and without one it waits for a full piece.
+        Assert.InRange(Segmenter.CutLength(window.AsSpan(0, (int)(24.6 * Sound.Rate)), final: false) / (double)Sound.Rate, 24.0, 24.4);
+        Assert.Equal(0, Segmenter.CutLength(window.AsSpan(0, (int)(23.9 * Sound.Rate)), final: false));
+    }
+
+    /// <summary>The model is loaded by the time a live lecture's first piece is ready, and not by a press of Record that's
+    /// taken back.</summary>
+    [Fact]
+    public async Task The_model_loads_while_the_first_piece_is_recorded()
+    {
+        using var dir = new TempDir();
+        var store = new LectureStore(dir.Path);
+        var live = store.Add(new Lecture { Id = "rec-1", Started = "2026-09-22T10:00:00-07:00", State = LectureState.Recording });
+        var audio = new float[Sound.Rate * 10];
+        Speech(audio, 0, 10);
+        int loads = 0;
+        var worker = new TranscriptionWorker(store, () => { loads++; return new FakeWhisper(); }, () => live);
+        using (var w = new WavWriter(store.AudioPath("rec-1"))) w.Write(audio.AsSpan(0, Sound.Rate * 4));
+        Assert.False(await worker.StepAsync(default));
+        Assert.Equal(0, loads);
+        using (var w = new WavWriter(store.AudioPath("rec-1"), append: true)) w.Write(audio.AsSpan(Sound.Rate * 4));
+        Assert.False(await worker.StepAsync(default));
+        Assert.Equal(1, loads);
     }
 
     [Fact]

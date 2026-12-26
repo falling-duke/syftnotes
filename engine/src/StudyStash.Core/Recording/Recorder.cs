@@ -808,6 +808,9 @@ public sealed class TranscriptionWorker(LectureStore store, Func<ITranscriber> l
     Action<string>? log = null, double minSeconds = 20, double maxSeconds = 29.5)
 {
     const int TriesPerPiece = 3;
+    /// <summary>How much of a live lecture's first piece there is when the model starts loading: past an accidental press
+    /// of Record, and after the live words have loaded theirs.</summary>
+    const double LoadAheadSeconds = 8;
     static readonly TimeSpan LoadAgainAfter = TimeSpan.FromMinutes(1);
     readonly Action<string> log = log ?? (_ => { });
     // Counts wakes; one look takes them all (see RunAsync).
@@ -916,7 +919,12 @@ public sealed class TranscriptionWorker(LectureStore store, Func<ITranscriber> l
                 Done(l.Id);
                 continue;
             }
-            if (take == 0) continue; // a live lecture without a full piece yet
+            if (take == 0)
+            {
+                // A live lecture without a full piece yet: the model loads meanwhile, so its first words don't wait for that too.
+                if (window.Length >= LoadAheadSeconds * Sound.Rate && !new Chunk(from, window).Silent()) Model();
+                continue;
+            }
             return await TranscribeAsync(l, isLive, new Chunk(from, window[..take]), l.AudioStart, stop);
         }
         return false;
@@ -1210,7 +1218,7 @@ public sealed class TranscriptionWorker(LectureStore store, Func<ITranscriber> l
         return l;
     }
 
-    /// <summary>Work until <paramref name="stop"/>: a piece at a time, then a look every few seconds while a lecture
+    /// <summary>Work until <paramref name="stop"/>: a piece at a time, then a look every second while a lecture
     /// records live (every 30 when none does, or it's written down after class), or at once when woken.</summary>
     public async Task RunAsync(CancellationToken stop)
     {
@@ -1243,7 +1251,7 @@ public sealed class TranscriptionWorker(LectureStore store, Func<ITranscriber> l
                     model = null;
                     log("[whisper] unloaded the model");
                 }
-                await wake.WaitAsync(TimeSpan.FromSeconds(current is { AfterClass: false } ? 3 : 30), stop);
+                await wake.WaitAsync(TimeSpan.FromSeconds(current is { AfterClass: false } ? 1 : 30), stop);
                 while (wake.Wait(0)) { } // this look answers every wake so far
             }
         }

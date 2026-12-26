@@ -318,13 +318,16 @@ public static class Segmenter
     const int Smooth = 15; // frames: a 300 ms stretch of quiet
 
     /// <summary>How many samples of <paramref name="window"/> (what's left of a recording, from where Whisper got
-    /// to) make the next piece. 0 means wait: a lecture still recording hasn't a full piece yet. Once it has
-    /// stopped (<paramref name="final"/>), the last piece is whatever is left.</summary>
+    /// to) make the next piece. 0 means wait: a lecture still recording hasn't a full piece yet (it has once there's a
+    /// clear pause after <paramref name="minSeconds"/>, or <paramref name="maxSeconds"/> of it whatever it sounds like). Once
+    /// it has stopped (<paramref name="final"/>), the last piece is whatever is left.</summary>
     public static int CutLength(ReadOnlySpan<float> window, bool final, double minSeconds = 20, double maxSeconds = 29.5)
     {
         int max = (int)(maxSeconds * Sound.Rate);
-        if (window.Length < max) return final ? window.Length : 0;
-        int from = (int)(minSeconds * Sound.Rate) / Frame, to = max / Frame;
+        bool full = window.Length >= max;
+        if (!full && final) return window.Length;
+        int from = (int)(minSeconds * Sound.Rate) / Frame, to = Math.Min(window.Length, max) / Frame;
+        if (!full && to < from + Smooth) return 0;
         var energy = new double[to];
         for (int f = 0; f < to; f++)
         {
@@ -344,6 +347,8 @@ public static class Segmenter
                 best = f;
             }
         }
+        // Not a full piece yet: only a clear pause (a quarter as loud as the rest, or less) ends it early.
+        if (!full && bestSum / Smooth > energy.Average() / 16) return 0;
         return best * Frame + Frame / 2;
     }
 }
