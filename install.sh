@@ -1,6 +1,6 @@
 #!/bin/sh
 # Syft Notes installer for a Mac or Linux (on Windows, run install.ps1 instead).
-#     curl -fsSL https://raw.githubusercontent.com/Joseph-Rus/study-stash/main/install.sh | sh
+#     curl -fsSL https://raw.githubusercontent.com/falling-duke/syftnotes/main/install.sh | sh
 # The same app for every computer: when it opens, setup asks whether it's just this computer, your laptop or your
 # library. (An old "library" or "laptop" argument is still accepted, and changes nothing.)
 #
@@ -19,7 +19,7 @@
 #   STUDYSTASH_NO_OPEN=1           don't open the app once it's installed
 set -eu
 
-SLUG=Joseph-Rus/study-stash
+SLUG=falling-duke/syftnotes
 
 say() { printf '%s\n' "$*"; }
 fail() {

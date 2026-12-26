@@ -15,7 +15,7 @@ namespace StudyStash.App.Services;
 public static class VelopackUpdates
 {
     /// <summary>Where the releases are (GitHub's own feed for each release's Velopack files).</summary>
-    public const string Repo = "https://github.com/Joseph-Rus/syftnotes";
+    public const string Repo = "https://github.com/falling-duke/syftnotes";
 
     /// <summary>The switch that points Velopack at another feed (test helpers only).</summary>
     public const string FeedVariable = "STUDYSTASH_VELOPACK_FEED";
