@@ -46,8 +46,10 @@ public static class CallApps
         if (OperatingSystem.IsMacOSVersionAtLeast(14, 2))
             return Pick(MacUsing(TakingInput), OnMac);
         if (OperatingSystem.IsWindows())
-            return Pick(WinHolding(), (app, name) => app.Win.Any(w => w.EndsWith('_')
-                ? name.StartsWith(w, StringComparison.OrdinalIgnoreCase) : name.Equals(w, StringComparison.OrdinalIgnoreCase)) && WinRunning(app));
+        {
+            var holders = WinHolding();
+            return [.. Apps.Where(app => holders.Any(h => OnWin(app, h.Name) && WinRunning(app, h.Since))).Select(app => new MicUser(app.Name, app.Browser))];
+        }
         return [];
     }
 
@@ -57,6 +59,9 @@ public static class CallApps
         OperatingSystem.IsMacOSVersionAtLeast(14, 2) ? Pick(MacUsing(GivingOutput), OnMac) : [];
 
     static bool OnMac(Known app, string id) => app.Mac.Any(p => id.StartsWith(p, StringComparison.Ordinal));
+
+    static bool OnWin(Known app, string name) => app.Win.Any(w => w.EndsWith('_')
+        ? name.StartsWith(w, StringComparison.OrdinalIgnoreCase) : name.Equals(w, StringComparison.OrdinalIgnoreCase));
 
     static List<MicUser> Pick(IEnumerable<string> holders, Func<Known, string, bool> matches) =>
         [.. Apps.Where(app => holders.Any(h => matches(app, h))).Select(app => new MicUser(app.Name, app.Browser))];
@@ -140,11 +145,11 @@ public static class CallApps
     const string MicStore = @"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone";
 
     /// <summary>The apps Windows says are using the microphone now (it hasn't noted them stopping): a program's file name
-    /// ("Zoom.exe"), or a Store app's package name.</summary>
+    /// ("Zoom.exe"), or a Store app's package name, and since when.</summary>
     [SupportedOSPlatform("windows")]
-    static List<string> WinHolding()
+    static List<(string Name, DateTime Since)> WinHolding()
     {
-        var found = new List<string>();
+        var found = new List<(string, DateTime)>();
         try
         {
             using var mic = Registry.CurrentUser.OpenSubKey(MicStore);
@@ -153,13 +158,13 @@ public static class CallApps
             {
                 if (name != "NonPackaged")
                 {
-                    if (InUse(mic, name)) found.Add(name);
+                    if (InUseSince(mic, name) is { } since) found.Add((name, since));
                     continue;
                 }
                 using var programs = mic.OpenSubKey(name);
                 // Each program is its path with # for \: C:#Program Files#Zoom#bin#Zoom.exe.
                 foreach (string path in programs?.GetSubKeyNames() ?? [])
-                    if (InUse(programs!, path)) found.Add(path[(path.LastIndexOf('#') + 1)..]);
+                    if (InUseSince(programs!, path) is { } since) found.Add((path[(path.LastIndexOf('#') + 1)..], since));
             }
         }
         catch (Exception e) when (e is System.Security.SecurityException or IOException or UnauthorizedAccessException)
@@ -169,18 +174,42 @@ public static class CallApps
     }
 
     [SupportedOSPlatform("windows")]
-    static bool InUse(RegistryKey parent, string name)
+    static DateTime? InUseSince(RegistryKey parent, string name)
     {
         using var key = parent.OpenSubKey(name);
-        return key?.GetValue("LastUsedTimeStop") is long stop && stop == 0 && key.GetValue("LastUsedTimeStart") is long start && start != 0;
+        return key?.GetValue("LastUsedTimeStop") is long stop && stop == 0 && key.GetValue("LastUsedTimeStart") is long start && start > 0
+            ? DateTime.FromFileTimeUtc(start) : null;
     }
 
-    /// <summary>One of the app's programs is running: a program that quit without Windows noting it stopped (it
-    /// crashed) leaves its microphone record saying it's still in use.</summary>
-    static bool WinRunning(Known app) => app.Win.Where(w => w.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)).Any(exe =>
+    /// <summary>One of the app's programs has been running since before it took the microphone (<paramref name="since"/>):
+    /// one that quit without Windows noting it stopped (a crash, the power going) leaves its record saying it's still in
+    /// use, and the app opened again since isn't in that call.</summary>
+    static bool WinRunning(Known app, DateTime since) => app.Win.Where(w => w.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)).Any(exe =>
     {
         var running = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exe));
-        foreach (var p in running) p.Dispose();
-        return running.Length > 0;
+        try
+        {
+            return running.Any(p => StartedBy(p, since));
+        }
+        finally
+        {
+            foreach (var p in running) p.Dispose();
+        }
     });
+
+    static bool StartedBy(Process p, DateTime since)
+    {
+        try
+        {
+            return p.StartTime.ToUniversalTime() <= since;
+        }
+        catch (InvalidOperationException)
+        {
+            return false; // it has just quit
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            return true; // Windows won't say when it started, only that it's running
+        }
+    }
 }

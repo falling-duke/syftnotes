@@ -18,13 +18,15 @@ public enum CallChange
 /// <see cref="AskAfter"/> (a browser, which could be anything, for <see cref="BrowserAskAfter"/>) before it's asked
 /// about, so a microphone test or a voice message doesn't set it off. Each call is asked about once, never while Syft
 /// Notes records, and it's over once its app has let go of the microphone, and plays nothing, for
-/// <see cref="EndedAfter"/>: muting, new headphones or a breakout room isn't the end of it.
+/// <see cref="EndedAfter"/> (from the first look that missed it, as looks can come late): muting, new headphones or a
+/// breakout room isn't the end of it.
 /// </summary>
 public sealed class CallRules
 {
     public static readonly TimeSpan AskAfter = TimeSpan.FromSeconds(15), BrowserAskAfter = TimeSpan.FromMinutes(1), EndedAfter = TimeSpan.FromSeconds(20);
 
-    DateTimeOffset since, held;
+    DateTimeOffset since;
+    DateTimeOffset? missed;
     bool asked;
 
     /// <summary>The call on now (counted from when its app took the microphone), or null.</summary>
@@ -41,20 +43,21 @@ public sealed class CallRules
         if (Call is { } call)
         {
             // A browser could be playing anything (a video, once the call is over), so its sound doesn't count.
-            if (holding.Contains(call) || asked && !call.Browser && playing?.Contains(call) == true) held = now;
+            if (holding.Contains(call) || asked && !call.Browser && playing?.Contains(call) == true) missed = null;
             // Let go before it was asked about: it starts again from nothing if it comes back.
             else if (!asked) Call = null;
-            else if (now - held >= EndedAfter)
+            else if (now - (missed ??= now) >= EndedAfter)
             {
                 Call = null;
                 return CallChange.Ended;
             }
         }
-        if (Call is null && holding.Count > 0)
+        // A call app before a browser, also when the browser had the microphone first (a tab that was never a call).
+        if (holding.Count > 0 && (Call is null || Call.Value.Browser && holding.Any(u => !u.Browser)))
         {
-            // A call app before a browser.
             Call = holding.OrderBy(u => u.Browser).First();
-            since = held = now;
+            since = now;
+            missed = null;
             // Back on while its recording still runs (it was away a little too long): it's the same call, and its end counts.
             asked = quiet;
         }
@@ -76,6 +79,7 @@ public sealed class CallWatch(AppHost host, IMessenger messages, TimeProvider cl
 
     readonly CallRules rules = new();
     Poller? poll;
+    string? trouble;
 
     /// <summary>The call on now, or null.</summary>
     public MicUser? Call => rules.Call;
@@ -91,8 +95,18 @@ public sealed class CallWatch(AppHost host, IMessenger messages, TimeProvider cl
         poll = Poll.Every(Every, async _ =>
         {
             if (!Asks) return;
-            var (holding, playing) = await Task.Run(() => (CallApps.Holding(), CallApps.Playing()));
-            Look(holding, playing);
+            try
+            {
+                var (holding, playing) = await Task.Run(() => (CallApps.Holding(), CallApps.Playing()));
+                Look(holding, playing);
+                trouble = null;
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+                // One look that fails isn't the end of looking. Logged once, not every 4 seconds.
+                if (trouble != e.Message) start.Log($"[calls] couldn't look for a call: {e}");
+                trouble = e.Message;
+            }
         }, clock: clock);
     }
 

@@ -33,7 +33,7 @@ public class CallRulesTests
         Assert.Empty(Feed(rules, 52, 200, [Zoom]));
         Assert.Equal(Zoom, rules.Call);
         // Hung up: over once it has let go for 20 seconds.
-        Assert.Equal([(216d, CallChange.Ended)], Feed(rules, 200, 240, []));
+        Assert.Equal([(220d, CallChange.Ended)], Feed(rules, 200, 240, []));
         Assert.Null(rules.Call);
     }
 
@@ -42,7 +42,7 @@ public class CallRulesTests
     {
         var rules = new CallRules();
         Assert.Equal([(60d, CallChange.Ask)], Feed(rules, 0, 64, [Chrome]));
-        Assert.Equal([(80d, CallChange.Ended)], Feed(rules, 64, 88, []));
+        Assert.Equal([(84d, CallChange.Ended)], Feed(rules, 64, 88, []));
         // A call that starts while Syft Notes records isn't asked about, even once the recording stops.
         Assert.Empty(Feed(rules, 100, 120, [Zoom], recording: true));
         Assert.Empty(Feed(rules, 120, 300, [Zoom]));
@@ -59,11 +59,27 @@ public class CallRulesTests
         Assert.Empty(Feed(rules, 80, 400, [], recording: true, playing: [Discord]));
         Assert.Equal(Discord, rules.Sure);
         // Dropped off long enough to count as over, then back in: not asked about again, and its end is said again.
-        Assert.Equal([(416d, CallChange.Ended)], Feed(rules, 400, 440, [], recording: true));
+        Assert.Equal([(420d, CallChange.Ended)], Feed(rules, 400, 440, [], recording: true));
         Assert.Empty(Feed(rules, 440, 500, [Discord], recording: true));
-        Assert.Equal([(516d, CallChange.Ended)], Feed(rules, 500, 540, [], recording: true));
+        Assert.Equal([(520d, CallChange.Ended)], Feed(rules, 500, 540, [], recording: true));
         // A browser's sound could be anything, so it doesn't keep its call going.
         Assert.Equal([(660d, CallChange.Ask)], Feed(rules, 600, 664, [Chrome]));
-        Assert.Equal([(680d, CallChange.Ended)], Feed(rules, 664, 700, [], playing: [Chrome]));
+        Assert.Equal([(684d, CallChange.Ended)], Feed(rules, 664, 700, [], playing: [Chrome]));
+    }
+
+    [Fact]
+    public void A_call_app_takes_over_from_a_browser_and_one_late_look_doesnt_end_a_call()
+    {
+        var rules = new CallRules();
+        // A tab had the microphone first, and Not now was said to it: the Zoom call that follows is still asked about.
+        Assert.Equal([(60d, CallChange.Ask)], Feed(rules, 0, 100, [Chrome]));
+        Assert.Equal([(116d, CallChange.Ask)], Feed(rules, 100, 140, [Chrome, Zoom]));
+        // The tab closing isn't the end of it.
+        Assert.Empty(Feed(rules, 140, 200, [Zoom]));
+        Assert.Equal(Zoom, rules.Call);
+        // The computer slept for five minutes, and the first look after it misses Zoom: still the same call.
+        Assert.Empty(Feed(rules, 500, 504, []));
+        Assert.Empty(Feed(rules, 504, 600, [Zoom]));
+        Assert.Equal(Zoom, rules.Call);
     }
 }
