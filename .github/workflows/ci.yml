@@ -261,6 +261,11 @@ jobs:
     if: ${{ !cancelled() && contains(fromJSON('["success", "skipped"]'), needs.version.result) && needs.version.outputs.tested != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      DOTNET_TieredPGO: "0"  # .NET doesn't measure code to speed it up later: nothing here runs long enough to gain
+      # The packages' files are linked into each bin folder, not copied (a gigabyte, twice). MSBuild reads these.
+      CreateHardLinksForCopyLocalIfPossible: "true"
+      CreateHardLinksForCopyFilesToOutputDirectoryIfPossible: "true"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -315,7 +320,11 @@ jobs:
     timeout-minutes: ${{ matrix.os == 'ubuntu-latest' && 20 || 45 }}
     runs-on: ${{ matrix.os }}
     env:
-      DOTNET_TieredPGO: "0"  # .NET doesn't measure code to speed it up later: no build or test here runs long enough
+      DOTNET_TieredPGO: "0"  # .NET doesn't measure code to speed it up later: nothing here runs long enough to gain
+      # The packages' files are linked into each bin folder, not copied (a gigabyte, twice). MSBuild reads these.
+      CreateHardLinksForCopyLocalIfPossible: "true"
+      CreateHardLinksForCopyFilesToOutputDirectoryIfPossible: "true"
+      RunAnalyzers: "false"  # the job above runs them
     steps:
       - uses: actions/checkout@v7
         with:
@@ -340,12 +349,7 @@ jobs:
             { $apt update && $apt install -y --no-install-recommends pulseaudio pulseaudio-utils libpulse0; } > "$RUNNER_TEMP/pulse.log" 2>&1 &
             pulse=$!
           fi
-          # Without the analyzers (the job above has them), and linking the packages' files into each bin folder: they
-          # were a gigabyte copied twice.
-          for suite in ${SUITE// and/}; do
-            dotnet build "engine/tests/StudyStash.$suite.Tests" -p:RunAnalyzers=false \
-              -p:CreateHardLinksForCopyLocalIfPossible=true -p:CreateHardLinksForCopyFilesToOutputDirectoryIfPossible=true
-          done
+          for suite in ${SUITE// and/}; do dotnet build "engine/tests/StudyStash.$suite.Tests"; done
           if [ -n "$pulse" ]; then wait "$pulse" || { cat "$RUNNER_TEMP/pulse.log"; exit 1; }; fi
       - name: PulseAudio, with a microphone that hears silence
         if: matrix.os == 'ubuntu-latest' && matrix.suite == 'Core'
