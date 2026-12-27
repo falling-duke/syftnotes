@@ -152,7 +152,7 @@ jobs:
         with:
           name: tested-tree
           path: tested-tree.txt
-          retention-days: 30
+          retention-days: 14
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
@@ -174,7 +174,7 @@ jobs:
         with:
           name: full-run
           path: full-run.txt
-          retention-days: 90
+          retention-days: 14
       # Which secrets exist (only that: no value comes here) decides whether the installers are signed.
       - id: signing
         env:
@@ -663,7 +663,7 @@ jobs:
           path: |
             dist/mac/Syft-Notes.dmg
             dist/mac/velopack/osx
-          retention-days: 30
+          retention-days: 14
       # The copy with the test helpers, for the Intel Mac's self-test: never published (the release job downloads
       # mac-installers only).
       - uses: actions/upload-artifact@v7
@@ -705,7 +705,7 @@ jobs:
         with:
           name: signing-mac-${{ needs.version.outputs.mac_signing }}
           path: ${{ runner.temp }}/mac-signing.txt
-          retention-days: 30
+          retention-days: 14
 
   # The Intel self-test (D5), for real: a physical Intel Mac, so the x64 tree runs natively (mac-app already checked
   # it runs enough to print its version under Rosetta). A release only. The self-test runs the copy with the test
@@ -1133,7 +1133,7 @@ jobs:
           path: |
             dist\windows\Syft-Notes-Setup.exe
             dist\windows\velopack
-          retention-days: 30
+          retention-days: 14
       # What the self-test said and drew, every time; the whole folder (its home, recordings and a copy of the model:
       # 80 to 150 MB) only when something failed.
       - name: The self-test's words, logs and pictures
@@ -1170,7 +1170,7 @@ jobs:
         with:
           name: signing-windows-${{ needs.version.outputs.win_signing }}
           path: ${{ runner.temp }}\windows-signing.txt
-          retention-days: 30
+          retention-days: 14
       - name: Signing - the rehearsal's certificate is removed
         if: always() && needs.version.outputs.win_signing == 'rehearsal'
         shell: pwsh
@@ -1336,7 +1336,7 @@ jobs:
           path: |
             dist/linux/Syft-Notes-${{ matrix.rid }}.tar.gz
             dist/linux/velopack/${{ matrix.rid }}
-          retention-days: 30
+          retention-days: 14
       # What the self-test said and drew, every time; the whole folder (its home, recordings and a copy of the model:
       # 80 to 150 MB) only when something failed.
       - name: The self-test's words, logs and pictures
