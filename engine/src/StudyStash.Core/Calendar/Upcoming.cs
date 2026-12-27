@@ -211,6 +211,10 @@ public sealed class Upcoming
         return candidates.FirstOrDefault();
     }
 
+    /// <summary>The events about to start (within <see cref="StartsSoon"/>), soonest first.</summary>
+    public static List<CalendarEvent> Soon(IEnumerable<CalendarEvent> events, DateTimeOffset now) =>
+        [.. events.Where(e => !e.AllDay && !e.Cancelled && e.End > e.Start && e.Start > now && e.Start <= now + StartsSoon).OrderBy(e => e.Start)];
+
     /// <summary>How long after an event starts it's still offered (or recorded by itself): the computer may have been
     /// asleep, or recording the class before it.</summary>
     public static readonly TimeSpan JustStarted = TimeSpan.FromMinutes(15);

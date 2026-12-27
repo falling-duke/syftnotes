@@ -690,7 +690,7 @@ public sealed partial class OverviewModel : ObservableObject
     static string Named(Event e) => e.Class is { } c && string.Equals(e.Title.Trim(), c, StringComparison.OrdinalIgnoreCase) ? ClassNames.Display(c) : e.Title.Trim();
 
     /// <summary>"in 11 minutes", "in a minute".</summary>
-    static string InMinutes(TimeSpan until)
+    internal static string InMinutes(TimeSpan until)
     {
         int minutes = Math.Max(1, (int)Math.Ceiling(until.TotalMinutes));
         return minutes == 1 ? "in a minute" : $"in {minutes} minutes";

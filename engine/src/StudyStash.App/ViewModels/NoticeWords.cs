@@ -23,6 +23,22 @@ public static class NoticeWords
     /// <summary>Under "Recording CS 101", when Settings → Calendars records classes by themselves.</summary>
     public const string ClassStarted = "It's on your calendar, so it started by itself.";
 
+    /// <summary>An event on the student's calendar is about to start: when, where, and what Syft Notes does then. The
+    /// button opens its note, to get ready in. It goes once the event starts (<paramref name="still"/>).</summary>
+    public static Notice EventSoon(Core.Calendar.CalendarEvent e, DateTimeOffset now, bool recordsItself, Action open, Func<bool> still)
+    {
+        string when = e.Start.ToLocalTime().ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture);
+        // A room, not an online meeting's address or a whole postal one.
+        string where = e.Location?.Trim() is { Length: > 0 and <= 40 } place && !place.Contains("://") ? $", {place}" : "";
+        return new()
+        {
+            // The minutes come first: a long name is what gets cut off.
+            Title = $"I{OverviewModel.InMinutes(e.Start - now)[1..]}: {Named(e.Title, "an event")}",
+            Text = $"{when}{where}. " + (recordsItself ? "It records by itself when it starts." : "Syft Notes asks to record it when it starts."),
+            ActionLabel = "Open note", Act = open, Stay = NoticeTimes.Advice, StillTrue = still,
+        };
+    }
+
     /// <summary>An event on the student's calendar has started: the button records it. It stays while that's still worth
     /// doing (<paramref name="still"/>).</summary>
     public static Notice EventStarted(string title, Action record, Func<bool> still) => new()
