@@ -51,42 +51,41 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:AiEngineRow">
               <Border Classes="ai-group ai-card-mac">
-                <StackPanel Margin="16,12" Spacing="8">
-                  <Grid Classes="ai-row" ColumnDefinitions="Auto,12,*,Auto" MinHeight="40">
-                    <Border Classes="ai-tile" VerticalAlignment="Top">
-                      <c:Icon Glyph="{Binding Icon}" Size="17" Foreground="{DynamicResource Fg}" />
-                    </Border>
-                    <StackPanel Classes="ai-row-text" Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0" Spacing="2">
-                      <TextBlock Classes="ai-row-title" Text="{Binding Name}" />
-                      <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Ellipse Classes="ai-dot" Classes.good="{Binding Good}" Classes.warn="{Binding Warn}" VerticalAlignment="Center" />
-                        <TextBlock Classes="ai-state" Classes.warn="{Binding Warn}" Text="{Binding StateWords}" />
-                      </StackPanel>
+                <Grid Classes="ai-row" ColumnDefinitions="Auto,12,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" MinHeight="40" Margin="16,12">
+                  <Border Classes="ai-tile" VerticalAlignment="Top">
+                    <c:Icon Glyph="{Binding Icon}" Size="17" Foreground="{DynamicResource Fg}" />
+                  </Border>
+                  <StackPanel Classes="ai-row-text" Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0" Spacing="2">
+                    <TextBlock Classes="ai-row-title" Text="{Binding Name}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Ellipse Classes="ai-dot" Classes.good="{Binding Good}" Classes.warn="{Binding Warn}" VerticalAlignment="Center" />
+                      <TextBlock Classes="ai-state" Classes.warn="{Binding Warn}" Text="{Binding StateWords}" />
                     </StackPanel>
-                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                      <Button Classes="ai-pillbtn" Command="{Binding ActCommand}" IsVisible="{Binding ShowPill}" AutomationProperties.Name="{Binding ActionName}">
-                        <Border Classes="ai-pill" Classes.primary="{Binding IsPrimary}">
-                          <TextBlock Text="{Binding ActionWords}" />
-                        </Border>
-                      </Button>
-                      <Button Classes="ai-pillbtn" IsVisible="{Binding NeedsOptions}" AutomationProperties.Name="{Binding ActionName}">
-                        <Border Classes="ai-pill">
-                          <TextBlock Text="{Binding ActionWords}" />
-                        </Border>
-                        <Button.Flyout>
-                          <MenuFlyout Placement="BottomEdgeAlignedRight" FlyoutPresenterTheme="{StaticResource AiMenuFlyout}">
-                            <MenuItem Theme="{StaticResource AiMenuItem}" Header="Connect again" Command="{Binding ConnectCommand}" IsVisible="{Binding CanConnectAgain}" />
-                            <MenuItem Theme="{StaticResource AiMenuItem}" Header="Check it works" Command="{Binding CheckCommand}" />
-                            <MenuItem Theme="{StaticResource AiMenuItem}" Header="Models" ItemsSource="{Binding ModelChoices}" IsVisible="{Binding HasModels}" ItemContainerTheme="{StaticResource AiModelItem}" />
-                          </MenuFlyout>
-                        </Button.Flyout>
-                      </Button>
-                    </StackPanel>
-                  </Grid>
-                  <!-- What's connected ("Writes your notes · Claude app · Claude Code"), where Connect has got to, or what's wrong -->
-                  <TextBlock Classes="ai-row-sub" Text="{Binding About}" TextWrapping="Wrap" Margin="40,0,0,0" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Classes="ai-pillbtn" Command="{Binding ActCommand}" IsVisible="{Binding ShowPill}" AutomationProperties.Name="{Binding ActionName}">
+                      <Border Classes="ai-pill" Classes.primary="{Binding IsPrimary}">
+                        <TextBlock Text="{Binding ActionWords}" />
+                      </Border>
+                    </Button>
+                    <Button Classes="ai-pillbtn" IsVisible="{Binding NeedsOptions}" AutomationProperties.Name="{Binding ActionName}">
+                      <Border Classes="ai-pill">
+                        <TextBlock Text="{Binding ActionWords}" />
+                      </Border>
+                      <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight" FlyoutPresenterTheme="{StaticResource AiMenuFlyout}">
+                          <MenuItem Theme="{StaticResource AiMenuItem}" Header="Connect again" Command="{Binding ConnectCommand}" IsVisible="{Binding CanConnectAgain}" />
+                          <MenuItem Theme="{StaticResource AiMenuItem}" Header="Check it works" Command="{Binding CheckCommand}" />
+                          <MenuItem Theme="{StaticResource AiMenuItem}" Header="Models" ItemsSource="{Binding ModelChoices}" IsVisible="{Binding HasModels}" ItemContainerTheme="{StaticResource AiModelItem}" />
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
+                  </StackPanel>
+                  <!-- Under the name, in its column: what's connected ("Writes your notes · Claude app · Claude Code"), where
+                       Connect has got to, or what's wrong -->
+                  <TextBlock Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" Classes="ai-row-sub" Text="{Binding About}" TextWrapping="Wrap" Margin="0,8,0,0" />
                   <!-- The one thing left for the student: an app to quit and open again -->
-                  <Grid ColumnDefinitions="Auto,8,*,Auto" Margin="40,0,0,0" IsVisible="{Binding HasNext}">
+                  <Grid Grid.Row="2" Grid.Column="2" Grid.ColumnSpan="2" ColumnDefinitions="Auto,8,*,Auto" Margin="0,8,0,0" IsVisible="{Binding HasNext}">
                     <c:Icon Glyph="info" Size="15" Foreground="{DynamicResource Fg}" VerticalAlignment="Top" Margin="0,1,0,0" />
                     <TextBlock Grid.Column="2" Classes="ai-row-sub ai-next" Text="{Binding Next}" TextWrapping="Wrap" VerticalAlignment="Center" />
                     <Button Grid.Column="3" Classes="ai-pillbtn" Command="{Binding ReopenCommand}" IsVisible="{Binding CanReopen}" Margin="12,0,0,0" VerticalAlignment="Center">
@@ -94,10 +93,10 @@
                     </Button>
                   </Grid>
                   <!-- What else to try (Open the page again, or Get help) -->
-                  <Button Classes="ai-textbtn" Name="SignInLink" Command="{Binding LinkCommand}" IsVisible="{Binding HasLink}" HorizontalAlignment="Left" Margin="40,0,0,0">
+                  <Button Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2" Classes="ai-textbtn" Name="SignInLink" Command="{Binding LinkCommand}" IsVisible="{Binding HasLink}" HorizontalAlignment="Left" Margin="0,8,0,0">
                     <Border Classes="ai-pill-plain"><TextBlock Text="{Binding LinkWords}" /></Border>
                   </Button>
-                </StackPanel>
+                </Grid>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
@@ -111,12 +110,12 @@
         <TextBlock Classes="ai-section" Text="Who does what" />
         <Border Classes="ai-group">
           <StackPanel>
-            <Grid Classes="ai-row" ColumnDefinitions="Auto,12,*,Auto" Margin="16,8">
-              <StackPanel Classes="ai-row-text" Grid.Column="2" VerticalAlignment="Center">
+            <Grid Classes="ai-row" ColumnDefinitions="*,Auto" Margin="16,8">
+              <StackPanel Classes="ai-row-text" VerticalAlignment="Center">
                 <TextBlock Classes="ai-row-title" Text="Writes your notes" />
                 <TextBlock Classes="ai-row-sub" Text="{Binding NotesRowAbout}" />
               </StackPanel>
-              <Button AutomationProperties.Name="Writes your notes" Grid.Column="3" Classes="ai-select-btn" VerticalAlignment="Center">
+              <Button AutomationProperties.Name="Writes your notes" Grid.Column="1" Classes="ai-select-btn" VerticalAlignment="Center">
                 <Border Classes="ai-select">
                   <Grid ColumnDefinitions="*,6,Auto">
                     <TextBlock Text="{Binding SelectedNotesName}" TextTrimming="CharacterEllipsis" />
@@ -129,12 +128,12 @@
               </Button>
             </Grid>
             <Border Classes="ai-sep" />
-            <Grid Classes="ai-row" ColumnDefinitions="Auto,12,*,Auto" Margin="16,8">
-              <StackPanel Classes="ai-row-text" Grid.Column="2" VerticalAlignment="Center">
+            <Grid Classes="ai-row" ColumnDefinitions="*,Auto" Margin="16,8">
+              <StackPanel Classes="ai-row-text" VerticalAlignment="Center">
                 <TextBlock Classes="ai-row-title" Text="Answers your questions" />
                 <TextBlock Classes="ai-row-sub" Text="Ask bar, recorder chat and quick panel" />
               </StackPanel>
-              <Button AutomationProperties.Name="Answers your questions" Grid.Column="3" Classes="ai-select-btn" VerticalAlignment="Center">
+              <Button AutomationProperties.Name="Answers your questions" Grid.Column="1" Classes="ai-select-btn" VerticalAlignment="Center">
                 <Border Classes="ai-select">
                   <Grid ColumnDefinitions="*,6,Auto">
                     <TextBlock Text="{Binding SelectedAskName}" TextTrimming="CharacterEllipsis" />
@@ -155,47 +154,47 @@
         <TextBlock Classes="ai-section" Text="Rich notes" />
         <Border Classes="ai-group">
           <StackPanel>
-            <Grid Classes="ai-row" ColumnDefinitions="Auto,12,*,Auto" MinHeight="44" Margin="16,8">
-              <StackPanel Classes="ai-row-text" Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
+            <Grid Classes="ai-row" ColumnDefinitions="*,Auto" MinHeight="44" Margin="16,8">
+              <StackPanel Classes="ai-row-text" VerticalAlignment="Center" Margin="0,0,12,0">
                 <TextBlock Classes="ai-row-title" Text="Rich notes" />
                 <TextBlock Classes="ai-row-sub" Text="{Binding RichAbout}" TextWrapping="Wrap" />
               </StackPanel>
-              <ToggleButton AutomationProperties.Name="Rich notes" Grid.Column="3" Classes="switch" IsChecked="{Binding RichOn}" VerticalAlignment="Center" />
+              <ToggleButton AutomationProperties.Name="Rich notes" Grid.Column="1" Classes="switch" IsChecked="{Binding RichOn}" VerticalAlignment="Center" />
             </Grid>
             <StackPanel IsVisible="{Binding ShowKinds}">
               <Border Classes="ai-sep" />
-              <Grid Classes="ai-row" ColumnDefinitions="Auto,12,*,Auto" MinHeight="44" Margin="16,8">
-                <StackPanel Classes="ai-row-text" Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
+              <Grid Classes="ai-row" ColumnDefinitions="*,Auto" MinHeight="44" Margin="16,8">
+                <StackPanel Classes="ai-row-text" VerticalAlignment="Center" Margin="0,0,12,0">
                   <TextBlock Classes="ai-row-title" Text="Diagrams" />
                   <TextBlock Classes="ai-row-sub" Text="Flowcharts, state and sequence diagrams, timelines and mind maps" TextWrapping="Wrap" />
                 </StackPanel>
-                <ToggleButton AutomationProperties.Name="Diagrams" Grid.Column="3" Classes="switch" IsChecked="{Binding RichDiagrams}" VerticalAlignment="Center" />
+                <ToggleButton AutomationProperties.Name="Diagrams" Grid.Column="1" Classes="switch" IsChecked="{Binding RichDiagrams}" VerticalAlignment="Center" />
               </Grid>
               <Border Classes="ai-sep" />
-              <Grid Classes="ai-row" ColumnDefinitions="Auto,12,*,Auto" MinHeight="44" Margin="16,8">
-                <StackPanel Classes="ai-row-text" Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
+              <Grid Classes="ai-row" ColumnDefinitions="*,Auto" MinHeight="44" Margin="16,8">
+                <StackPanel Classes="ai-row-text" VerticalAlignment="Center" Margin="0,0,12,0">
                   <TextBlock Classes="ai-row-title" Text="Formula plots" />
                   <TextBlock Classes="ai-row-sub" Text="A curve or distribution drawn from the lecturer's formula, with sliders" TextWrapping="Wrap" />
                 </StackPanel>
-                <ToggleButton AutomationProperties.Name="Formula plots" Grid.Column="3" Classes="switch" IsChecked="{Binding RichPlots}" VerticalAlignment="Center" />
+                <ToggleButton AutomationProperties.Name="Formula plots" Grid.Column="1" Classes="switch" IsChecked="{Binding RichPlots}" VerticalAlignment="Center" />
               </Grid>
               <Border Classes="ai-sep" />
-              <Grid Classes="ai-row" ColumnDefinitions="Auto,12,*,Auto" MinHeight="44" Margin="16,8">
-                <StackPanel Classes="ai-row-text" Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
+              <Grid Classes="ai-row" ColumnDefinitions="*,Auto" MinHeight="44" Margin="16,8">
+                <StackPanel Classes="ai-row-text" VerticalAlignment="Center" Margin="0,0,12,0">
                   <TextBlock Classes="ai-row-title" Text="Drawings" />
                   <TextBlock Classes="ai-row-sub" Text="Labelled figures of what's described (not on Ollama)" TextWrapping="Wrap" />
                 </StackPanel>
-                <ToggleButton AutomationProperties.Name="Drawings" Grid.Column="3" Classes="switch" IsChecked="{Binding RichDrawings}" VerticalAlignment="Center" />
+                <ToggleButton AutomationProperties.Name="Drawings" Grid.Column="1" Classes="switch" IsChecked="{Binding RichDrawings}" VerticalAlignment="Center" />
               </Grid>
             </StackPanel>
             <StackPanel IsVisible="{Binding ShowDrawnBy}">
               <Border Classes="ai-sep" />
-              <Grid Classes="ai-row" ColumnDefinitions="Auto,12,*,Auto" Margin="16,8">
-                <StackPanel Classes="ai-row-text" Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
+              <Grid Classes="ai-row" ColumnDefinitions="*,Auto" Margin="16,8">
+                <StackPanel Classes="ai-row-text" VerticalAlignment="Center" Margin="0,0,12,0">
                   <TextBlock Classes="ai-row-title" Text="Drawn by" />
                   <TextBlock Classes="ai-row-sub" Text="{Binding DiagramsAbout}" TextWrapping="Wrap" />
                 </StackPanel>
-                <Button AutomationProperties.Name="Drawn by" Grid.Column="3" Classes="ai-select-btn" VerticalAlignment="Center">
+                <Button AutomationProperties.Name="Drawn by" Grid.Column="1" Classes="ai-select-btn" VerticalAlignment="Center">
                   <Border Classes="ai-select">
                     <Grid ColumnDefinitions="*,6,Auto">
                       <TextBlock Text="{Binding SelectedDiagramsName}" TextTrimming="CharacterEllipsis" />
@@ -226,12 +225,12 @@
       <StackPanel Spacing="8" IsVisible="{Binding HasSpeed}">
         <TextBlock Classes="ai-section" Text="How fast Claude works" />
         <Border Classes="ai-group">
-          <Grid Classes="ai-row" ColumnDefinitions="Auto,12,*,Auto" Margin="16,8">
-            <StackPanel Classes="ai-row-text" Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
+          <Grid Classes="ai-row" ColumnDefinitions="*,Auto" Margin="16,8">
+            <StackPanel Classes="ai-row-text" VerticalAlignment="Center" Margin="0,0,12,0">
               <TextBlock Classes="ai-row-title" Text="Notes and diagrams" />
               <TextBlock Classes="ai-row-sub" Text="{Binding SpeedAbout}" TextWrapping="Wrap" />
             </StackPanel>
-            <Button AutomationProperties.Name="Notes and diagrams" Grid.Column="3" Classes="ai-select-btn" VerticalAlignment="Center">
+            <Button AutomationProperties.Name="Notes and diagrams" Grid.Column="1" Classes="ai-select-btn" VerticalAlignment="Center">
               <Border Classes="ai-select">
                 <Grid ColumnDefinitions="*,6,Auto">
                   <TextBlock Text="{Binding SelectedSpeedName}" TextTrimming="CharacterEllipsis" />
@@ -250,12 +249,12 @@
       <StackPanel Spacing="8">
         <TextBlock Classes="ai-section" Text="If your AI isn’t available" />
         <Border Classes="ai-group">
-          <Grid Classes="ai-row" ColumnDefinitions="Auto,12,*,Auto" MinHeight="44" Margin="16,8">
-            <StackPanel Classes="ai-row-text" Grid.Column="2" VerticalAlignment="Center">
+          <Grid Classes="ai-row" ColumnDefinitions="*,Auto" MinHeight="44" Margin="16,8">
+            <StackPanel Classes="ai-row-text" VerticalAlignment="Center">
               <TextBlock Classes="ai-row-title" Text="Use Ollama instead" />
               <TextBlock Classes="ai-row-sub" Text="So notes and answers never stall" />
             </StackPanel>
-            <ToggleButton AutomationProperties.Name="Use Ollama instead" Grid.Column="3" Classes="switch" IsChecked="{Binding Fallback}" VerticalAlignment="Center" />
+            <ToggleButton AutomationProperties.Name="Use Ollama instead" Grid.Column="1" Classes="switch" IsChecked="{Binding Fallback}" VerticalAlignment="Center" />
           </Grid>
         </Border>
       </StackPanel>

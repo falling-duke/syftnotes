@@ -147,8 +147,10 @@ public class OverviewTests
         var off = OverviewModel.Home(Sources(canvas: false, calendars: false) with { NotesOff = true });
         Assert.Equal("Seven notes in three folders, and one being filed.", off.Lede);
         Assert.Equal("Being filed", off.Notes[2].Summary);
-        Assert.Equal("No notes yet. Record something and it lands here with its transcript.",
-            OverviewModel.HomeLede(Sources(canvas: false, calendars: false) with { NotesOff = true, Classes = [], Unsorted = 0 }, canvas: false));
+        // An empty library says so once, over the empty list rather than under the date too.
+        var none = OverviewModel.Home(Sources(canvas: false, calendars: false) with { NotesOff = true, Classes = [], Unsorted = 0 });
+        Assert.Equal("", none.Lede);
+        Assert.EndsWith("and it lands here with its transcript.", none.NotesEmpty);
         // Something on right now is said first; later today, by its time.
         Assert.Equal("CS 101 is on now.", OverviewModel.EventSentence(Sources() with { Events = [Event("x", "CS 101", "CS 101", -0.5)] }));
         Assert.Equal("Dentist is at 6:00 PM.", OverviewModel.EventSentence(Sources() with { Events = [Event("x", "Dentist", null, 4)] }));

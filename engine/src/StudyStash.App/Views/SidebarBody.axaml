@@ -39,10 +39,10 @@
               </MenuItem>
             </ContextMenu>
           </Button.ContextMenu>
-          <!-- its swatch | the name, cut short with "…" (the whole name, and its code, on hover) | how many
+          <!-- its swatch, in a column as wide as Home's icon, so every name in the sidebar starts at one edge | the name, cut short with "…" (the whole name, and its code, on hover) | how many
                notes, when there are some -->
-          <Grid ColumnDefinitions="Auto,10,*,Auto">
-            <c:Swatch Fill="{Binding Dot}" VerticalAlignment="Center" />
+          <Grid ColumnDefinitions="18,10,*,Auto">
+            <c:Swatch Fill="{Binding Dot}" HorizontalAlignment="Center" VerticalAlignment="Center" />
             <TextBlock Grid.Column="2" Classes="name" Text="{Binding Display}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                        ToolTip.Tip="{Binding Tip}" c:Tips.WhenCut="True" />
             <TextBlock Grid.Column="3" Classes="count" Text="{Binding Count}" Margin="10,0,0,0" IsVisible="{Binding ShowCount}" />
@@ -83,8 +83,8 @@
       <Button Name="RecordingNow" Classes="coming soon" IsVisible="{Binding IsRecording}" Command="{Binding OpenRecordingCommand}" HorizontalAlignment="Stretch"
               HorizontalContentAlignment="Stretch" Margin="0,0,0,8" ToolTip.Tip="Open what's recording" AutomationProperties.Name="{Binding Recording.PillSaid, FallbackValue=''}">
         <StackPanel>
-          <Grid ColumnDefinitions="Auto,8,*">
-            <c:SyftCell Width="9" Height="9" Fill="{DynamicResource Record}" VerticalAlignment="Center" />
+          <Grid ColumnDefinitions="18,10,*">
+            <c:SyftCell Width="9" Height="9" Fill="{DynamicResource Record}" HorizontalAlignment="Center" VerticalAlignment="Center" />
             <TextBlock Grid.Column="2" Classes="coming-title" Text="{Binding Recording.ShortClass, FallbackValue=''}" />
           </Grid>
           <TextBlock Classes="coming-when num" Text="{Binding Recording.Elapsed, FallbackValue=''}" />
@@ -102,8 +102,8 @@
                       AutomationProperties.Name="{Binding Said}"
                       Command="{Binding $parent[UserControl].((vm:LibraryModel)DataContext).ComingUp.RecordCommand}" CommandParameter="{Binding}">
                 <StackPanel>
-                  <Grid ColumnDefinitions="Auto,8,*">
-                    <c:Swatch Small="True" Fill="{Binding Dot}" VerticalAlignment="Center" />
+                  <Grid ColumnDefinitions="18,10,*">
+                    <c:Swatch Small="True" Fill="{Binding Dot}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="2" Classes="coming-title" Text="{Binding Shown}" />
                   </Grid>
                   <TextBlock Classes="coming-when" Text="{Binding Short}" />

@@ -97,7 +97,7 @@
     <StackPanel Spacing="8">
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Classes="cv-h2" Text="Courses to bring in" />
-        <Button Grid.Column="1" Theme="{StaticResource Surface}" Padding="4,0" VerticalAlignment="Center"
+        <Button Grid.Column="1" Theme="{StaticResource Surface}" Padding="0" VerticalAlignment="Center"
                 IsEnabled="{Binding !FindingCourses}" Command="{Binding FindCoursesCommand}">
           <TextBlock Classes="cv-link" Text="Find my courses again" />
         </Button>
@@ -116,13 +116,11 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:CanvasCourseRow">
               <StackPanel>
-                <Grid ColumnDefinitions="*,Auto" MinHeight="40" Margin="16,8">
-                  <StackPanel Spacing="3" VerticalAlignment="Center" MinWidth="0">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                      <c:Swatch Small="True" Fill="{Binding Dot}" VerticalAlignment="Center"/>
-                      <TextBlock Classes="cv-dot-label" Text="{Binding Class}" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="16,0,0,0">
+                <Grid ColumnDefinitions="20,12,*,Auto" MinHeight="40" Margin="16,8">
+                  <c:Swatch Small="True" Fill="{Binding Dot}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center" MinWidth="0">
+                    <TextBlock Classes="cv-dot-label" Text="{Binding Class}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
                       <c:SyftLoader Kind="HoppingBits" Size="18" IsVisible="{Binding ScoutSpinning}" />
                       <c:Icon IsVisible="{Binding !ScoutSpinning}" Classes="cv-scout" Glyph="{Binding ScoutGlyph}"
                               Classes.cv-ok="{Binding ScoutOk}" Classes.cv-warn="{Binding ScoutWarn}" />
@@ -132,7 +130,7 @@
                       </Button>
                     </StackPanel>
                   </StackPanel>
-                  <Button Grid.Column="1" Classes="cv-select" Width="280" VerticalAlignment="Center">
+                  <Button Grid.Column="3" Classes="cv-select" Width="280" VerticalAlignment="Center">
                     <Grid ColumnDefinitions="*,Auto">
                       <TextBlock Text="{Binding Selected.Label}" ToolTip.Tip="{Binding Selected.Label}" c:Tips.WhenCut="True" TextTrimming="CharacterEllipsis"
                                  Classes.cv-placeholder="{Binding Selected.Id, Converter={x:Static ObjectConverters.IsNull}}" />
@@ -171,9 +169,9 @@
         <ItemsControl ItemsSource="{Binding Changes}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:CanvasChangeRow">
-              <Grid ColumnDefinitions="Auto,*" MinHeight="22" Margin="16,8">
-                <c:Icon Classes="cv-change" Glyph="{Binding Glyph}" VerticalAlignment="Center" />
-                <c:PageText Grid.Column="1" Classes="cv-change" Text="{Binding Text}" Margin="12,0,0,0" VerticalAlignment="Center" />
+              <Grid ColumnDefinitions="20,12,*" MinHeight="22" Margin="16,8">
+                <c:Icon Classes="cv-change" Glyph="{Binding Glyph}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <c:PageText Grid.Column="2" Classes="cv-change" Text="{Binding Text}" VerticalAlignment="Center" />
               </Grid>
             </DataTemplate>
           </ItemsControl.ItemTemplate>

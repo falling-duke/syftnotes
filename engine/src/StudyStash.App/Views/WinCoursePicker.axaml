@@ -61,7 +61,7 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:CoursePick">
             <StackPanel>
-              <Grid Classes="pk-row" ColumnDefinitions="20,12,*,Auto">
+              <Grid Classes="pk-row" ColumnDefinitions="20,16,*,Auto">
                 <CheckBox AutomationProperties.Name="{Binding Title}" Classes="pk-tick" IsChecked="{Binding Ticked}" />
                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="1" MinWidth="0">
                   <TextBlock Classes="pk-title" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" c:Tips.WhenCut="True" />

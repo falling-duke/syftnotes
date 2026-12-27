@@ -473,8 +473,8 @@
         <ScrollViewer Name="Side" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
           <StackPanel Spacing="2" Margin="6,2,10,8">
             <Border Classes="search">
-              <Grid ColumnDefinitions="Auto,6,*,Auto" VerticalAlignment="Center">
-                <c:Icon Glyph="search" Size="16" Foreground="{DynamicResource InkSubtle}" VerticalAlignment="Center" />
+              <Grid ColumnDefinitions="17,10,*,Auto" VerticalAlignment="Center">
+                <c:Icon Glyph="search" Size="16" Foreground="{DynamicResource InkSubtle}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 <TextBox Name="Search" Grid.Column="2" Classes="bare" Text="{Binding SearchText}" PlaceholderText="Search settings" FontSize="{DynamicResource FontBody}"
                          VerticalAlignment="Center" AutomationProperties.Name="Search settings">
                   <TextBox.KeyBindings>

@@ -1031,7 +1031,7 @@
     <Setter Property="FontWeight" Value="Medium" />
     <Setter Property="LineHeight" Value="16" />
     <Setter Property="Foreground" Value="{DynamicResource InkSubtle}" />
-    <Setter Property="Margin" Value="17,0,0,0" />
+    <Setter Property="Margin" Value="28,0,0,0" />
   </Style>
   <Style Selector="Button.coming.soon TextBlock.coming-when">
     <Setter Property="Foreground" Value="{DynamicResource Ink}" />
