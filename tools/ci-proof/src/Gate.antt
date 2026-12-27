@@ -1,0 +1,125 @@
+-- What a green CI run says about the tests. The gate itself is tools/run-tests.py's `verdict`, line for line.
+from Prim.Native.Nat use ℕ, ◌<◌
+from native.Bool use eqb, eqb-eq-true_iff
+from std.Bool use Bool, cond, false, false≢true, true
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ◌≡◌
+
+pub data Outcome : Type 0 where
+  passed : Outcome
+  skipped : Outcome
+  failed : Outcome
+
+-- One row of a results file: which test, and how it ended.
+pub record Row : Type 0 where
+  pub test : ℕ
+  pub outcome : Outcome
+
+pub data In {A : Type 0} : A → List A → Type 0 where
+  here : {a : A} {l : List A} → In a (a ∷ l)
+  there : {a b : A} {l : List A} → In a l → In a (b ∷ l)
+
+unfoldable pub good : Outcome → Bool
+good passed = true
+good skipped = true
+good failed = false
+
+-- Is there a row for the test `t`?
+unfoldable pub has_row : ℕ → List Row → Bool
+has_row t [] = false
+has_row t (r ∷ rs) = cond (eqb t r.test) true (has_row t rs)
+
+unfoldable pub no_failure : List Row → Bool
+no_failure [] = true
+no_failure (r ∷ rs) = cond (good r.outcome) (no_failure rs) false
+
+unfoldable pub all_ran : List ℕ → List Row → Bool
+all_ran [] rs = true
+all_ran (t ∷ ts) rs = cond (has_row t rs) (all_ran ts rs) false
+
+-- A shard is green when none of its rows failed and every test it was given has a row.
+unfoldable pub gate : List ℕ → List Row → Bool
+gate mine rs = cond (no_failure rs) (all_ran mine rs) false
+
+both : (a b : Bool) → cond a b false ≡ true → (a ≡ true) × (b ≡ true)
+both true b h = (refl, h)
+both false b h = absurd (false≢true h)
+
+-- The test `t` has a row, and that row is no failure.
+abbrev pub Ran : ℕ → List Row → Type 0
+Ran t rs = (r : Row) × In r rs × (r.test ≡ t) × (good r.outcome ≡ true)
+
+later : {t : ℕ} {r : Row} {rs : List Row} → Ran t rs → Ran t (r ∷ rs)
+later (r', i, e, g) = (r', there i, e, g)
+
+row_found : (t : ℕ) (rs : List Row) → no_failure rs ≡ true → has_row t rs ≡ true → Ran t rs
+unfolding no_failure has_row
+row_found t [] h g = absurd (false≢true g)
+row_found t (r ∷ rs) h g = split (row_found t rs (both (good r.outcome) (no_failure rs) h).1) (eqb t r.test) refl g
+  where
+    split : (has_row t rs ≡ true → Ran t rs) → (b : Bool) → eqb t r.test ≡ b → cond b true (has_row t rs) ≡ true → Ran t (r ∷ rs)
+    split rest true e g' = (r, here, sym ((eqb-eq-true_iff t r.test).0 e), (both (good r.outcome) (no_failure rs) h).0)
+    split rest false e g' = later (rest g')
+
+given_ran : (mine : List ℕ) (rs : List Row) → no_failure rs ≡ true → all_ran mine rs ≡ true
+  → (t : ℕ) → In t mine → Ran t rs
+unfolding all_ran
+given_ran [] rs h g t i = elim i [ ]
+given_ran (u ∷ ts) rs h g t here = row_found u rs h (both (has_row u rs) (all_ran ts rs) g).0
+given_ran (u ∷ ts) rs h g t (there i) = given_ran ts rs h (both (has_row u rs) (all_ran ts rs) g).1 t i
+
+-- 1. A green shard: every test it was given ran, and didn't fail.
+pub green_shard : (mine : List ℕ) (rs : List Row) → gate mine rs ≡ true → (t : ℕ) → In t mine → Ran t rs
+unfolding gate
+green_shard mine rs h = given_ran mine rs (both (no_failure rs) (all_ran mine rs) h).0 (both (no_failure rs) (all_ran mine rs) h).1
+
+-- The tests of shard `i`, by any plan `shard`.
+pub mine : (ℕ → ℕ) → ℕ → List ℕ → List ℕ
+mine shard i [] = []
+mine shard i (t ∷ ts) = cond (eqb (shard t) i) (t ∷ mine shard i ts) (mine shard i ts)
+
+in_its_shard : (shard : ℕ → ℕ) (t : ℕ) (all : List ℕ) → In t all → In t (mine shard (shard t) all)
+unfolding mine
+in_its_shard shard t [] i = elim i [ ]
+in_its_shard shard t (u ∷ ts) here = rw ((eqb-eq-true_iff (shard u) (shard u)).1 refl) here
+in_its_shard shard t (u ∷ ts) (there i) = keep (eqb (shard u) (shard t)) (in_its_shard shard t ts i)
+  where
+    keep : (b : Bool) → In t (mine shard (shard t) ts)
+      → In t (cond b (u ∷ mine shard (shard t) ts) (mine shard (shard t) ts))
+    keep true j = there j
+    keep false j = j
+
+-- 2. A green run: with every shard green, and a plan that names only shards that exist, every test the build lists
+-- ran in one of them and didn't fail. Whatever the plan is, and however many shards there are.
+pub green_run : (n : ℕ) (shard : ℕ → ℕ) (all : List ℕ) (rows : ℕ → List Row)
+  → ((t : ℕ) → In t all → shard t < n)
+  → ((i : ℕ) → i < n → gate (mine shard i all) (rows i) ≡ true)
+  → (t : ℕ) → In t all → (i : ℕ) × (i < n) × Ran t (rows i)
+green_run n shard all rows exists green t i =
+  (shard t, exists t i, green_shard (mine shard (shard t) all) (rows (shard t)) (green (shard t) (exists t i)) t (in_its_shard shard t all i))
+
+or_already : (b : Bool) → cond b false false ≡ false
+or_already true = refl
+or_already false = refl
+
+spoiled : (l : List Row) (r : Row) → In r l → r.outcome ≡ failed → no_failure l ≡ false
+unfolding no_failure good
+spoiled [] r i e = elim i [ ]
+spoiled (q ∷ l) r here e = rw e refl
+spoiled (q ∷ l) r (there j) e = rw (spoiled l r j e) (or_already (good q.outcome))
+
+-- 3. One failed row anywhere turns its shard red.
+pub failure_is_red : (mine : List ℕ) (rs : List Row) (r : Row) → In r rs → r.outcome ≡ failed → gate mine rs ≡ false
+unfolding gate
+failure_is_red mine rs r i e = rw (spoiled rs r i e) refl
+
+gap : (l : List ℕ) (rs : List Row) (t : ℕ) → In t l → has_row t rs ≡ false → all_ran l rs ≡ false
+unfolding all_ran
+gap [] rs t i e = elim i [ ]
+gap (u ∷ l) rs t here e = rw e refl
+gap (u ∷ l) rs t (there j) e = rw (gap l rs t j e) (or_already (has_row u rs))
+
+-- 4. One test with no row (its process died, its class was left out of the filter) turns its shard red.
+pub missing_is_red : (mine : List ℕ) (rs : List Row) (t : ℕ) → In t mine → has_row t rs ≡ false → gate mine rs ≡ false
+unfolding gate
+missing_is_red mine rs t i e = rw (gap mine rs t i e) (or_already (no_failure rs))
