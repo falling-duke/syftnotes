@@ -576,6 +576,8 @@ public sealed partial class AiAskModel : ObservableObject
             // Stopped or cut off with some of an answer: the library kept it in the chat it said it's in, and the next
             // question carries that chat on (a new one's first turn too, so it isn't split in two).
             if (inChat is { } said && !string.IsNullOrWhiteSpace(turn.Answer)) Kept(said, first);
+            // Nothing came back: the question is in the box again, to send once more without typing it.
+            if (turn.Failed is not null && string.IsNullOrWhiteSpace(turn.Answer) && Question.Length == 0) Question = q;
             asking = null;
             Busy = false;
             OnPropertyChanged(nameof(Latest));

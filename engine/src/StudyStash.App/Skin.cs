@@ -332,7 +332,7 @@ public static class Skin
         B("Fill", p.Hover);
         B("Fill2", p.Press);
         B("Mini", p.Surface);
-        B("Warn", dark ? Oklch.ToColor(0.8, 0.14, 75) : Oklch.ToColor(0.68, 0.15, 65));
+        B("Warn", dark ? Oklch.ToColor(0.8, 0.14, 75) : Oklch.ToColor(0.52, 0.12, 65)); // 4.8 to 1 on a bubble, so its words can be read
         B("Ok", dark ? Oklch.ToColor(0.74, 0.15, 150) : Oklch.ToColor(0.62, 0.14, 150));
         B("Rec", p.Record);
         B("PopupBg", dark ? p.SurfaceToday : p.Surface);
