@@ -9,6 +9,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using StudyStash.App.ViewModels;
 using StudyStash.App.Views;
+using StudyStash.Core;
 using StudyStash.Core.Ai;
 
 namespace StudyStash.App.Tests;
@@ -149,6 +150,46 @@ public class RecorderChatCloseTests
         {
             ((App)Application.Current!).UseSkin(SkinKind.Mac);
         }
+    }
+
+    [AvaloniaFact]
+    public async Task A_long_answer_is_read_from_its_question_down()
+    {
+        var (ask, lib) = await Loaded();
+        string words = "Short.";
+        lib.OnAskStream = (r, _, _) => Task.FromResult<AskReply?>(new AskReply(words, [], r.Engine!, "Claude Code"));
+        var model = Demo.Recorder(expanded: true);
+        model.Ask = ask;
+        var (window, view) = Show(SkinKind.Mac, model);
+        async Task Asked(string q)
+        {
+            ask.Question = q;
+            await ask.AskCommand.ExecuteAsync(null);
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        await Asked("What's on the midterm?");
+        words = string.Join("\n\n", Enumerable.Repeat("Recursion traces, stack frames and base cases.", 20));
+        await Asked("Tell me all of it");
+
+        var thread = Named<ScrollViewer>(view, "Thread");
+        var last = ((ItemsControl)thread.Content!).ContainerFromIndex(1)!;
+        Assert.True(last.Bounds.Height > thread.Viewport.Height, "the answer isn't long enough to scroll");
+        Assert.Equal(last.Bounds.Top, thread.Offset.Y, 1);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task A_question_nothing_answered_is_back_in_the_box_to_send_again()
+    {
+        var (model, lib) = await Loaded();
+        lib.OnAskStream = (_, _, _) => throw new LibraryRefusedException(503, "Claude hit its usage limit.");
+        model.Question = "What's a stack frame?";
+        await model.AskCommand.ExecuteAsync(null);
+        Assert.Equal("Claude hit its usage limit.", model.Turns[0].Failed);
+        Assert.Equal("What's a stack frame?", model.Question);
     }
 
     [Fact]
