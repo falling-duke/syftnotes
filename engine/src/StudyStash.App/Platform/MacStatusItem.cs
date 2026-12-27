@@ -102,7 +102,7 @@ public static unsafe class MacStatusItem
         menu = Send(Send(objc_getClass("NSMenu"), sel_registerName("alloc")), sel_registerName("init"));
         // A library-only computer doesn't record: no Record in its menu.
         if (record is not null) MenuItem("Record", 0);
-        MenuItem("Search notes and lectures", 1);
+        MenuItem("Search your notes", 1);
         MenuItem("Open Syft Notes", 2);
         MenuItem("Settings…", 3);
         SendVoidId(menu, sel_registerName("addItem:"), Send(objc_getClass("NSMenuItem"), sel_registerName("separatorItem")));

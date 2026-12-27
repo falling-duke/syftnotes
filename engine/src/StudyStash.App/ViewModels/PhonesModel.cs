@@ -89,8 +89,8 @@ public sealed partial class PhonesModel : ObservableObject
     /// <summary>What the phone does, under the page's title. Through Google it's the iPhone and iPad app: Android's web
     /// app is served over Tailscale.</summary>
     public string Body => ViaGoogle
-        ? "Record lectures, read your notes, search, ask and study, write by hand and add files from your phone: the Syft Notes app on iPhone and iPad."
-        : "Record lectures, read your notes, search, ask and study, write by hand and add files from your phone: the Syft Notes app on iPhone and iPad, or on Android the web app your library serves.";
+        ? "Record, read your notes, search, ask and study, write by hand and add files from your phone: the Syft Notes app on iPhone and iPad."
+        : "Record, read your notes, search, ask and study, write by hand and add files from your phone: the Syft Notes app on iPhone and iPad, or on Android the web app your library serves.";
     /// <summary>Through Google, the Tailscale way is folded under "Other ways" (an Android phone, or the phone's web
     /// page), closed until it's pressed; phones added over Tailscale stay listed either way.</summary>
     [ObservableProperty] public partial bool OtherWays { get; set; }
@@ -112,7 +112,7 @@ public sealed partial class PhonesModel : ObservableObject
     };
     public bool NoPhones => Phones.Count == 0;
     public bool ShowAdd => IsReady && !Adding && ShowTailscale;
-    public string AddTitle => Phones.Count == 0 ? "Read your notes and lectures on your phone" : "Add another phone";
+    public string AddTitle => Phones.Count == 0 ? "Read your notes on your phone" : "Add another phone";
     public string AddSub => "Your phone reaches the library over Tailscale: install it on your phone and sign in to the same account.";
 
     partial void OnStateChanged(LibrarySettingsState value)

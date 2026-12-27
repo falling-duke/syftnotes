@@ -7,7 +7,7 @@ namespace StudyStash.App.ViewModels;
 public static class CalendarWords
 {
     public const string Title = "Calendars";
-    public const string Lede = "Syft Notes reads your calendars to show what's coming up, and names a lecture you record during a class after it.";
+    public const string Lede = "Syft Notes reads your calendars to show what's coming up, and names what you record during an event after it.";
     public const string AddFeedTitle = "Add a calendar feed";
     public const string AddFeedLine = "Paste a calendar's address: Google's secret address in iCal format, an iCloud public calendar, your school's timetable, or Canvas's calendar feed. It starts with webcal:// or https://.";
     public const string FeedPlaceholder = "webcal://… or https://….ics";
@@ -20,7 +20,7 @@ public static class CalendarWords
     public const string AtStart = "When an event starts";
     public const string AskTitle = "Ask to record it";
     public const string AskLine = "A notification with a Record button, whether Syft Notes' window is open or not.";
-    public const string RecordTitle = "Record classes automatically";
+    public const string RecordTitle = "Record matching events automatically";
     public const string RecordLine = "An event that matches one of your classes or folders starts recording by itself. Syft Notes has to be running.";
     public const string ComingUp = "Coming up";
     public const string NothingComingUp = "Nothing else today or tomorrow.";

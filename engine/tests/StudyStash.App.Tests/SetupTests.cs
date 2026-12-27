@@ -92,7 +92,7 @@ public sealed class SetupTests
         Assert.True(m.IsOneComputer);
         Assert.False(m.IsLaptop || m.IsLibrary);
         Assert.Equal("Welcome to Syft Notes", m.IntroTitle);
-        Assert.Equal("Where your lectures are kept", m.WelcomeTitle);
+        Assert.Equal("Where your notes are kept", m.WelcomeTitle);
         // A laptop and a computer at home wait under Advanced; the library download, which starts on the computer at
         // home, shows them.
         Assert.False(m.OtherComputersOpen);

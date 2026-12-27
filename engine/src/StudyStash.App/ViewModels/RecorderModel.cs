@@ -80,7 +80,7 @@ public sealed partial class RecorderModel : ObservableObject
 
     public const string LiveWaiting = "What's said shows here a few seconds after it's said.";
     public const string SlowWaiting = "What's said shows here about half a minute after it's said.";
-    public const string AfterClassWaiting = "Only recording, to save battery. It's written down after class: the transcript, and asking about it, come once you stop.";
+    public const string AfterClassWaiting = "Only recording, to save battery. It's written down afterwards: the transcript, and asking about it, come once you stop.";
     public const string ModelWaiting = "Recording. The transcript is written as soon as speech-to-text is ready on this computer.";
 
     public ObservableCollection<HeardLine> Lines { get; } = [];
@@ -91,11 +91,11 @@ public sealed partial class RecorderModel : ObservableObject
     public string PauseGlyph => IsPaused ? "play_arrow" : "pause";
     public string PauseTip => IsPaused ? "Resume" : "Pause";
     public bool NoLines => Lines.Count == 0;
-    public string DisplayClass => ClassName.Length > 0 ? ClassName : "Lecture";
+    public string DisplayClass => ClassName.Length > 0 ? ClassName : "Recording";
     /// <summary>The class in a word or two, for the small pill and Home's Record button ("Theory").</summary>
     public string ShortClass => ClassNames.Short(DisplayClass);
     /// <summary>The pill, for a screen reader: what it's doing, in which class, and for how long.</summary>
-    public string PillSaid => $"{(IsPaused ? "Paused" : "Recording")} {ShortClass}, {Elapsed}";
+    public string PillSaid => $"{(IsPaused ? "Paused" : "Recording")}{(ClassName.Length > 0 ? $" {ShortClass}" : "")}, {Elapsed}";
 
     /// <summary>The pointer is on the small pill: Stop (or Resume) shows in the mark's place, and a card beside it says
     /// the class, the time and the last lines heard.</summary>

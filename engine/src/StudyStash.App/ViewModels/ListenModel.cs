@@ -83,8 +83,8 @@ public sealed partial class ListenModel : ObservableObject, IDisposable
     public bool HasProblem => !string.IsNullOrEmpty(Problem);
     public string MakeSaid => State == ListenInfo.Failed ? "Try Listen again" : "Listen";
     public string MakeTip => Voices.Here
-        ? "A five-minute conversation going over this lecture, read by Kokoro's voices. Good on a walk."
-        : "A five-minute conversation going over this lecture, read by your computer's voices. Good on a walk.";
+        ? "A five-minute conversation going over what was said, read by Kokoro's voices. Good on a walk."
+        : "A five-minute conversation going over what was said, read by your computer's voices. Good on a walk.";
     public string MakingSaid => "Making your listen: your AI is writing it and your computer is reading it out. It takes a few minutes.";
     public string Time => $"{TimedText.Clock(Position)} / {TimedText.Clock(Seconds)}";
     public string PlaySaid => Playing ? "Pause" : Position > 0 && Position < Seconds ? "Play on" : "Play";

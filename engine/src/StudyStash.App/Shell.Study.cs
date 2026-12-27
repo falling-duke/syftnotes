@@ -74,7 +74,8 @@ public static partial class Shell
         };
         study.Listen = new ListenModel(Study(), note.Id);
         library.LectureStudy = study;
-        Run(() => study.LoadAsync(), "study.Load");
+        // No flashcards for a meeting: they come with Study, which the sidebar has for school (or while cards wait).
+        if (library.HasStudy) Run(() => study.LoadAsync(), "study.Load");
         Run(() => study.Listen.LoadAsync(), "study.Listen.Load");
     }
 

@@ -172,7 +172,7 @@ public static partial class Shell
         }
         liveId = l.Id;
         recorderHidden = false;
-        // The first recording: Home's "Ready when class starts" has said what it had to.
+        // The first recording: Home's "Ready when you are" has said what it had to.
         PutWelcomeCardAway();
         recorder.Lines.Clear();
         recorder.QuickWords = host.LiveWordsOn;

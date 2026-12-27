@@ -186,7 +186,7 @@ public static class Desktop
             [Desktop Entry]
             Type=Application
             Name=Syft Notes
-            Comment=Record your lectures. Get the notes.
+            Comment=Record lectures and meetings. Get the notes.
             Exec={string.Join(' ', args.Select(Quote))}
             Icon=syft-notes
             Terminal=false

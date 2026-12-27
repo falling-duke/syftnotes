@@ -460,7 +460,7 @@ public class LibrarySettingsModelTests
         await lib.RewriteAllCommand.ExecuteAsync(null);
 
         Assert.Contains(fake.Calls, c => c.Path == "/rewrite-all");
-        Assert.Equal("42 lectures are queued for a new summary.", lib.Say);
+        Assert.Equal("42 recordings are queued for a new summary.", lib.Say);
     }
 
     /// <summary>The library kept running in the background can't install a version itself and says so; the app on the same

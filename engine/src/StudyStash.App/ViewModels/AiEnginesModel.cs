@@ -307,7 +307,7 @@ public sealed partial class AiEnginesModel : ObservableObject, IDisposable
     /// than naming an AI that may not even be here.</summary>
     public bool NoNotesAi => last is not null && SelectedNotes.Length == 0;
     /// <summary>The notes row's line: where the notes are written, or that no AI writes them yet.</summary>
-    public string NotesRowAbout => NoNotesAi ? AiWords.NoNotesAi : "After each lecture, on your library";
+    public string NotesRowAbout => NoNotesAi ? AiWords.NoNotesAi : "After each recording, on your library";
     public string SelectedDiagramsName => DiagramsChoices.FirstOrDefault(c => c.Id == SelectedDiagrams)?.Name ?? SelectedDiagrams;
     /// <summary>The diagrams row's line: who reads each transcript to draw them, or that nobody does.</summary>
     public string DiagramsAbout => AiWords.DiagramsAbout(SelectedDiagrams, DiagramsBy);
@@ -685,7 +685,7 @@ public sealed partial class AiEnginesModel : ObservableObject, IDisposable
                 : closeFor.Length > 0 ? AiConnect.CloseFirstWords(closeFor)
                 : status.State == AiEngineState.NotSignedIn ? $"Signed out of {name}. Fix signs you in again."
                 : status.State == AiEngineState.Failed ? $"{name} didn't work last time. Fix checks it and signs you in if it needs to."
-                : broken is not null ? $"{broken.Words} isn't reading your lectures yet. Fix connects it."
+                : broken is not null ? $"{broken.Words} isn't reading your notes yet. Fix connects it."
                 : AiWords.ConnectAbout(e.Id);
             // Its desktop app is open: Close Claude, which carries on by itself; Connect once the student has quit it.
             action = closeFor.Length > 0 ? AiConnect.CloseButtonWords(closeFor)
@@ -705,7 +705,7 @@ public sealed partial class AiEnginesModel : ObservableObject, IDisposable
         {
             // Here, but nobody knows yet whether it's signed in (a tool installed before Syft Notes, say).
             state = "Not checked yet";
-            about = "Connect checks it works, signs you in if it needs to, and adds your lectures to its apps.";
+            about = "Connect checks it works, signs you in if it needs to, and adds your notes to its apps.";
             action = "Connect";
             primary = true;
         }

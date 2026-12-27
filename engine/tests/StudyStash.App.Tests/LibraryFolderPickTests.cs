@@ -67,7 +67,7 @@ public sealed class LibraryFolderPickTests
         var (step, found) = LibraryFolderPick.Look(host, Find);
         Assert.Equal(LibraryFolderPick.AtStart.BringIn, step);
         Assert.True(LibraryFolders.Comparer.Equals(LibraryFolders.Real(older), Assert.Single(found).Path));
-        Assert.Equal("Brought in 2 lectures from your earlier Syft Notes folder.", LibraryFolderPick.StartWords(step, [new(older, 2, 0, 0, 0, 1, 0)]));
+        Assert.Equal("Brought in 2 recordings from your earlier Syft Notes folder.", LibraryFolderPick.StartWords(step, [new(older, 2, 0, 0, 0, 1, 0)]));
         Assert.Null(LibraryFolderPick.StartWords(step, [new(older, 0, 2, 0, 0, 0, 0)]));
 
         // Done once (remembered with both folders): from then on, only the folder in use's own notes.

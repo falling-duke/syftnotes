@@ -14,7 +14,7 @@ only reads. There are two ways in, and which you need depends on where the AI ap
 This is all a computer on its own needs ("Use just this computer", or a library and a laptop in one).
 
 **In setup:** when the ChatGPT or Claude app is on the computer, guided setup's chat offers it as a step of its own,
-"Let ChatGPT read your lectures?", with **Connect** and **Not now**. Connect does what step 2 below does. The app
+"Let ChatGPT read your notes?", with **Connect** and **Not now**. Connect does what step 2 below does. The app
 loads Syft Notes the next time it opens. Afterwards it's all in Settings:
 
 1. Open Syft Notes → Settings → **AI tool access**. **AI apps on this computer** is the first thing on the page,

@@ -87,7 +87,7 @@
           <c:Icon Glyph="auto_awesome" Filled="True" Size="24" Foreground="{DynamicResource Ink}" IsVisible="{Binding Answering}" />
         </Panel>
         <TextBox Name="QueryBox" c:OneLinePaste.IsOn="True" Grid.Column="2" Classes="bare" Text="{Binding Query}" FontFamily="{DynamicResource DisplayFont}" FontSize="{DynamicResource FontTitle}" LetterSpacing="-0.2"
-                 PlaceholderText="Search notes and lectures" />
+                 PlaceholderText="Search your notes" />
         <TextBlock Grid.Column="3" Text="{Binding AskHint}" IsVisible="{Binding Searching}" FontSize="{DynamicResource FontCaption}" Foreground="{DynamicResource InkMuted}" VerticalAlignment="Center"
                    Margin="12,0,0,0" />
       </Grid>

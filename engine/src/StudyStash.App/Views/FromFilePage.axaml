@@ -1,4 +1,4 @@
-<!-- "Add a lecture from a recording" (both looks), in a small window of its own: the file (its name, its size, and for a
+<!-- "Add a recording" (both looks), in a small window of its own: the file (its name, its size, and for a
      video that only its sound is used), the title made from its name, the class (the page it was started on, or the
      library's own sort), the day, one line on what happens next, and Add lecture. A file that can't be read, or one the
      library turned down, says why in plain words above the buttons. -->

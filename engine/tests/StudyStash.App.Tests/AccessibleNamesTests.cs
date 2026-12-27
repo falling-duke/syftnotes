@@ -80,7 +80,7 @@ public class AccessibleNamesTests
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
                 string asYouRecord = Said(Shown<Button>(view).First(b => b.Name == "WrittenAsYouRecord")), afterClass = Said(Shown<Button>(view).First(b => b.Name == "WrittenAfterClass"));
-                Assert.Equal(("As you record", "After class"), (asYouRecord, afterClass));
+                Assert.Equal(("As you record", "Afterwards"), (asYouRecord, afterClass));
                 var models = Shown<Button>(view).Where(b => b.Classes.Contains("card") && b.DataContext is ModelChoice).ToList();
                 Assert.NotEmpty(models);
                 AllNamed(models, "Settings, Recording, the models");

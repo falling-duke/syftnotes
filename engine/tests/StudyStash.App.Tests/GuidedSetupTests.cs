@@ -212,7 +212,7 @@ public sealed class GuidedSetupTests
 
         Assert.False((await rig.CallAsync("offer_ai_app")).Error);
         var card = g.Thread.OfType<CardEntry>().Last();
-        Assert.Equal("Let ChatGPT read your lectures?", card.Title);
+        Assert.Equal("Let ChatGPT read your notes?", card.Title);
         Assert.Empty(rig.Connected); // showing the card changed nothing
 
         await card.PressCommand.ExecuteAsync("connect");
@@ -221,7 +221,7 @@ public sealed class GuidedSetupTests
         Assert.Equal(ChecklistState.Done, rig.Item("ai_app").State);
         Assert.Equal("ChatGPT connected", rig.Item("ai_app").Detail);
         Assert.False(card.Open);
-        Assert.Contains(g.Thread.OfType<NoteEntry>(), n => n.Text == "ChatGPT can read your lectures");
+        Assert.Contains(g.Thread.OfType<NoteEntry>(), n => n.Text == "ChatGPT can read your notes");
         Assert.Contains("already connected", (await rig.CallAsync("offer_ai_app")).Text);
     }
 
@@ -596,7 +596,7 @@ public sealed class GuidedSetupTests
         await g.OpenSignInCommand.ExecuteAsync(null);
         Assert.Equal(ChatProblem.Plan, g.PlanProblem);
         Assert.Equal("This ChatGPT account is on a plan that other apps can't use", g.PlanProblemTitle);
-        Assert.Equal("Syft Notes needs ChatGPT Plus or higher. Without one, it still records and transcribes your lectures. Have an API key? Carry on, and add it on the notes step.", g.PlanProblemText);
+        Assert.Equal("Syft Notes needs ChatGPT Plus or higher. Without one, it still records and transcribes. Have an API key? Carry on, and add it on the notes step.", g.PlanProblemText);
         Assert.False(g.AiReady);
         g.OpenPlansCommand.Execute("");
         Assert.Equal(["https://chatgpt.com/pricing"], rig.Opened);
@@ -708,7 +708,7 @@ public sealed class GuidedSetupTests
         var f = new ChecklistFacts { AiReady = true };
         var items = Items(m, f);
         Assert.Equal(["ai", "computer", "microphone", "model", "notes", "classes", "canvas", "start_at_login"], items.Select(i => i.Id));
-        Assert.Equal("Where lectures are kept", Of(items, "computer").Title);
+        Assert.Equal("Where your notes are kept", Of(items, "computer").Title);
         Assert.False(SetupChecklist.ReadyToFinish(items));
 
         m.LibraryOk = true;

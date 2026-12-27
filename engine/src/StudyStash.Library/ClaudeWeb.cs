@@ -439,8 +439,8 @@ public static class ClaudeWeb
             ? "<p class=\"warn\">This goes back to a program on this computer (localhost). Allow it only if you just started it yourself.</p>" : "";
         var reading = access.Reading;
         var items = new List<string>();
-        if (reading.Lectures) items.Add("Lectures and transcripts");
-        if (reading.Notes) items.Add("Study notes");
+        if (reading.Lectures) items.Add("Transcripts");
+        if (reading.Notes) items.Add("Notes");
         if (reading.Canvas) items.Add("Canvas assignments and files");
         string list = items.Count > 0 ? $"<ul class=\"reading\">{string.Concat(items.Select(i => $"<li>{Ui.Esc(i)}</li>"))}</ul>" : "";
         string toolsOff = access.ToolsOn ? "" : $"<p class=\"note\">Reading is switched off for AI apps in Syft Notes (Settings → Your AI → Advanced settings), so {Ui.Esc(name)} won't see anything until you turn it on.</p>";
@@ -448,7 +448,7 @@ public static class ClaudeWeb
             <main><form method="post" action="/authorize">
             <img src="/icon.png" alt="" width="56" height="56">
             <p class="lib">{Ui.Esc(cfg.PoolName)}</p>
-            <h1>{Ui.Esc(name)} wants to read your lectures</h1>
+            <h1>{Ui.Esc(name)} wants to read your notes</h1>
             <p class="who">{Ui.Esc(name)} · will return to {Ui.Esc(HostDisplay(redirect))}</p>
             {identifiedBy}{warn}
             {list}

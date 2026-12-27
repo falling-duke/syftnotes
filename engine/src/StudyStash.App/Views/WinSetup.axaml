@@ -242,7 +242,7 @@
 
                   <!-- The microphone -->
                   <StackPanel IsVisible="{Binding OnMicrophone}">
-                    <TextBlock Classes="page-title step-title" Text="Let Syft Notes hear your lectures" />
+                    <TextBlock Classes="page-title step-title" Text="Let Syft Notes hear what's said" />
                     <TextBlock Classes="page-lede step-lede" Text="It records with this PC's microphone. The recording stays on this PC; only the transcript goes to your library." />
                     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,28,0,0" IsVisible="{Binding ShowMicCheck}">
                       <c:Icon Classes="ok" Size="18" />

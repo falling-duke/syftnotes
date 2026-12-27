@@ -44,7 +44,7 @@ public sealed partial class ShortcutsModel : ObservableObject
         this.read = read;
         this.write = write;
         this.mac = mac;
-        Rows.Add(new ShortcutRow(this, KeyAction.Quick, "Search your lectures", "From any app"));
+        Rows.Add(new ShortcutRow(this, KeyAction.Quick, "Search your notes", "From any app"));
         if (records) Rows.Add(new ShortcutRow(this, KeyAction.Record, "Start or stop recording", "From any app"));
         Rows.Add(new ShortcutRow(this, KeyAction.Ask, "Ask about what you searched", "In the search panel"));
         Rows.Add(new ShortcutRow(this, KeyAction.Settings, "Open Settings", "In any Syft Notes window"));

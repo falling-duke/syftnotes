@@ -214,7 +214,7 @@ public class ModelAdviceTests
         {
             Assert.Same(WhisperModels.LargeV3TurboSmall, Assert.Single(settings.Models, c => c.Recommended).Model);
             Assert.Same(WhisperModels.LargeV3, Assert.Single(settings.Models, c => c.Chosen).Model);
-            Assert.Equal(PlainPcWhy + " Whisper large-v3 may fall behind a lecture here: pick Whisper large-v3 turbo (compact) to switch. The one you have stays.",
+            Assert.Equal(PlainPcWhy + " Whisper large-v3 may fall behind here: pick Whisper large-v3 turbo (compact) to switch. The one you have stays.",
                 settings.ModelAdviceLine);
 
             settings.PickModelCommand.Execute(settings.Models.Single(c => c.Recommended));
@@ -290,7 +290,7 @@ public class ModelAdviceTests
         var keepsUp = WhisperModels.Heaviest(hw);
         Assert.Equal(PlainPcWhy, SettingsModel.AdviceWords(WhisperModels.LargeV3TurboSmall, advice, keepsUp));
         Assert.Equal(PlainPcWhy, SettingsModel.AdviceWords(WhisperModels.Base, advice, keepsUp));
-        Assert.EndsWith("Whisper large-v3 turbo may fall behind a lecture here: pick Whisper large-v3 turbo (compact) to switch. The one you have stays.",
+        Assert.EndsWith("Whisper large-v3 turbo may fall behind here: pick Whisper large-v3 turbo (compact) to switch. The one you have stays.",
             SettingsModel.AdviceWords(WhisperModels.LargeV3Turbo, advice, keepsUp), StringComparison.Ordinal);
 
         // A Mac starts on the compact model, and large-v3, which it keeps up with too, gets no word that it may fall
@@ -319,7 +319,7 @@ public class FallingBehindTests
     {
         var (title, text) = AppHost.BehindWords(900, 600, WhisperModels.LargeV3, PlainPc)!.Value;
         Assert.Equal("The transcript is falling behind", title);
-        Assert.Equal("Whisper large-v3 is slower than the lecture on this computer. Nothing is lost: it catches up after class. "
+        Assert.Equal("Whisper large-v3 is slower than what's being said on this computer. Nothing is lost: it catches up after you stop. "
                      + "Whisper large-v3 turbo (compact) would keep up.", text);
 
         // Already on the one for this computer (or lighter): the next lighter Whisper.
@@ -330,7 +330,7 @@ public class FallingBehindTests
             AppHost.BehindWords(900, 600, WhisperModels.LargeV3, AppleSilicon)!.Value.Text, StringComparison.Ordinal);
 
         // The lightest one has nothing lighter to offer (tiny is only for trying things out).
-        Assert.Equal("Whisper base is slower than the lecture on this computer. Nothing is lost: it catches up after class.",
+        Assert.Equal("Whisper base is slower than what's being said on this computer. Nothing is lost: it catches up after you stop.",
             AppHost.BehindWords(900, 600, WhisperModels.Base, PlainPc)!.Value.Text);
     }
 

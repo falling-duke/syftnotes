@@ -10,7 +10,7 @@ namespace StudyStash.App.ViewModels;
 /// <summary>Setup's pages, in the order they come in any flow (each flow uses some of them).</summary>
 public enum SetupStep
 {
-    /// <summary>A first run's only page: "Record your lectures. Get the notes." and Get started, which makes the library
+    /// <summary>A first run's only page: "Record lectures and meetings. Get the notes." and Get started, which makes the library
     /// here, asks for the microphone and leaves everything else to defaults, or to the moment it's needed.</summary>
     Start,
     /// <summary>The first page: what Syft Notes does, in four steps, before any choice.</summary>
@@ -156,6 +156,7 @@ public sealed partial class SetupModel : ObservableObject
                 SetRole(Role);
                 OnPropertyChanged(nameof(ForSchool));
                 OnPropertyChanged(nameof(ClassesTitle));
+                OnPropertyChanged(nameof(ClassesLede));
             };
     }
     /// <summary>What this computer is for: set by <see cref="SetRole"/>, which also rebuilds <see cref="Steps"/>.</summary>
@@ -202,10 +203,10 @@ public sealed partial class SetupModel : ObservableObject
     }
 
     // The welcome's words (the first run's one page).
-    public const string StartTitle = "Record your lectures. Get the notes.";
+    public const string StartTitle = "Record lectures and meetings. Get the notes.";
     /// <summary>The title as the page sets it: a line each, so neither half is left with one word.</summary>
-    public const string StartTitleLines = "Record your lectures.\nGet the notes.";
-    public string StartLede => $"Press Record when class starts. Syft Notes writes down what's said, here on this {DeviceWord}, and turns it into study notes.";
+    public const string StartTitleLines = "Record lectures and meetings.\nGet the notes.";
+    public string StartLede => $"Press Record when it starts. Syft Notes writes down what's said, here on this {DeviceWord}, and turns it into notes.";
     /// <summary>Under Get started: on a Mac, that the microphone is asked for next (one sentence before the system's own
     /// question); on Windows, which asks nothing, only where recordings stay.</summary>
     public string StartHint => skin == SkinKind.Mac
@@ -224,10 +225,10 @@ public sealed partial class SetupModel : ObservableObject
         OnPropertyChanged(nameof(CanContinue));
         OnPropertyChanged(nameof(HasStartProblem));
     }
-    public string WelcomeTitle => Again ? "Set up Syft Notes again" : "Where your lectures are kept";
+    public string WelcomeTitle => Again ? "Set up Syft Notes again" : "Where your notes are kept";
     public string WelcomeBody => Again
         ? "Go through the steps again; what's already set up stays as it is. To change what this computer is for, use Settings → Advanced → Connection."
-        : $"Most people keep everything on this {DeviceWord}: it records your lectures, writes the notes and keeps them here. Your phone can join any time.";
+        : $"Most people keep everything on this {DeviceWord}: it records, writes the notes and keeps them here. Your phone can join any time.";
 
     /// <summary>The welcome's Advanced, a laptop for class and a computer at home, is open. Folded away at first, so
     /// a student with one computer isn't asked about two; open from the start when this computer is already one of
@@ -236,21 +237,21 @@ public sealed partial class SetupModel : ObservableObject
 
     /// <summary>The first page: what happens to a lecture, from Record to notes on every device.</summary>
     public string IntroTitle => Again ? "Set up Syft Notes again" : "Welcome to Syft Notes";
-    public string IntroBody => "Your lectures, written up for you. Here's how it works, then a few steps to set it up: about three minutes.";
+    public string IntroBody => "Your lectures and meetings, written up for you. Here's how it works, then a few steps to set it up: about three minutes.";
     public IntroPoint[] IntroPoints { get; } =
     [
-        new("mic", "Record when class starts", "Press Record, or its shortcut, and Syft Notes writes down what's said, on this computer. Type your own notes as it records, if you like."),
-        new("auto_awesome", "Notes are written for you", "After class your AI turns the transcript into study notes: a summary, the key points, definitions, formulas and diagrams, and questions to review."),
-        new("folder_open", "Everything filed, and searchable", "Each lecture goes in its class on its own. Search every word that was said, or ask a question across all your notes."),
+        new("mic", "Record when it starts", "Press Record, or its shortcut, and Syft Notes writes down what's said, on this computer. Type your own notes as it records, if you like."),
+        new("auto_awesome", "Notes are written for you", "Afterwards your AI turns the transcript into notes: definitions, formulas and questions to review for a class, decisions and action items for a meeting."),
+        new("folder_open", "Everything filed, and searchable", "Each recording goes in its folder on its own. Search every word that was said, or ask a question across all your notes."),
         new("smartphone", "With you everywhere", "Your calendar and Canvas say what's next and what's due, and your iPhone or iPad has it all, Pencil notes too."),
     ];
     public bool OnIntro => Step == SetupStep.Intro;
 
     /// <summary>The last page's next steps, for a computer that records.</summary>
     public IntroPoint[] NextSteps => [
-        new("mic", "Record your first class", "Type your own notes as it records if you like: the notes are written around yours, and yours stay word for word."),
+        new("mic", "Make your first recording", "Type your own notes as it records if you like: the notes are written around yours, and yours stay word for word."),
         new("smartphone", "Get it on your phone", "Install Syft Notes on your iPhone or iPad, then open Settings → Phone → Add a phone here and scan the code."),
-        new("forum", "Ask anything", "Search finds every lecture, word for word; Ask answers from your own notes, and says which lecture it used."),
+        new("forum", "Ask anything", "Search finds every word that was said; Ask answers from your own notes, and says which ones it used."),
     ];
     /// <summary>The welcome's choices: any of them the first time; only the one this computer already is when run again.</summary>
     public bool CanChooseOneComputer => !Again || IsOneComputer;
@@ -383,8 +384,8 @@ public sealed partial class SetupModel : ObservableObject
     partial void OnRoleChanged(AppRole value) => Keys?.ShowRecord(value != AppRole.Library);
 
     public string RecordHint => skin == SkinKind.Mac
-        ? $"Press {Keybindings.Show(KeyAction.Record, mac: true)} or click Record in the menu bar when class starts."
-        : $"Press {Keybindings.Show(KeyAction.Record, mac: false)} or click Record in the tray when class starts.";
+        ? $"Press {Keybindings.Show(KeyAction.Record, mac: true)} or click Record in the menu bar when it starts."
+        : $"Press {Keybindings.Show(KeyAction.Record, mac: false)} or click Record in the tray when it starts.";
 
     // Model
     [ObservableProperty] public partial string ModelName { get; set; } = "Whisper large-v3";
@@ -429,6 +430,8 @@ public sealed partial class SetupModel : ObservableObject
     {
         (true, false) => "Your Canvas courses become your classes. The library reads each lecture and files it under the one it's about. Untick any you don't record.",
         (true, true) => "Your Canvas courses become your classes. With no AI for now, a lecture goes under the class you record it in, or waits in Unsorted. Untick any you don't record.",
+        (false, false) when !ForSchool => "The library reads each recording and files it in the folder it's about. Name your folders and say what each covers, like a project, a team or a client. You can skip this.",
+        (false, true) when !ForSchool => "With no AI for now, a recording goes in the folder you record it in, or waits in Unsorted. Name your folders here. You can skip this.",
         (false, false) => "The library reads each lecture and files it under the class it's about. Name your classes and say what each covers. You can skip this.",
         (false, true) => "With no AI for now, a lecture goes under the class you record it in, or waits in Unsorted. Name your classes here. You can skip this.",
     };

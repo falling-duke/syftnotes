@@ -84,7 +84,7 @@ public static class LibraryFolderPick
     {
         int n = done.Sum(d => d.New + d.Both);
         if (n == 0) return null;
-        string lectures = n == 1 ? "1 lecture" : $"{n} lectures";
+        string lectures = n == 1 ? "1 recording" : $"{n} recordings";
         return step == AtStart.BringIn ? $"Brought in {lectures} from your earlier Syft Notes folder." : $"Found {lectures} in your Syft Notes folder.";
     }
 
@@ -162,7 +162,7 @@ public static class LibraryFolderPick
 
     /// <summary>The folder was switched, but the lectures from the other one couldn't be copied in yet.</summary>
     public static Failure NotFinished(int others) => new(FailureKind.Refused,
-        $"Syft Notes uses this folder now, but couldn't copy your lectures over from {(others > 1 ? "the others" : "the other one")} yet. Try again.");
+        $"Syft Notes uses this folder now, but couldn't copy your notes over from {(others > 1 ? "the others" : "the other one")} yet. Try again.");
 
     /// <summary>What bringing in the other folders' notes would do, with <paramref name="picked"/> as the folder the
     /// library uses: one count per other folder. Changes nothing.</summary>

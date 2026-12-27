@@ -168,7 +168,7 @@ public class AiEnginesModelTests
         // Once one is picked, the row says where the notes are written again.
         model.NotesChoices.First(c => c.Id == "claude").Pick!.Execute(null);
         Assert.False(model.NoNotesAi);
-        Assert.Equal("After each lecture, on your library", model.NotesRowAbout);
+        Assert.Equal("After each recording, on your library", model.NotesRowAbout);
         Assert.Equal("Claude", model.SelectedNotesName);
     }
 
@@ -1081,7 +1081,7 @@ public class AiWordsRewriteAndProblemTests
     public void Problem_words_match_the_designs_exact_sentences()
     {
         Assert.Equal("Ollama isn't running on your library", AiWords.ProblemTitle("engine_offline", "Ollama", ""));
-        Assert.Equal("New lectures wait and get their notes when it's back.", AiWords.ProblemMessage("engine_offline", "Ollama", "", "", 0, ""));
+        Assert.Equal("New recordings wait and get their notes when it's back.", AiWords.ProblemMessage("engine_offline", "Ollama", "", "", 0, ""));
 
         Assert.Equal("Sign in to Codex on your library", AiWords.ProblemTitle("not_signed_in", "Codex", ""));
         Assert.Equal("Until then, questions go to Claude Code.", AiWords.ProblemMessage("not_signed_in", "Codex", "Claude Code", "", 0, ""));

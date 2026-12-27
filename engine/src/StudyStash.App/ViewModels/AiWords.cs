@@ -125,7 +125,7 @@ public static partial class AiWords
 
     /// <summary>The Rich notes row's line: what's added after the notes, or that nothing more is asked of the AI.</summary>
     public static string RichAbout(bool on) => on
-        ? "Diagrams, formula plots and labelled drawings, added after each lecture's notes"
+        ? "Diagrams, formula plots and labelled drawings, added after the notes are written"
         : "Plain notes only. Nothing extra is asked of your AI";
 
     /// <summary>A speed as its menu says it: Standard · Fast mode · Quicker model.</summary>
@@ -437,7 +437,7 @@ public static partial class AiWords
     /// <summary>Why the library wouldn't save an edit, as the editor says it (what was typed stays).</summary>
     public static string EditRefused(int status, string message) => status switch
     {
-        409 => "Your library is writing this lecture's notes right now. Save again when they're done.",
+        409 => "Your library is writing these notes right now. Save again when they're done.",
         503 => "Your library couldn't save this note's file: another app may have it open. Close it there, then save again.",
         _ when message.Length > 0 => char.ToUpperInvariant(message[0]) + message[1..],
         _ => "Your library couldn't save these notes.",
@@ -517,11 +517,11 @@ public static partial class AiWords
 
     public static string ProblemMessage(string kind, string engineName, string fallbackName, string until, double sizeGb, string detail, bool here = false) => kind switch
     {
-        AiProblemKind.EngineOffline => "New lectures wait and get their notes when it's back.",
+        AiProblemKind.EngineOffline => "New recordings wait and get their notes when it's back.",
         // No stand-in (fallbackName empty): nothing writes the notes until it's signed in. The library writes the ones it
         // missed once it is.
         AiProblemKind.NotSignedIn => fallbackName.Length > 0 ? $"Until then, questions go to {fallbackName}."
-            : "Until then, lectures are filed without notes. They're written once you've signed in.",
+            : "Until then, recordings are filed without notes. They're written once you've signed in.",
         AiProblemKind.ModelMissing => sizeGb > 0 ? $"About {sizeGb:0} GB, downloaded once on {Where(here)}." : $"Downloaded once on {Where(here)}.",
         AiProblemKind.UsageLimit => ParseUntil(until) is { } t ? $"Questions go to {fallbackName} until {UntilClock(t)}." : $"Questions go to {fallbackName}.",
         AiProblemKind.FellBack => detail,

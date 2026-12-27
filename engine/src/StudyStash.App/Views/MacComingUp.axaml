@@ -41,7 +41,7 @@
           </Button>
           <Button Classes="suggest" IsVisible="{Binding HasSuggestion}" Margin="23,0,8,4" HorizontalAlignment="Left" FontSize="{DynamicResource FontCaption}"
                   Command="{Binding $parent[UserControl].((vm:ComingUpModel)DataContext).FileCommand}" CommandParameter="{Binding}"
-                  Content="{Binding SuggestText}" ToolTip.Tip="From now on, every event called this goes in that class, and what's recorded in it." />
+                  Content="{Binding SuggestText}" ToolTip.Tip="From now on, every event called this goes in that folder, and what's recorded in it." />
           </StackPanel>
         </DataTemplate>
       </ItemsControl.ItemTemplate>

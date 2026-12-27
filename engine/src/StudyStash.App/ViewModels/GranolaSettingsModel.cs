@@ -26,8 +26,8 @@ public sealed partial class GranolaLecture(GranolaTransfer.Waiting waiting) : Ob
 public sealed partial class GranolaSettingsModel : ObservableObject, IDisposable
 {
     /// <summary>What the page says of itself, and of what a free Granola plan gives.</summary>
-    public const string About = "If you record lectures in Granola, Syft Notes can bring them over: each one is filed under its class and gets study notes.";
-    public const string PlanNote = "Granola's free plan shares each lecture's notes from the last 30 days, not its transcript, so Syft Notes writes its notes from Granola's summary. A paid Granola plan shares the transcript too, and the notes are written from that.";
+    public const string About = "If you record in Granola, Syft Notes can bring your recordings over: each one is filed in its folder and gets notes.";
+    public const string PlanNote = "Granola's free plan shares each recording's notes from the last 30 days, not its transcript, so Syft Notes writes its notes from Granola's summary. A paid Granola plan shares the transcript too, and the notes are written from that.";
     public const string SignInNote = "You sign in on Granola's own page in your browser. Syft Notes never sees your password.";
     public const string NothingWaitingWords = "Nothing in Granola that Syft Notes doesn't have.";
 
@@ -58,7 +58,7 @@ public sealed partial class GranolaSettingsModel : ObservableObject, IDisposable
     [ObservableProperty] public partial bool Connecting { get; set; }
     [ObservableProperty] public partial string ConnectedLine { get; set; } = "";
     [ObservableProperty] public partial string? Problem { get; set; }
-    /// <summary>A notification when Granola has a lecture Syft Notes doesn't.</summary>
+    /// <summary>A notification when Granola has a recording Syft Notes doesn't.</summary>
     [ObservableProperty] public partial bool Notify { get; set; }
     [ObservableProperty] public partial bool Looking { get; set; }
 

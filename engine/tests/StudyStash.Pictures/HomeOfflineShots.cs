@@ -20,7 +20,7 @@ public class HomeOfflineShots
                 {
                     var m = Demo.Semester();
                     m.Overview = null;
-                    m.Empty = "Can't reach your library. What you record waits on this computer until it's back.";
+                    m.Empty = "Can't reach your library. Lectures you record wait on this computer until it's back.";
                     return skin == SkinKind.Mac ? new MacLibrary { DataContext = m, Width = 1280, Height = 860 } : new WinLibrary { DataContext = m, Width = 1280, Height = 860 };
                 }, size: new Size(1408, 988));
     }

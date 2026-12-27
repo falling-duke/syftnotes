@@ -29,8 +29,8 @@ public sealed class FirstRunTests
         Assert.True(mac.IsLast);
         Assert.Equal(AppRole.Both, mac.Role);
         Assert.Equal("Get started", mac.ContinueLabel);
-        Assert.Equal("Record your lectures. Get the notes.", SetupModel.StartTitle);
-        Assert.Equal("Press Record when class starts. Syft Notes writes down what's said, here on this Mac, and turns it into study notes.", mac.StartLede);
+        Assert.Equal("Record lectures and meetings. Get the notes.", SetupModel.StartTitle);
+        Assert.Equal("Press Record when it starts. Syft Notes writes down what's said, here on this Mac, and turns it into notes.", mac.StartLede);
         // The Mac's microphone question comes next, so the page says so; Windows asks nothing.
         Assert.Equal("Your Mac will ask next to let Syft Notes use the microphone. Recordings stay on this Mac.", mac.StartHint);
         Assert.True(mac.StartAtLogin);
@@ -243,7 +243,7 @@ public sealed class FirstRunTests
     public void Homes_card_says_how_the_models_download_is_getting_on()
     {
         var card = new WelcomeCardModel(mac: true) { RecordKeys = "⌃⌥R" };
-        Assert.Equal("Press Record, or ⌃⌥R, when the lecture begins. Type your own notes as it records if you like.", card.Lede);
+        Assert.Equal("Press Record, or ⌃⌥R, when it starts. Type your own notes as it records if you like.", card.Lede);
         card.ShowModel(ready: false, fraction: 0.42, problem: null, device: "Mac");
         Assert.Equal("Getting speech-to-text ready on this Mac · 42%", card.ModelLine);
         Assert.False(card.ModelFailed);
@@ -269,7 +269,7 @@ public sealed class FirstRunTests
         Assert.True(free.ShowChoose);
         Assert.False(free.ShowOffer); // the old offer gives way to the card
         Assert.False(free.ShowCopyWay); // the other free way is folded until asked for
-        Assert.Equal("Get study notes from this lecture", free.ChooseTitle);
+        Assert.Equal("Get notes from this lecture", free.ChooseTitle);
         // The Google button says it's Gemini, beside it.
         Assert.Equal("Continue with Google", FreeAiModel.GoogleButton);
         Assert.Equal("Gemini, free with your Google account", FreeAiModel.GoogleBeside);

@@ -99,14 +99,14 @@ public sealed partial class CardEntry : ChatEntry
     /// <summary>What the card is about, as its heading (and its line once folded, before anything came of it).</summary>
     public string Title => Kind switch
     {
-        "computer_setup" => "Where should your lectures be kept?",
+        "computer_setup" => "Where should your notes be kept?",
         "library_password" => "Name your library and give it a password",
         "library_connection" => "Connect to your library",
-        "microphone_check" => "Let Syft Notes hear your lectures",
+        "microphone_check" => "Let Syft Notes hear what's said",
         "model_download" => ModelTitle,
         "chrome_helper" => $"Add Syft Notes' helper to {Canvas?.BrowserName ?? "your browser"}",
         "course_picker" => "Pick your courses",
-        "ai_app" => $"Let {Arg} read your lectures?",
+        "ai_app" => $"Let {Arg} read your notes?",
         "start_at_login" => "Open Syft Notes when you log in?",
         "taskbar_tip" => "Keep Syft Notes on the taskbar",
         _ => "You're set up",
@@ -118,7 +118,7 @@ public sealed partial class CardEntry : ChatEntry
         ? "Your library then starts by itself, so your laptop can always reach it and notes get written."
         : "Recommended: Syft Notes then starts by itself, so your notes get written and Record is always one click away.";
     /// <summary>The AI app card: <see cref="Arg"/> is the app, or both ("ChatGPT and Claude").</summary>
-    public string AiAppBody => $"Then you can ask {Arg} about your classes, and it answers from your own lectures and notes. It can only read them: nothing is changed or deleted.";
+    public string AiAppBody => $"Then you can ask {Arg} about anything you've recorded, and it answers from your own notes and transcripts. It can only read them: nothing is changed or deleted.";
     public string TaskbarBody => "Windows tucks new icons away under ^. Select ^ in the taskbar corner, then drag the Syft Notes icon down beside the clock.";
     /// <summary>The browser helper card's Canvas connection (made when the AI offered it).</summary>
     public CanvasConnectModel? Canvas => Setup.Canvas;

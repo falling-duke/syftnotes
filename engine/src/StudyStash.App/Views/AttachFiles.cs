@@ -44,11 +44,11 @@ public static class AttachFiles
         if (TopLevel.GetTopLevel(near)?.StorageProvider is not { CanOpen: true } storage) return null;
         var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Pick a recording, a video of the lecture, or a lecture a friend shared",
+            Title = "Pick a recording, a video, or notes someone shared",
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("Recordings, lecture videos and shared lectures")
+                new FilePickerFileType("Recordings, videos and shared notes")
                 {
                     Patterns = [.. RecordingFile.Endings.Append(Core.SyftFile.Ending).Select(e => "*" + e)],
                     AppleUniformTypeIdentifiers = ["public.audio", "public.movie", Core.SyftFile.TypeId],

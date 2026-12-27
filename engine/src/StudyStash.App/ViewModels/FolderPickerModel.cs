@@ -46,13 +46,16 @@ public sealed partial class FolderPickerModel : ObservableObject
 {
     readonly List<(string Name, string Group, IBrush Dot, int Count)> folders;
     readonly string current;
+    readonly bool school;
 
     /// <param name="folders">Every folder: its name, its sidebar group ("" for Classes), its swatch and its count.</param>
     /// <param name="current">The folder the note is in ("" or Unsorted for none).</param>
-    public FolderPickerModel(IEnumerable<(string Name, string Group, IBrush Dot, int Count)> folders, string current)
+    /// <param name="school">Folders in no group are classes; false: just folders.</param>
+    public FolderPickerModel(IEnumerable<(string Name, string Group, IBrush Dot, int Count)> folders, string current, bool school = true)
     {
         this.folders = [.. folders];
         this.current = current.Length == 0 ? Configs.Unsorted : current;
+        this.school = school;
         Build();
     }
 
@@ -95,7 +98,7 @@ public sealed partial class FolderPickerModel : ObservableObject
         {
             var found = group.Where(f => Matches(ClassNames.Display(f.Name))).ToList();
             if (found.Count == 0) continue;
-            Rows.Add(new FolderPick { Kind = FolderPick.Label, Shown = group.Key.Length == 0 ? "Classes" : group.Key });
+            Rows.Add(new FolderPick { Kind = FolderPick.Label, Shown = group.Key.Length > 0 ? group.Key : school ? "Classes" : "Folders" });
             foreach (var (name, _, dot, count) in found)
                 Rows.Add(new FolderPick { Kind = FolderPick.Folder, Name = name, Shown = ClassNames.Display(name), Dot = dot, Count = count, Current = name == current });
         }

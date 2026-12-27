@@ -4,14 +4,14 @@ using CommunityToolkit.Mvvm.Input;
 namespace StudyStash.App.ViewModels;
 
 /// <summary>
-/// Home's "Ready when class starts", once, after a first run's Get started: how to record (Record, or its keys), where
+/// Home's "Ready when you are", once, after a first run's Get started: how to record (Record, or its keys), where
 /// the S. lives (the menu bar, or by the clock), how the model's download is getting on, and why the microphone can't be
 /// used yet when it can't. It replaces the notification a first run used to end with ("Syft Notes is in your menu
 /// bar"), so no system question comes with it. Got it, or the first recording, puts it away for good.
 /// </summary>
 public sealed partial class WelcomeCardModel(bool mac) : ObservableObject
 {
-    public const string Title = "Ready when class starts";
+    public const string Title = "Ready when you are";
 
     /// <summary>The student's Record keys ("⌃⌥R"), as the menus show them.</summary>
     [ObservableProperty]
@@ -19,8 +19,8 @@ public sealed partial class WelcomeCardModel(bool mac) : ObservableObject
     public partial string RecordKeys { get; set; } = "";
 
     public string Lede => RecordKeys.Length > 0
-        ? $"Press Record, or {RecordKeys}, when the lecture begins. Type your own notes as it records if you like."
-        : "Press Record when the lecture begins. Type your own notes as it records if you like.";
+        ? $"Press Record, or {RecordKeys}, when it starts. Type your own notes as it records if you like."
+        : "Press Record when it starts. Type your own notes as it records if you like.";
 
     /// <summary>A Mac's menu bar is too full to show the S. (behind the camera, or other icons).</summary>
     [ObservableProperty]
@@ -77,13 +77,20 @@ public sealed partial class WelcomeCardModel(bool mac) : ObservableObject
     /// writes the notes. Never a silent state.</summary>
     [ObservableProperty] public partial bool NeedsAi { get; set; }
     public const string AiTitle = "Notes need an AI";
-    public const string AiLine = "Gemini is free with your Google account. Syft Notes uses it to write your notes after every class.";
+    public const string AiLine = "Gemini is free with your Google account. Syft Notes uses it to write your notes after every recording.";
     public const string GoogleButton = "Continue with Google";
     public const string OtherAiLabel = "Use Claude or ChatGPT";
 
     /// <summary>The first run ended with no Canvas: how to add classes by hand.</summary>
     [ObservableProperty] public partial bool AddClasses { get; set; }
-    public const string ClassesLine = "Add your classes with + beside Classes in the sidebar. Each lecture is filed under the one it's about. Canvas can join any time, in Settings.";
+    /// <summary>For school: its folders are classes, and Canvas can bring them in.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ClassesLine), nameof(AddClassLabel))]
+    public partial bool ForSchool { get; set; } = true;
+    public string ClassesLine => ForSchool
+        ? "Add your classes with + beside Classes in the sidebar. Each lecture is filed under the one it's about. Canvas can join any time, in Settings."
+        : "Add folders with + beside Folders in the sidebar, like one for each project, team or client. Each meeting is filed in the one it's about.";
+    public string AddClassLabel => ForSchool ? "Add a class" : "Add a folder";
 
     /// <summary>Anything to show at all.</summary>
     public bool Shows => Intro || NeedsAi || AddClasses;

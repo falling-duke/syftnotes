@@ -78,8 +78,8 @@
                            VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
               </Grid>
             </Button>
-            <Button Name="SwitchClass" AutomationProperties.Name="Switch class" Grid.Column="4" Classes="drop-quiet" Width="34" Height="34"
-                    Command="{Binding SwitchClassCommand}" ToolTip.Tip="Switch class">
+            <Button Name="SwitchClass" AutomationProperties.Name="Switch folder" Grid.Column="4" Classes="drop-quiet" Width="34" Height="34"
+                    Command="{Binding SwitchClassCommand}" ToolTip.Tip="Switch folder">
               <c:Icon Glyph="expand_more" Size="16" />
             </Button>
           </Grid>
@@ -157,10 +157,10 @@
         </StackPanel>
 
         <!-- Search -->
-        <Button Name="Search" AutomationProperties.Name="Search notes and lectures" Classes="drop-search" Height="32" Command="{Binding SearchCommand}">
+        <Button Name="Search" AutomationProperties.Name="Search your notes" Classes="drop-search" Height="32" Command="{Binding SearchCommand}">
           <Grid ColumnDefinitions="Auto,8,*,Auto">
             <c:Icon Glyph="search" Size="15" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="2" Text="Search notes and lectures" FontSize="{DynamicResource FontBody}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2" Text="Search your notes" FontSize="{DynamicResource FontBody}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
             <TextBlock Grid.Column="3" Text="{Binding SearchShortcut}" FontSize="{DynamicResource FontCaption}" Foreground="{DynamicResource InkSubtle}" Margin="6,0,0,0" VerticalAlignment="Center" />
           </Grid>
         </Button>

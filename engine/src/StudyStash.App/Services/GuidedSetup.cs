@@ -291,8 +291,8 @@ public sealed class GuidedSetup : ISetupDriver, IGuidedActions
                     card.Problem = stuck;
                     break;
                 }
-                Fold(card, $"{card.Arg} can read your lectures");
-                g.Note($"{card.Arg} can read your lectures",
+                Fold(card, $"{card.Arg} can read your notes");
+                g.Note($"{card.Arg} can read your notes",
                     $"The student connected {card.Arg}: it can read their lectures and notes the next time it's opened"
                     + (card.Arg.Contains("ChatGPT", StringComparison.Ordinal) ? " (in ChatGPT, from a chat in Codex)." : "."));
                 break;

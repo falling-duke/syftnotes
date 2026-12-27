@@ -208,7 +208,7 @@ public sealed partial class NotesFolderPickModel : ObservableObject
         if (p.Here > 0) parts.Add($"{p.Here} already here");
         if (p.Both > 0) parts.Add($"{p.Both} different in both (both kept)");
         if (p.Deleted > 0) parts.Add($"{p.Deleted} you deleted {(p.Deleted == 1 ? "stays" : "stay")} deleted");
-        return parts.Count > 0 ? string.Join(" · ", parts) : "No lecture notes in it";
+        return parts.Count > 0 ? string.Join(" · ", parts) : "No notes in it";
     }
 
     /// <summary>What it did, in a line: "12 lectures brought in · 1 kept twice".</summary>
@@ -231,12 +231,12 @@ public sealed partial class NotesFolderPickModel : ObservableObject
         if (both == 0) return lede;
         // As the library names the copy: the first part of where its folder is.
         string from = string.Join(" or ", done.Where(d => d.Both > 0).Select(d => $"“(from {whereOf(d.From).Split(" › ")[0]})”").Distinct());
-        return lede + $" {(both == 1 ? "1 lecture was" : $"{both} lectures were")} different in each folder, so both are kept: the other one's title ends with {from}.";
+        return lede + $" {(both == 1 ? "1 recording was" : $"{both} recordings were")} different in each folder, so both are kept: the other one's title ends with {from}.";
     }
 
     static string Files(int n) => n == 1 ? "1 attached file" : $"{n.ToString("N0", CultureInfo.InvariantCulture)} attached files";
 
-    static string Lectures(int n) => n == 1 ? "1 lecture" : $"{n.ToString("N0", CultureInfo.InvariantCulture)} lectures";
+    static string Lectures(int n) => n == 1 ? "1 recording" : $"{n.ToString("N0", CultureInfo.InvariantCulture)} recordings";
 
     static string Number(int n) => n switch { 2 => "two", 3 => "three", 4 => "four", 5 => "five", _ => n.ToString(CultureInfo.InvariantCulture) };
 
@@ -244,7 +244,7 @@ public sealed partial class NotesFolderPickModel : ObservableObject
     public static string Detail(LibraryFolder f, DateOnly today)
     {
         var en = CultureInfo.InvariantCulture;
-        string count = f.Lectures == 1 ? "1 lecture" : $"{f.Lectures.ToString("N0", en)} lectures";
+        string count = f.Lectures == 1 ? "1 recording" : $"{f.Lectures.ToString("N0", en)} recordings";
         if (f.Newest is not { } day) return count;
         string when = day.ToString(day.Year == today.Year ? "MMM d" : "MMM d, yyyy", en);
         return $"{count}, last one {when}";

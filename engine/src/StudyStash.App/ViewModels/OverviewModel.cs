@@ -436,7 +436,7 @@ public sealed partial class OverviewModel : ObservableObject
     public bool CanSupport => IsHome && OnSupport is not null;
     [RelayCommand] void Support() => OnSupport?.Invoke();
 
-    /// <summary>Home's "Ready when class starts", after a first run (<see cref="WelcomeCardModel"/>); null otherwise.</summary>
+    /// <summary>Home's "Ready when you are", after a first run (<see cref="WelcomeCardModel"/>); null otherwise.</summary>
     [ObservableProperty] public partial WelcomeCardModel? Welcome { get; set; }
     public bool HasWelcome => Welcome is not null;
     partial void OnWelcomeChanged(WelcomeCardModel? value) => OnPropertyChanged(nameof(HasWelcome));
@@ -856,7 +856,7 @@ public sealed partial class OverviewModel : ObservableObject
         if (s.Classes.Count > 0) m.Filters.Add(new NotesFilter(NotesFilter.Rule, "", null, 0, false, null));
         foreach (var group in s.Classes.Where(c => !s.Archived(c.Name)).GroupBy(c => s.GroupOf(c.Name)).OrderBy(g => g.Key.Length > 0))
         {
-            m.Filters.Add(new NotesFilter(NotesFilter.Label, group.Key.Length == 0 ? "Classes" : group.Key, null, 0, false, null));
+            m.Filters.Add(new NotesFilter(NotesFilter.Label, group.Key.Length > 0 ? group.Key : s.ForSchool ? "Classes" : "Folders", null, 0, false, null));
             foreach (var (name, brush, count) in group)
                 m.Filters.Add(new NotesFilter(NotesFilter.Folder, ClassNames.Display(name), brush, count, false, new RelayCommand(() => s.OpenClass?.Invoke(name))));
         }

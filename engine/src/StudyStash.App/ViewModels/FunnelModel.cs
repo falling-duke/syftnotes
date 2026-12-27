@@ -10,9 +10,9 @@ namespace StudyStash.App.ViewModels;
 /// goes from <see cref="Student"/> straight to <see cref="Ai"/>).</summary>
 public enum FunnelStep
 {
-    /// <summary>"Record your lectures. Get the notes." and Get started, which makes the library here.</summary>
+    /// <summary>"Record lectures and meetings. Get the notes." and Get started, which makes the library here.</summary>
     Welcome,
-    /// <summary>"Are you a student?"</summary>
+    /// <summary>"What will you record?": classes, or meetings and calls.</summary>
     Student,
     /// <summary>Connect your classes: Syft Notes added to the browser, and the student's Canvas found.</summary>
     Classes,
@@ -66,7 +66,7 @@ public sealed record FunnelEnd(bool Student, bool Canvas, string Ai);
 
 /// <summary>
 /// The first run, as one plain funnel: the welcome's one button (which makes the library on this computer, asks for
-/// the microphone and starts the speech model, as before), "Are you a student?", connect your classes (the app adds
+/// the microphone and starts the speech model, as before), "What will you record?", connect your classes (the app adds
 /// Syft Notes to the browser and finds the student's Canvas), the first sync with a line per stage, connect your AI
 /// (Claude, ChatGPT or Gemini, with Continue with Google, free, as the highlighted default, and one more push to it
 /// before anyone leaves without an AI), then straight to Home. One screen at a time, a small step indicator, Back on
@@ -206,7 +206,7 @@ public sealed partial class FunnelModel : ObservableObject, IDisposable
 
     bool passedWelcome;
 
-    /// <summary>Get started finished: on to "Are you a student?".</summary>
+    /// <summary>Get started finished: on to "What will you record?".</summary>
     void AfterGetStarted()
     {
         passedWelcome = true;
@@ -215,7 +215,7 @@ public sealed partial class FunnelModel : ObservableObject, IDisposable
         Step = FunnelStep.Student;
     }
 
-    // --- 2 · are you a student? ----------------------------------------------------------------------------------------
+    // --- 2 · what will you record? ----------------------------------------------------------------------------------------
 
     [RelayCommand]
     async Task IAmAStudent()
@@ -226,7 +226,8 @@ public sealed partial class FunnelModel : ObservableObject, IDisposable
         await services.SetUses(["student"]);
     }
 
-    /// <summary>Not a student: no Canvas; classes (folders) are added by hand on Home, which says so.</summary>
+    /// <summary>Meetings and calls: no Canvas, folders rather than classes (added by hand on Home, which says so), and
+    /// notes written for meetings. The library goes by what it's told here.</summary>
     [RelayCommand]
     async Task NotAStudent()
     {
@@ -355,7 +356,7 @@ public sealed partial class FunnelModel : ObservableObject, IDisposable
     public const string GoogleButton = "Continue with Google";
     public const string GoogleLine = "No plan? Gemini is free with your Google account.";
     public const string AgainTitle = "Notes need an AI";
-    public const string AgainLede = "Gemini is free with your Google account. Syft Notes uses it to write your notes after every class.";
+    public const string AgainLede = "Gemini is free with your Google account. Syft Notes uses it to write your notes after every recording.";
 
     /// <summary>The student tried to go on without an AI: one more push to Gemini, with Later quietly under it.</summary>
     [NotifyPropertyChangedFor(nameof(ShowAiChoices))]

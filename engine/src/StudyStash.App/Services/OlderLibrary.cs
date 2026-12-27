@@ -67,7 +67,7 @@ public sealed class OlderLibrary
     }
 
     /// <summary>The words for a library left alone because a lecture is on the go there.</summary>
-    public const string BusyWords = "An older copy of Syft Notes is still busy with a lecture (recording it or writing it down). Your library starts by itself once it's done.";
+    public const string BusyWords = "An older copy of Syft Notes is still busy with a recording (making it or writing it down). Your library starts by itself once it's done.";
     /// <summary>The words for one asked to quit that hasn't yet.</summary>
     public const string ClosingWords = "An older copy of Syft Notes is still closing. Your library starts by itself once it has.";
     /// <summary>The words for one this app can't ask to quit (Windows).</summary>

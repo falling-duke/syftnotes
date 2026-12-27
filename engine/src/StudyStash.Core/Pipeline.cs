@@ -51,7 +51,7 @@ public sealed class Pipeline(Config cfg, Store store, SortChatFn? chat = null,
     /// follows the notes (their diagrams) doesn't start meanwhile, so it never holds them up.</summary>
     public bool Writing => current is not null || (engineProblem is null && store.StatusCounts().GetValueOrDefault(Store.Queued) > 0);
 
-    /// <summary>"Ollama isn't answering on your library. New lectures wait and get their notes when it's back.", while
+    /// <summary>"Ollama isn't answering on your library. New recordings wait and get their notes when it's back.", while
     /// it isn't; null once notes are written again.</summary>
     public string? EngineProblem => engineProblem;
 
@@ -236,7 +236,7 @@ public sealed class Pipeline(Config cfg, Store store, SortChatFn? chat = null,
             {
                 // Back in the queue, with the rest waiting behind it: the next pass tries again.
                 store.ResetWorking();
-                engineProblem = $"{e.Engine} isn't answering on your library. New lectures wait and get their notes when it's back.";
+                engineProblem = $"{e.Engine} isn't answering on your library. New recordings wait and get their notes when it's back.";
                 log($"[pipeline] {e.Message}: '{row.Id}' waits");
                 break;
             }
