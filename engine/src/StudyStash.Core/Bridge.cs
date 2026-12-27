@@ -7,8 +7,8 @@ namespace StudyStash.Core;
 
 /// <summary>
 /// The bridge release (docs/LIBRARIES.md, phase 5, step 2): a copy installed the old way moves over to Velopack's
-/// install, so every later update is Velopack's. It's an update like any other to AppUpdates (it waits until nothing is
-/// recording, and auto_update decides whether it goes by itself), only it happens even when the release is this copy's
+/// install, so every later update is Velopack's. It's an update like any other to AppUpdates (it's offered, and goes
+/// once Update is pressed and nothing is recording), only it happens even when the release is this copy's
 /// own version, and what does it opens the app again itself.
 /// <list type="bullet">
 /// <item>Windows (an Inno Setup install): Velopack's Setup.exe for this processor is downloaded and checked, then

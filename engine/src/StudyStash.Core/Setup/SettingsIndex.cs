@@ -65,8 +65,8 @@ public static class SettingsIndex
         Page("General", "How Syft Notes starts, setup, and its version.", "startup about version quit"),
         new() { Section = "General", Title = "Open when you log in", Detail = "Syft Notes starts in the menu bar or tray when you log in.",
             Words = "start startup login boot launch automatically background", Key = "start_at_login", Short = "Open at login", Takes = OnOff },
-        new() { Section = "General", Title = "Update automatically", Detail = "This laptop installs each new version by itself.",
-            Words = "updates upgrade new version auto", Key = "auto_update", Short = "Updates", Takes = OnOff, Only = "laptop" },
+        new() { Section = "General", Title = "Updates", Detail = "Whether a new version is out, and the button that installs it.",
+            Words = "update upgrade new version latest" },
         new() { Section = "General", Title = "Count this copy", Detail = "Once a day, one anonymous count of this copy.",
             Words = "count anonymous users usage ping daily privacy analytics tracking statistics" },
         new() { Section = "General", Title = "Run setup again", Detail = "The first-run steps, with what's set up already kept.",
@@ -133,9 +133,6 @@ public static class SettingsIndex
             Words = "folder where files stored location obsidian markdown" },
         new() { Section = "Library", Title = "Update automatically", Detail = "The library installs each new version by itself.",
             Words = "updates upgrade new version auto library", Key = "library_auto_update", Short = "Library updates", Takes = OnOff, Only = "laptop" },
-        // The library is this computer: its updates are the app's, in General.
-        new() { Section = "General", Title = "Update automatically", Detail = "Syft Notes installs each new version by itself.",
-            Words = "updates upgrade new version auto library", Key = "library_auto_update", Short = "Updates", Takes = OnOff, Only = "library" },
 
         Page("Classes", "The classes and folders your library files recordings into.", "course courses subject subjects add rename remove aliases"),
         new() { Section = "Classes", Title = "Use Canvas course names", Detail = "Renames your classes to their Canvas courses' names.",

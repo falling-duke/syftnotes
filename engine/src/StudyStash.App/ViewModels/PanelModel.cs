@@ -164,19 +164,8 @@ public sealed partial class PanelModel : ObservableObject
     public Action? OnSearch { get; set; }
     public Action? OnOpenApp { get; set; }
     public Action? OnSettings { get; set; }
-    public Action? OnUpdate { get; set; }
-
-    /// <summary>A newer version this computer can install ("0.12.0"), or null: the dropdown's Update row.</summary>
-    [ObservableProperty] public partial string? UpdateVersion { get; set; }
-    public bool HasUpdate => UpdateVersion is { Length: > 0 };
-    /// <summary>The update is only the move to the new way of updating, at this version.</summary>
-    public bool UpdateIsMove { get; set; }
-    public string UpdateWords => UpdateIsMove ? "Finish updating" : $"Update to {UpdateVersion}";
-    partial void OnUpdateVersionChanged(string? value)
-    {
-        OnPropertyChanged(nameof(HasUpdate));
-        OnPropertyChanged(nameof(UpdateWords));
-    }
+    /// <summary>A new version, when one is out: the dropdown's Update row.</summary>
+    public UpdateOffer Update { get; init; } = new();
     public Action<LectureItem>? OnOpenLecture { get; set; }
     public Action? OnFixProblem { get; set; }
 
@@ -190,6 +179,5 @@ public sealed partial class PanelModel : ObservableObject
     [RelayCommand] void Search() => OnSearch?.Invoke();
     [RelayCommand] void OpenApp() => OnOpenApp?.Invoke();
     [RelayCommand] void Settings() => OnSettings?.Invoke();
-    [RelayCommand] void Update() => OnUpdate?.Invoke();
     [RelayCommand] void OpenLecture(LectureItem item) => OnOpenLecture?.Invoke(item);
 }

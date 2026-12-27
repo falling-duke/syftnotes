@@ -23,8 +23,8 @@
 #     in full. On top of all of the above it builds the installers, proves them where they will really run (the Mac app
 #     natively on an Intel Mac; Setup.exe installed, self-tested from the installed copy, updated in place with a
 #     silent Setup.exe and uninstalled cleanly; each Linux tarball installed with its install.sh, self-tested from there and uninstalled),
-#     and then publishes release v<version> with the installers and SHA256SUMS.txt. Installed copies pick it up within a
-#     few hours (auto_update), or right away with Update now. A version already released is never published again.
+#     and then publishes release v<version> with the installers and SHA256SUMS.txt. Installed copies offer it within
+#     the hour, and install it when Update is pressed. A version already released is never published again.
 #     Nothing is published unless every job it waits for passed or was skipped (a job that ran out of time ends
 #     "cancelled", and stops it too).
 #

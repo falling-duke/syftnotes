@@ -910,10 +910,11 @@ public sealed partial class LibraryWeb
         {
             upd = $"<div class=\"row\"><span class=\"grow\">Version {Engine.Version}</span><span class=\"value\">The newest</span></div>";
         }
-        string auto = cfg.AutoUpdate ? "On" : "Off";
+        // A library the app runs leaves updating to the app, which asks first: auto_update is for one running on its own.
+        bool byItself = options.Apply is not null;
         string maintenance = $"<div class=\"group-head\">Updates</div><div class=\"group\">{upd}"
-            + $"<div class=\"row\"><span class=\"grow\">Automatic updates</span><span class=\"value\">{auto}</span></div></div>"
-            + "<p class=\"group-foot\">Set with auto_update in config.toml.</p>"
+            + (byItself ? $"<div class=\"row\"><span class=\"grow\">Automatic updates</span><span class=\"value\">{(cfg.AutoUpdate ? "On" : "Off")}</span></div></div>"
+                + "<p class=\"group-foot\">Set with auto_update in config.toml.</p>" : "</div>")
             + "<div class=\"group-head\">Rewrite every summary</div><div class=\"group\">"
             + "<form class=\"row\" method=\"post\" action=\"/settings/resummarize-all\" data-confirm=\"Rewrite all "
             + $"{store.SummaryCount()} summaries with {Ui.Esc(NotesWriter)}? This can take a while.\">"

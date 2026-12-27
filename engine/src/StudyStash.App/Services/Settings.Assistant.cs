@@ -44,7 +44,6 @@ public sealed partial class SettingsModel
                     "appearance" => new SettingNow(e, m.Appearance.ToString().ToLowerInvariant()),
                     "colour_theme" => new SettingNow(e, m.ColourTheme, string.Join(", ", ColourThemes.All.Select(t => t.Name))),
                     "start_at_login" => new SettingNow(e, OnOff(m.StartAtLogin)),
-                    "auto_update" => new SettingNow(e, OnOff(m.AutoUpdateHere)),
                     "shortcuts_anywhere" => new SettingNow(e, OnOff(m.Shortcuts)),
                     "transcription_model" => new SettingNow(e, m.Models.FirstOrDefault(x => x.Chosen)?.Model.Id ?? "",
                         string.Join("; ", m.Models.Select(x => $"{x.Model.Id} ({x.Name}, {x.Size}{(x.Recommended ? ", recommended here" : "")}{(x.Here ? ", downloaded" : "")})"))),
@@ -114,10 +113,6 @@ public sealed partial class SettingsModel
                     if (on is not { } login) return needsOnOff;
                     m.StartAtLogin = login;
                     return m.StartAtLogin == login ? null : "This computer wouldn't change it. The student can try the box in General.";
-                case "auto_update":
-                    if (on is not { } auto) return needsOnOff;
-                    m.AutoUpdateHere = auto;
-                    return null;
                 case "shortcuts_anywhere":
                     if (on is not { } keys) return needsOnOff;
                     m.Shortcuts = keys;

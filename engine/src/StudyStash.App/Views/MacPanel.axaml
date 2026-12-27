@@ -167,10 +167,10 @@
         <Border Classes="drop-rule" Margin="8,0" />
         <!-- A newer version is out: install it now, from here -->
         <Button Name="UpdateNow" Classes="drop-plain" Padding="8,0" Height="28" HorizontalContentAlignment="Stretch"
-                Command="{Binding UpdateCommand}" IsVisible="{Binding HasUpdate}">
+                Command="{Binding Update.Press.Command}" IsVisible="{Binding Update.CanPress}">
           <Grid ColumnDefinitions="Auto,8,*">
             <c:Icon Glyph="download" Size="15" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="2" Text="{Binding UpdateWords}" FontSize="{DynamicResource FontBody}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="2" Text="{Binding Update.Row}" FontSize="{DynamicResource FontBody}" FontWeight="SemiBold" VerticalAlignment="Center" />
           </Grid>
         </Button>
         <!-- The app and its Settings: the gear's right edge is the search field's. -->

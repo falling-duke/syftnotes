@@ -556,7 +556,7 @@
                     </Grid>
                   </Border>
                 </Border>
-                <!-- A laptop's own updates: this computer's version and switch. The library's are under Advanced → Library;
+                <!-- A laptop's own updates: this computer's version. The library's are under Advanced → Library;
                      on a computer that is the library there's only that one place. -->
                 <StackPanel Spacing="8" IsVisible="{Binding IsLaptopRole}">
                   <TextBlock Classes="section" Text="Updates" />
@@ -575,16 +575,6 @@
                           </StackPanel>
                         </Grid>
                       </Border>
-                      <Border Classes="rowsep" />
-                      <Border Classes="row">
-                        <Grid ColumnDefinitions="*,Auto">
-                          <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Classes="row-title" Text="Update automatically" />
-                            <TextBlock Classes="row-sub" Text="{Binding AutoUpdateHereSub}" TextWrapping="Wrap" />
-                          </StackPanel>
-                          <ToggleButton AutomationProperties.Name="Update automatically" Grid.Column="1" Classes="switch act" IsChecked="{Binding AutoUpdateHere}" Margin="12,0,0,0" />
-                        </Grid>
-                      </Border>
                     </StackPanel>
                   </Border>
                 </StackPanel>
@@ -599,16 +589,6 @@
                               <Button Grid.Column="1" Classes="btn sm ink act" Command="{Binding Lib.UpdateNowCommand}" IsVisible="{Binding Lib.CanUpdateNow}" Margin="12,0,0,0">
                                 <TextBlock Text="Update now" />
                               </Button>
-                            </Grid>
-                          </Border>
-                          <Border Classes="rowsep" />
-                          <Border Classes="row">
-                            <Grid ColumnDefinitions="*,Auto">
-                              <StackPanel Spacing="2" VerticalAlignment="Center">
-                                <TextBlock Classes="row-title" Text="Update automatically" />
-                                <TextBlock Classes="row-sub" Text="{Binding Lib.AutoUpdateSub}" TextWrapping="Wrap" />
-                              </StackPanel>
-                              <ToggleButton AutomationProperties.Name="Update automatically" Grid.Column="1" Classes="switch act" IsChecked="{Binding Lib.AutoUpdate}" />
                             </Grid>
                           </Border>
                         </StackPanel>

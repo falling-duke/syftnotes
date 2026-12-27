@@ -223,27 +223,24 @@ public static partial class Shell
         }), "RefreshBrand");
     }
 
-    /// <summary>What the app's own updates say (<see cref="AppUpdates.Tell"/>, from the updater's thread): a new
-    /// version to install, one this copy can't install itself, one on its way or waiting for the lecture, or one that
-    /// didn't take. Quitting for one remembers which, so the next start can say whether it took.</summary>
+    /// <summary>What the app's own updates say (<see cref="AppUpdates.Tell"/>, from the updater's thread): one this copy
+    /// can't install itself, one that didn't take, and, with the sidebar's card (<see cref="UpdateOffer"/>) out of sight,
+    /// one on its way or waiting for the lecture. Quitting for one remembers which, so the next start can say whether it
+    /// took.</summary>
     static void SayUpdate(UpdateNews news) => Dispatcher.UIThread.Post(() =>
     {
         string v = news.Version;
         string page = Updates.ReleasePage(v);
         switch (news.Kind)
         {
-            case UpdateNewsKind.Ready:
-            {
-                var (title, text, action) = news.Why == AppUpdates.MoveOnly ? NoticeWords.MoveReady() : NoticeWords.UpdateReady(v);
-                Notify(new Notice { Title = title, Text = text, ActionLabel = action, Act = () => Run(() => UpdateNowAsync(), "UpdateNow"), Stay = NoticeTimes.Advice });
-                break;
-            }
             case UpdateNewsKind.CantInstall:
             {
                 var (title, text, action) = NoticeWords.UpdateBlocked(v, news.Why ?? "");
                 Notify(new Notice { Title = title, Text = text, ActionLabel = action, Act = () => Dialogs.OpenUrl(page), Stay = NoticeTimes.Advice });
                 break;
             }
+            case UpdateNewsKind.Installing or UpdateNewsKind.Waiting when LibraryOnScreen && library.ShowSidebar:
+                break;
             case UpdateNewsKind.Installing:
             {
                 var (title, text) = NoticeWords.Updating(v);
@@ -274,14 +271,6 @@ public static partial class Shell
                 break;
         }
     });
-
-    /// <summary>Update now, from a notification or Settings: installs the newest release (or waits for the lecture),
-    /// off the UI thread. What happened, in Settings' words.</summary>
-    internal static async Task<string> UpdateNowAsync()
-    {
-        if (AppUpdates.Current is not { } updates) return NoticeWords.UpdateNowLine(AppUpdates.Off);
-        return NoticeWords.UpdateNowLine(await Task.Run(updates.NowAsync));
-    }
 
     /// <summary>Quitting: every card goes, and so does any of the system's that said something was still so.</summary>
     static void CloseAllToasts()

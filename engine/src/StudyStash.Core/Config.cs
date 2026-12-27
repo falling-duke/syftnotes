@@ -92,7 +92,6 @@ public sealed class ClientConfig(string home)
     public string PoolKey { get; set; } = "";
     public string PoolName { get; set; } = "";
     public string DisplayName { get; set; } = "";
-    public bool AutoUpdate { get; set; } = true;
 
     public string ConfigPath => Path.Combine(Home, "client.toml");
     public string LogDir => Path.Combine(Home, "logs");
@@ -242,8 +241,6 @@ public static class Configs
             $"pool_key = {Toml(cc.PoolKey)}",
             $"pool_name = {Toml(cc.PoolName)}",
             $"display_name = {Toml(cc.DisplayName)}",
-            "# Install new releases of Syft Notes automatically.",
-            $"auto_update = {Toml(cc.AutoUpdate)}",
         ];
         return string.Join("\n", lines) + "\n";
     }
@@ -351,7 +348,6 @@ public static class Configs
             PoolKey = Str(Get(data, "pool_key", "")),
             PoolName = Str(Get(data, "pool_name", "")),
             DisplayName = Str(Get(data, "display_name", "")),
-            AutoUpdate = Bool(Get(data, "auto_update", true)),
         };
     }
 

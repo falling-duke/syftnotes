@@ -376,6 +376,8 @@ public sealed partial class LibraryModel : ObservableObject
 
     /// <summary>What's coming up on the student's calendars, at the foot of the sidebar: each a button that records it.</summary>
     public ComingUpModel ComingUp { get; } = new();
+    /// <summary>A new version, when one is out: the card at the foot of the sidebar, with the button that installs it.</summary>
+    public UpdateOffer Update { get; init; } = new();
 
     /// <summary>Below this width a page draws its margins in, and a class's Canvas lists show one column, not two.</summary>
     public const double NarrowBelow = 900;

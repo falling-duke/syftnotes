@@ -49,12 +49,14 @@ public static partial class Shell
     static bool trayRecording;
     static readonly CancellationTokenSource stop = new();
 
-    static readonly PanelModel panel = new();
+    /// <summary>A new version, as the sidebar's card and the menu bar offer it.</summary>
+    static readonly UpdateOffer update = new(static () => AppUpdates.Current is { } updates ? Task.Run(updates.NowAsync) : Task.FromResult(AppUpdates.Off));
+    static readonly PanelModel panel = new() { Update = update };
     static readonly RecorderModel recorder = new();
     /// <summary>The lecture the student has been told is falling behind (once is enough).</summary>
     static string? behindToldFor;
     static readonly QuickModel quick = new();
-    static readonly LibraryModel library = new();
+    static readonly LibraryModel library = new() { Update = update };
     static SetupModel? setup;
     static MicCheck? micCheck;
 
@@ -173,11 +175,7 @@ public static partial class Shell
         }, "put right what names the app's old place");
         AppUpdates.Start(host, stop.Token, SayUpdate, () => TypingNotes || SettingUp, LibraryWindowOpen);
         if (AppUpdates.Current is { } updater)
-            updater.FoundChanged += () => Dispatcher.UIThread.Post(() =>
-            {
-                panel.UpdateIsMove = updater.FoundIsMove;
-                panel.UpdateVersion = updater.Found is { } r ? string.Join('.', r.Version) : null;
-            });
+            updater.Changed += () => Dispatcher.UIThread.Post(() => update.Found = NewVersion.From(updater));
         MakeTray();
         // A Mac's app menu (About, Settings… ⌘,, and the system's Hide and Quit ⌘Q) while a window is in front.
         Keybindings.Saved = () => host.Settings.Keys;
@@ -625,11 +623,6 @@ public static partial class Shell
             ShowLibrary();
         };
         panel.OnSettings = SettingsFromAnywhere;
-        panel.OnUpdate = () =>
-        {
-            panel.UpdateVersion = null;
-            Run(() => UpdateNowAsync(), "UpdateNow");
-        };
         panel.OnSwitchClass = PickClass;
         panel.OnPickClass = name =>
         {
@@ -1259,9 +1252,11 @@ public static partial class Shell
     static bool LibraryWindowOpen()
     {
         var answer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        Dispatcher.UIThread.Post(() => answer.TrySetResult(mainWindow is { IsVisible: true } w && w.WindowState != WindowState.Minimized));
+        Dispatcher.UIThread.Post(() => answer.TrySetResult(LibraryOnScreen));
         return answer.Task.Wait(TimeSpan.FromSeconds(2)) && answer.Task.Result;
     }
+
+    static bool LibraryOnScreen => mainWindow is { IsVisible: true } w && w.WindowState != WindowState.Minimized;
 
     /// <summary>The library window opens where it was left, at the size it was left (or zoomed), if that spot is
     /// still on a display (true); otherwise it's for the caller to centre it.</summary>

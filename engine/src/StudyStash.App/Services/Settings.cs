@@ -278,15 +278,12 @@ public sealed partial class SettingsModel : ObservableObject, IDisposable
     [ObservableProperty] public partial bool StartAtLogin { get; set; }
     public string Version => Engine.Version;
 
-    // This laptop's own updates (General → Updates, a laptop only: on a computer that is the library the one switch and
-    // Update now are Your library → Library's, which update the app and the library together). client.toml's
-    // auto_update, which the app reads each round; the library's own is a different switch on its own page.
+    // This laptop's own updates (General → Updates, a laptop only: on a computer that is the library, Update now there
+    // updates the app and the library together).
     [ObservableProperty] public partial string UpdateHereLine { get; set; } = "";
     /// <summary>Check now found a newer version this copy can install: Update now shows.</summary>
     [ObservableProperty] public partial bool CanUpdateHere { get; set; }
     [ObservableProperty] public partial bool UpdateHereBusy { get; set; }
-    [ObservableProperty] public partial bool AutoUpdateHere { get; set; }
-    public string AutoUpdateHereSub => "Syft Notes on this laptop installs each new version by itself, never while you're recording. Your library has its own switch under Advanced → Library.";
     Func<AppUpdates?> updater = () => AppUpdates.Current;
 
     /// <summary>For a test: Check now and Update now go through <paramref name="updates"/>, not the running app's.</summary>
@@ -393,13 +390,6 @@ public sealed partial class SettingsModel : ObservableObject, IDisposable
             Confirmer = confirm,
             IsHere = host.Settings.LibraryHere,
             UpdateHere = AppUpdates.Current is { } updates ? async () => NoticeWords.UpdateNowLine(await Task.Run(updates.NowAsync)) : null,
-            AppAutoUpdate = () => host.Client().AutoUpdate,
-            AppAutoUpdateChanged = on =>
-            {
-                var c = host.Client();
-                c.AutoUpdate = on;
-                host.SaveClient(c);
-            },
             Renamed = name =>
             {
                 var c = host.Client();
@@ -496,7 +486,6 @@ public sealed partial class SettingsModel : ObservableObject, IDisposable
         Shortcuts = host.Settings.Shortcuts;
         CountThisCopy = host.Settings.CountThisCopy;
         StartAtLogin = host.LoginItems.StartsAtLogin(host.Home);
-        AutoUpdateHere = cc.AutoUpdate;
         UpdateHereLine = $"Syft Notes {Version} on this laptop";
         // A newer version the app already knows of: Update now is there straight away, no Check now first.
         if (AppUpdates.Current?.Found is { } found)
@@ -802,14 +791,6 @@ public sealed partial class SettingsModel : ObservableObject, IDisposable
             StartAtLogin = !value;
             settingLogin = false;
         }
-    }
-
-    partial void OnAutoUpdateHereChanged(bool value)
-    {
-        if (loading) return;
-        var c = host.Client();
-        c.AutoUpdate = value;
-        host.SaveClient(c);
     }
 
     /// <summary>Check now: is a newer version out for this laptop? Says so without installing it.</summary>
