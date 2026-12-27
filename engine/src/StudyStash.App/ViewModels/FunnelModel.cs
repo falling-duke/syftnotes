@@ -228,20 +228,22 @@ public sealed partial class FunnelModel : ObservableObject, IDisposable
 
     /// <summary>Not a student: no Canvas; classes (folders) are added by hand on Home, which says so.</summary>
     [RelayCommand]
-    void NotAStudent()
+    async Task NotAStudent()
     {
         Student = false;
         WithCanvas = false;
         Step = FunnelStep.Ai;
+        await services.SetUses(["work"]);
     }
 
     /// <summary>A student whose school doesn't use Canvas (from either screen): their classes are added on Home.</summary>
     [RelayCommand]
-    void NoCanvas()
+    async Task NoCanvas()
     {
         Student = true;
         WithCanvas = false;
         Step = FunnelStep.Ai;
+        await services.SetUses(["student"]);
     }
 
     // --- 3 · connect your classes --------------------------------------------------------------------------------------

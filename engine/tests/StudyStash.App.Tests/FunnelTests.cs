@@ -107,11 +107,22 @@ public class FunnelTests
     public async Task Not_a_student_goes_straight_to_the_AI_and_Home_offers_classes_by_hand()
     {
         FunnelEnd? end = null;
-        var (f, _) = Make(new FunnelServices { MakeReady = () => Ready() });
+        var uses = new List<string>();
+        var (f, _) = Make(new FunnelServices
+        {
+            MakeReady = () => Ready(),
+            SetUses = u =>
+            {
+                uses.AddRange(u);
+                return Task.CompletedTask;
+            },
+        });
         f.OnFinish = e => end = e;
         await f.GetStartedCommand.ExecuteAsync(null);
         f.NotAStudentCommand.Execute(null);
         Assert.True(f.OnAi);
+        // The library is told, or it would go on calling their folders classes and their meetings lectures.
+        Assert.Equal(["work"], uses);
         Assert.Equal("Step 2 of 2", f.StepLabel);
         Assert.Equal([FunnelStep.Student, FunnelStep.Ai], f.Indicator.Select(d => d.Step));
         f.BackCommand.Execute(null);
@@ -120,6 +131,7 @@ public class FunnelTests
         // A student whose school has no Canvas: the same, as a student.
         f.NoCanvasCommand.Execute(null);
         Assert.True(f.OnAi);
+        Assert.Equal(["work", "student"], uses);
         f.SkipCommand.Execute(null);
         f.LaterCommand.Execute(null);
         Assert.Equal(new FunnelEnd(Student: true, Canvas: false, Ai: ""), end);

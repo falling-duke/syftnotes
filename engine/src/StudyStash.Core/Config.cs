@@ -69,8 +69,8 @@ public sealed class Config(string home, string poolDir)
     public bool IsArchived(string? name) => Classes.Any(c => c.Name == name && c.Archived is not null);
 
     /// <summary>Whether <paramref name="name"/> is one of the student's classes: not Unsorted, and not a folder of
-    /// their own (Clubs, Work), whose notes are meetings rather than lectures.</summary>
-    public bool IsClass(string? name) => Classes.Any(c => c.Name == name && c.Group.Length == 0);
+    /// their own (Clubs, Work), whose notes are meetings rather than lectures. A library that isn't for school has none.</summary>
+    public bool IsClass(string? name) => ForSchool && Classes.Any(c => c.Name == name && c.Group.Length == 0);
 
     /// <summary>What a recording in <paramref name="folder"/> is called, as the app calls it: a lecture in a class, a
     /// meeting in any other folder (every folder, when the library isn't for school), a recording in none.</summary>
