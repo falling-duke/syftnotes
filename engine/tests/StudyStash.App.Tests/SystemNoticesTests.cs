@@ -88,6 +88,29 @@ public class SystemNoticesTests
         Assert.Equal(0, ran);
     }
 
+    /// <summary>The system hides notifications while the screen is shared, so a call's are never handed to it, even with
+    /// the system's allowed.</summary>
+    [Fact]
+    public void A_calls_notices_are_always_the_apps_own_cards()
+    {
+        var rig = new Rig();
+        bool on = true;
+        var ask = NoticeWords.CallAsk(new MicUser("Zoom", false), () => { }, () => on);
+        Notice[] all = [ask, NoticeWords.CallEnded(() => { }, () => { }, () => on), NoticeWords.HearsOnlyYou(() => { }, () => on)];
+        foreach (var notice in all) rig.Notices.Show(notice);
+
+        Assert.Empty(rig.System.Shown);
+        Assert.Equal(all, rig.Own);
+        Assert.Equal(("Record this meeting?", "You're in a Zoom call. Syft Notes can take the notes for you."), (ask.Title, ask.Text));
+        Assert.Equal(("Record", "Not now"), (ask.ActionLabel, ask.SecondLabel));
+
+        // Never answered: it stays however long the call goes on, and goes once it's over.
+        ask.Start(rig.Now);
+        Assert.False(ask.Gone(rig.Now.AddHours(1)));
+        on = false;
+        Assert.True(ask.Gone(rig.Now.AddHours(1)));
+    }
+
     [Fact]
     public void One_that_says_something_is_still_so_is_taken_down_when_it_isnt()
     {
