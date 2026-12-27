@@ -76,6 +76,11 @@ public sealed class SystemNotices
 
     public void Show(Notice notice)
     {
+        if (notice.OwnCard)
+        {
+            own(notice);
+            return;
+        }
         var state = system.State;
         if (state == NotificationState.Unavailable || (state == NotificationState.Unknown && gaveUpWaiting))
         {
