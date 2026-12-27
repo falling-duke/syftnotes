@@ -23,7 +23,7 @@ TESTS = ROOT / "engine" / "tests"
 NS = "{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}"
 # Processes at once. Avalonia's headless platform has one UI thread a process, so the App tests in one process can't run
 # side by side; the Core tests can.
-LANES = {"App": 2, "Core": 1}
+LANES = {"App": max(1, min(3, (os.cpu_count() or 2) - 1)), "Core": 1}
 MARKED = re.compile(r"^\s*\[(?:[^\]\n]*[\s,])?\w*(?:Fact|Theory)\b(?:\(|\]|,)", re.M)
 
 
@@ -45,7 +45,7 @@ def class_of(test):
 
 
 def plan(classes, bins):
-    """Which bin (a lane of a shard) runs each class: the longest first, each into the emptiest bin so far."""
+    """Which bin (a shard, or a lane of one) runs each class: the longest first, each into the emptiest bin so far."""
     seconds, together = {}, {}
     for line in (TESTS / "class-seconds.txt").read_text(encoding="utf-8").splitlines():
         words = line.split("#")[0].split()
@@ -64,15 +64,21 @@ def plan(classes, bins):
     return where
 
 
-def rows_of(trx):
-    """(test, outcome) for each result in a .trx file."""
+def rows_of(trx, seconds):
+    """(test, outcome) for each result in a .trx file. Adds each one's time to its class's in `seconds`."""
     root = ET.parse(trx).getroot()
     names = {}
     for unit in root.iter(f"{NS}UnitTest"):
         method = unit.find(f"{NS}TestMethod")
         names[unit.get("id")] = f"{method.get('className')}.{method.get('name').split('(')[0].rsplit('.', 1)[-1]}"
-    outcome = {"Passed": "passed", "NotExecuted": "skipped"}
-    return [(names[r.get("testId")], outcome.get(r.get("outcome"), "failed")) for r in root.iter(f"{NS}UnitTestResult")]
+    outcome, rows = {"Passed": "passed", "NotExecuted": "skipped"}, []
+    for r in root.iter(f"{NS}UnitTestResult"):
+        test = names[r.get("testId")]
+        rows.append((test, outcome.get(r.get("outcome"), "failed")))
+        h, m, s = (r.get("duration") or "0:0:0").split(":")
+        name = class_of(test).rsplit(".", 1)[-1]
+        seconds[name] = seconds.get(name, 0) + int(h) * 3600 + int(m) * 60 + float(s)
+    return rows
 
 
 def verdict(mine, rows):
@@ -100,15 +106,16 @@ def main():
     tests, marked = listed_tests(project), marked_tests(project)
     if not tests or len(set(tests)) != marked:
         sys.exit(f"The built {a.project} tests hold {len(set(tests))} tests, but the source marks {marked}.")
-    where = plan(sorted({class_of(t) for t in tests}), shards * lanes)
-    mine = [t for t in tests if where[class_of(t)] // lanes == shard - 1]
-    # Gate.antt's `exists`: the plan names only shards there are. With `verdict` green in each, nothing is left out.
-    if not mine or not all(0 <= b < shards * lanes for b in where.values()):
+    # Every shard makes the same plan, whatever computer it's on: only the lanes depend on that. Gate.antt's `exists`: the
+    # plan names only shards there are. With `verdict` green in each of them, nothing is left out.
+    where = plan(sorted({class_of(t) for t in tests}), shards)
+    mine = [t for t in tests if where[class_of(t)] == shard - 1]
+    if not mine or not all(0 <= s < shards for s in where.values()):
         sys.exit(f"Shard {a.shard} has no tests to run, or some test is in no shard.")
 
-    running = []
+    running, lane_of = [], plan(sorted({class_of(t) for t in mine}), lanes)
     for lane in range(lanes):
-        classes = sorted(c for c, b in where.items() if b == (shard - 1) * lanes + lane)
+        classes = sorted(c for c, n in lane_of.items() if n == lane)
         if not classes:
             continue
         name = f"{a.project}-{shard}-{lane + 1}"
@@ -119,7 +126,7 @@ def main():
                    "--logger", f"trx;LogFileName={trx.name}", "--results-directory", str(a.results), *theirs]
         running.append((name, trx, log, subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, env={**os.environ, "STUDYSTASH_TEST_LANE": name})))
 
-    rows, clean = [], True
+    rows, seconds, clean = [], {}, True
     for name, trx, log, process in running:
         code = process.wait()
         log.seek(0)
@@ -127,8 +134,11 @@ def main():
         log.close()
         clean = clean and code == 0
         if trx.is_file():
-            rows += rows_of(trx)
+            rows += rows_of(trx, seconds)
 
+    slow = sorted(((s, c) for c, s in seconds.items() if s >= 1), reverse=True)
+    print("::group::Seconds each slow class took, as class-seconds.txt lists them")
+    print("\n".join(f"{s:.1f} {c}" for s, c in slow) + "\n::endgroup::")
     have = {test for test, _ in rows}
     for test in [t for t in mine if t not in have][:50]:
         print(f"::error::never ran: {test}")

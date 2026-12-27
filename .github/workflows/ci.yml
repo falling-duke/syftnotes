@@ -253,6 +253,23 @@ jobs:
             if ($errors.Count -gt 0) { throw "$($file.Name) doesn't parse: $errors" }
           }
 
+  # The code analyzers (a warning is an error here) take a quarter of a build, so they have a build of their own beside
+  # the tests, which build without them.
+  analyzers:
+    name: The engine builds with every analyzer
+    needs: [version]
+    if: ${{ !cancelled() && contains(fromJSON('["success", "skipped"]'), needs.version.result) && needs.version.outputs.tested != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/dotnet
+        with:
+          packages: engine-all
+      - run: dotnet build engine/tests/StudyStash.App.Tests && dotnet build engine/tests/StudyStash.Core.Tests
+
   # The C# engine (engine/): every test on each system. Golden/ holds fixed expectations the tests compare byte for
   # byte. Linux, which every pull request waits for, splits the tests into shards on computers of their own; macOS runs
   # everything in one job, as GitHub runs at most five macOS jobs at once, and a run that took five made the next one
@@ -297,6 +314,8 @@ jobs:
     # The limits only bound a hang (a test that hangs is stopped after 10 minutes).
     timeout-minutes: ${{ matrix.os == 'ubuntu-latest' && 20 || 45 }}
     runs-on: ${{ matrix.os }}
+    env:
+      DOTNET_TieredPGO: "0"  # .NET doesn't measure code to speed it up later: no build or test here runs long enough
     steps:
       - uses: actions/checkout@v7
         with:
@@ -321,7 +340,12 @@ jobs:
             { $apt update && $apt install -y --no-install-recommends pulseaudio pulseaudio-utils libpulse0; } > "$RUNNER_TEMP/pulse.log" 2>&1 &
             pulse=$!
           fi
-          for suite in ${SUITE// and/}; do dotnet build "engine/tests/StudyStash.$suite.Tests"; done
+          # Without the analyzers (the job above has them), and linking the packages' files into each bin folder: they
+          # were a gigabyte copied twice.
+          for suite in ${SUITE// and/}; do
+            dotnet build "engine/tests/StudyStash.$suite.Tests" -p:RunAnalyzers=false \
+              -p:CreateHardLinksForCopyLocalIfPossible=true -p:CreateHardLinksForCopyFilesToOutputDirectoryIfPossible=true
+          done
           if [ -n "$pulse" ]; then wait "$pulse" || { cat "$RUNNER_TEMP/pulse.log"; exit 1; }; fi
       - name: PulseAudio, with a microphone that hears silence
         if: matrix.os == 'ubuntu-latest' && matrix.suite == 'Core'
@@ -1392,7 +1416,7 @@ jobs:
   # !failure() alone let a release through after Windows' Core tests timed out (run 41495152314).
   release:
     name: publish release
-    needs: [version, connections, engine, mac-app, mac-intel, windows-app, linux-app]
+    needs: [version, connections, analyzers, engine, mac-app, mac-intel, windows-app, linux-app]
     if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && needs.version.outputs.installers == 'true' && (needs.version.outputs.reuse_run != '' || (needs.mac-app.result == 'success' && needs.mac-intel.result == 'success' && needs.windows-app.result == 'success' && needs.linux-app.result == 'success')) }}
     timeout-minutes: 10
     runs-on: ubuntu-latest
