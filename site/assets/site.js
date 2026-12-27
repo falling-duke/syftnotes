@@ -29,7 +29,7 @@
     var mine = hero.querySelector("[data-os='" + os + "']");
     if (mine) {
       // Linux: the hero's button is the tarball for this processor (an ARM computer says aarch64 or arm).
-      if (os === "linux") mine.href = "https://github.com/Joseph-Rus/study-stash/releases/latest/download/Syft-Notes-linux-" + (/aarch64|arm/i.test(platform + " " + ua) ? "arm64" : "x64") + ".tar.gz";
+      if (os === "linux") mine.href = "https://github.com/falling-duke/syftnotes/releases/latest/download/Syft-Notes-linux-" + (/aarch64|arm/i.test(platform + " " + ua) ? "arm64" : "x64") + ".tar.gz";
       mine.hidden = false;
       hero.querySelectorAll(".btn").forEach(function (b) { if (b !== mine) b.hidden = true; });
       mine.classList.remove("btn-quiet");

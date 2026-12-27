@@ -9,10 +9,11 @@ public partial class WinLibrary : UserControl
     public WinLibrary()
     {
         InitializeComponent();
-        // Below 900 px a page draws its margins in, and a class's Canvas lists show one column, not two.
+        // Below 900 px a page draws its margins in, and a class's Canvas lists show one column, not two; below 760 the
+        // sidebar folds away.
         SizeChanged += (_, e) =>
         {
-            if (DataContext is LibraryModel m) m.Narrow = e.NewSize.Width < LibraryModel.NarrowBelow;
+            if (DataContext is LibraryModel m) m.FitTo(e.NewSize.Width);
         };
     }
 }

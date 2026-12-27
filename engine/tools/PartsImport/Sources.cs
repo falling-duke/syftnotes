@@ -95,7 +95,7 @@ static class Sources
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(local)!);
                     var req = new HttpRequestMessage(HttpMethod.Get, "https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url&iiextmetadatafilter=LicenseShortName|Artist&iiprop=url|extmetadata&titles=File:" + Uri.EscapeDataString(rest));
-                    req.Headers.UserAgent.ParseAdd("StudyStash-PartsImport/1.0 (https://github.com/Joseph-Rus/study-stash)");
+                    req.Headers.UserAgent.ParseAdd("StudyStash-PartsImport/1.0 (https://github.com/falling-duke/syftnotes)");
                     await File.WriteAllTextAsync(meta, await (await Http.SendAsync(req)).Content.ReadAsStringAsync());
                 }
                 var page = JsonNode.Parse(await File.ReadAllTextAsync(meta))!["query"]!["pages"]!.AsObject().First().Value!;
@@ -106,7 +106,7 @@ static class Sources
                 if (!File.Exists(local))
                 {
                     var req = new HttpRequestMessage(HttpMethod.Get, (string)info["url"]!);
-                    req.Headers.UserAgent.ParseAdd("StudyStash-PartsImport/1.0 (https://github.com/Joseph-Rus/study-stash)");
+                    req.Headers.UserAgent.ParseAdd("StudyStash-PartsImport/1.0 (https://github.com/falling-duke/syftnotes)");
                     await File.WriteAllBytesAsync(local, await (await Http.SendAsync(req)).Content.ReadAsByteArrayAsync());
                 }
                 string url = "https://commons.wikimedia.org/wiki/File:" + rest;
@@ -119,7 +119,7 @@ static class Sources
                 if (rest.IndexOf('#') is var hash and > 0) { file = rest[..hash]; group = rest[(hash + 1)..]; }
                 string text = await File.ReadAllTextAsync(Path.Combine(Tool.Dir, "house", file));
                 if (group.Length > 0) text = Harvest.Group(text, group);
-                return (text, new Origin("Syft Notes", "Syft Notes", "MIT", "https://opensource.org/licenses/MIT", "https://github.com/Joseph-Rus/study-stash",
+                return (text, new Origin("Syft Notes", "Syft Notes", "MIT", "https://opensource.org/licenses/MIT", "https://github.com/falling-duke/syftnotes",
                     "Syft Notes' own parts, MIT"));
             }
         }

@@ -29,7 +29,7 @@ if [ -n "${STUDYSTASH_VELOPACK_BASE:-}" ]; then
 else
   # With the run's token: unsigned, GitHub allows 60 calls an hour per address, which shared runners use up
   # (0.23.4 shipped with no Mac delta because of a 403 here).
-  vpk download github --repoUrl https://github.com/Joseph-Rus/syftnotes --channel osx --outputDir "$FEED" ${GH_TOKEN:+--token "$GH_TOKEN"} \
+  vpk download github --repoUrl https://github.com/falling-duke/syftnotes --channel osx --outputDir "$FEED" ${GH_TOKEN:+--token "$GH_TOKEN"} \
     || echo "velopack-pack.sh: no earlier release on the osx channel, so no delta this time"
 fi
 

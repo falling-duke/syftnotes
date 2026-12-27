@@ -97,10 +97,10 @@
           <Border Width="14" Height="3" CornerRadius="2" Background="{DynamicResource Ink}" VerticalAlignment="Center" />
           <TextBlock Classes="legend mine" Text="What you wrote" />
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !AllMine}">
+        <DockPanel HorizontalSpacing="6" IsVisible="{Binding !AllMine}">
           <Border Width="14" Height="3" CornerRadius="2" Background="{DynamicResource InkMuted}" VerticalAlignment="Center" />
-          <TextBlock Name="LegendAi" Classes="legend" Text="{Binding LegendAi}" />
-        </StackPanel>
+          <TextBlock Name="LegendAi" Classes="legend" Text="{Binding LegendAi}" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
         <TextBlock Name="Byline" Classes="legend" Foreground="{DynamicResource InkSubtle}" Text="{Binding DiagramsLine}"
                    IsVisible="{Binding DiagramsLine, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </WrapPanel>

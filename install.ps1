@@ -1,5 +1,5 @@
 # Syft Notes installer (Windows PowerShell only; on a Mac, run install.sh instead).
-#     irm https://raw.githubusercontent.com/Joseph-Rus/study-stash/main/install.ps1 | iex
+#     irm https://raw.githubusercontent.com/falling-duke/syftnotes/main/install.ps1 | iex
 # The same app for every computer: when it opens, setup asks whether it's just this computer, your laptop or your
 # library. (An old STUDYSTASH_ROLE is still accepted, and changes nothing.)
 #
@@ -12,7 +12,7 @@
 & {
   $ErrorActionPreference = "Stop"
   $ProgressPreference = "SilentlyContinue"  # the default progress bar slows downloads to a crawl
-  $Slug = "Joseph-Rus/study-stash"
+  $Slug = "falling-duke/syftnotes"
 
   # One download for every role: setup asks.
   $Name = "Syft-Notes-Setup.exe"

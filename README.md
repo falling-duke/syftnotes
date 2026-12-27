@@ -8,9 +8,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Joseph-Rus/study-stash/releases/latest/download/Syft-Notes.dmg"><b>Download for Mac</b></a>
+  <a href="https://github.com/falling-duke/syftnotes/releases/latest/download/Syft-Notes.dmg"><b>Download for Mac</b></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/Joseph-Rus/study-stash/releases/latest/download/Syft-Notes-Setup.exe"><b>Download for Windows</b></a>
+  <a href="https://github.com/falling-duke/syftnotes/releases/latest/download/Syft-Notes-Setup.exe"><b>Download for Windows</b></a>
   &nbsp;·&nbsp;
   <a href="#install"><b>Linux</b></a>
   &nbsp;·&nbsp;
@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Joseph-Rus/syftnotes/releases/latest"><img src="https://img.shields.io/github/v/release/Joseph-Rus/syftnotes?label=release" alt="Latest release"></a>
+  <a href="https://github.com/falling-duke/syftnotes/releases/latest"><img src="https://img.shields.io/github/v/release/falling-duke/syftnotes?label=release" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/macOS%2015%2B%20%C2%B7%20Windows%2010%2F11%20%C2%B7%20Linux-555" alt="macOS 15 or later, Windows 10 or 11, Linux">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT licence"></a>
 </p>
@@ -272,11 +272,11 @@ your laptop                                  your library (this laptop, or a com
 
 ## Install
 
-One download for every computer, on the [latest release](https://github.com/Joseph-Rus/syftnotes/releases/latest):
+One download for every computer, on the [latest release](https://github.com/falling-duke/syftnotes/releases/latest):
 
 | Mac | Windows | Linux |
 |---|---|---|
-| [Syft-Notes.dmg](https://github.com/Joseph-Rus/study-stash/releases/latest/download/Syft-Notes.dmg) | [Syft-Notes-Setup.exe](https://github.com/Joseph-Rus/study-stash/releases/latest/download/Syft-Notes-Setup.exe) | [x64](https://github.com/Joseph-Rus/study-stash/releases/latest/download/SyftNotes-linux-x64.AppImage) · [ARM64](https://github.com/Joseph-Rus/study-stash/releases/latest/download/SyftNotes-linux-arm64.AppImage) |
+| [Syft-Notes.dmg](https://github.com/falling-duke/syftnotes/releases/latest/download/Syft-Notes.dmg) | [Syft-Notes-Setup.exe](https://github.com/falling-duke/syftnotes/releases/latest/download/Syft-Notes-Setup.exe) | [x64](https://github.com/falling-duke/syftnotes/releases/latest/download/SyftNotes-linux-x64.AppImage) · [ARM64](https://github.com/falling-duke/syftnotes/releases/latest/download/SyftNotes-linux-arm64.AppImage) |
 
 It's the same app every way; what a computer is for is chosen when you first open it, not when
 you download it. The Mac app needs macOS 15 (Sequoia) or later, on Apple silicon or Intel; the
@@ -304,11 +304,11 @@ Or install from a terminal:
 
 ```bash
 # Mac or Linux (Terminal)
-curl -fsSL https://raw.githubusercontent.com/Joseph-Rus/syftnotes/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/falling-duke/syftnotes/main/install.sh | sh
 ```
 ```powershell
 # Windows (PowerShell)
-irm https://raw.githubusercontent.com/Joseph-Rus/syftnotes/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/falling-duke/syftnotes/main/install.ps1 | iex
 ```
 
 Then open **Syft Notes**. See [Setting up](#setting-up).

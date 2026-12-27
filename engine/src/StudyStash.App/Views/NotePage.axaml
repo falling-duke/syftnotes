@@ -114,32 +114,37 @@
           <!-- While it records: the bar. Pause keeps the file open; Stop ends the recording and starts the write-up. -->
           <Border Name="RecBar" Classes="recbar" IsVisible="{Binding Live}" Margin="0,2,0,26" AutomationProperties.Name="{Binding RecordingSaid}"
                   AutomationProperties.LiveSetting="Polite">
-            <Grid ColumnDefinitions="Auto,10,Auto,10,Auto,12,Auto,*,Auto,8,Auto">
-              <StackPanel Orientation="Horizontal" Spacing="12">
-                <!-- Listening: the Path Trace loader on its own dark tile, its trail running while it records and the
-                     whole s lit while it's paused. -->
-                <c:SyftLoader Kind="PathTrace" Size="38" IsActive="{Binding Recorder.IsRunning, FallbackValue=False}" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
-                <c:SyftCell Width="10" Height="10" Fill="{DynamicResource Record}" Classes.pulse="{Binding Pulses}" VerticalAlignment="Center" />
+            <!-- In a small window Pause and Stop go under the rest, never off the edge -->
+            <c:EndsRow>
+              <Grid ColumnDefinitions="Auto,10,Auto,10,Auto,12,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <!-- Listening: the Path Trace loader on its own dark tile, its trail running while it records and the
+                       whole s lit while it's paused. -->
+                  <c:SyftLoader Kind="PathTrace" Size="38" IsActive="{Binding Recorder.IsRunning, FallbackValue=False}" VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw" />
+                  <c:SyftCell Width="10" Height="10" Fill="{DynamicResource Record}" Classes.pulse="{Binding Pulses}" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding RecordingWord}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="4" Classes="num" Text="{Binding Recorder.Elapsed, FallbackValue=''}" FontSize="15" FontWeight="Medium" Foreground="{DynamicResource InkMuted}"
+                           VerticalAlignment="Center" />
+                <c:Waveform Grid.Column="6" Bars="5" Height="16" Lively="True" Levels="{Binding Recorder.Levels, FallbackValue={x:Null}}" Foreground="{DynamicResource Record}"
+                            VerticalAlignment="Center" IsVisible="{Binding Recorder.IsRunning, FallbackValue=False}" />
+              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Name="Pause" Classes="btn sm" Command="{Binding Recorder.PauseCommand, FallbackValue={x:Null}}" AutomationProperties.Name="{Binding PauseWord}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:Icon Glyph="{Binding Recorder.PauseGlyph, FallbackValue=pause}" Size="14" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding PauseWord}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Name="Stop" Classes="btn sm ink" Command="{Binding Recorder.StopCommand, FallbackValue={x:Null}}" AutomationProperties.Name="Stop recording"
+                        ToolTip.Tip="{Binding StopTip}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Border Width="10" Height="10" CornerRadius="2" Background="{DynamicResource Surface}" VerticalAlignment="Center" />
+                    <TextBlock Text="Stop" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
               </StackPanel>
-              <TextBlock Grid.Column="2" Text="{Binding RecordingWord}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="4" Classes="num" Text="{Binding Recorder.Elapsed, FallbackValue=''}" FontSize="15" FontWeight="Medium" Foreground="{DynamicResource InkMuted}"
-                         VerticalAlignment="Center" />
-              <c:Waveform Grid.Column="6" Bars="5" Height="16" Lively="True" Levels="{Binding Recorder.Levels, FallbackValue={x:Null}}" Foreground="{DynamicResource Record}"
-                          VerticalAlignment="Center" IsVisible="{Binding Recorder.IsRunning, FallbackValue=False}" />
-              <Button Name="Pause" Grid.Column="8" Classes="btn sm" Command="{Binding Recorder.PauseCommand, FallbackValue={x:Null}}" AutomationProperties.Name="{Binding PauseWord}">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                  <c:Icon Glyph="{Binding Recorder.PauseGlyph, FallbackValue=pause}" Size="14" VerticalAlignment="Center" />
-                  <TextBlock Text="{Binding PauseWord}" VerticalAlignment="Center" />
-                </StackPanel>
-              </Button>
-              <Button Name="Stop" Grid.Column="10" Classes="btn sm ink" Command="{Binding Recorder.StopCommand, FallbackValue={x:Null}}" AutomationProperties.Name="Stop recording"
-                      ToolTip.Tip="{Binding StopTip}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                  <Border Width="10" Height="10" CornerRadius="2" Background="{DynamicResource Surface}" VerticalAlignment="Center" />
-                  <TextBlock Text="Stop" VerticalAlignment="Center" />
-                </StackPanel>
-              </Button>
-            </Grid>
+            </c:EndsRow>
           </Border>
 
           <!-- Planned for a calendar event: when it starts, and Start now -->
