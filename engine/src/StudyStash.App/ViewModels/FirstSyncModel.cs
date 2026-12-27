@@ -36,8 +36,10 @@ public sealed partial class SyncStage : ObservableObject
     /// <summary>Under way or waiting: the loader turns beside it.</summary>
     public bool IsBusy => State is StageState.Working or StageState.Waiting;
     public bool ShowBar => IsBusy && Fraction is not null;
-    /// <summary>The bar's fill, out of its 360-wide track.</summary>
-    public double BarWidth => Math.Clamp(Fraction ?? 0, 0, 1) * 360;
+    /// <summary>The bar's track, from under the line's words to the panel's right edge.</summary>
+    public const double BarTrack = 458;
+    /// <summary>The bar's fill, out of that track.</summary>
+    public double BarWidth => Math.Clamp(Fraction ?? 0, 0, 1) * BarTrack;
 }
 
 /// <summary>

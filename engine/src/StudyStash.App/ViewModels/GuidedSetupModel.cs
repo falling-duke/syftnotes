@@ -263,9 +263,10 @@ public sealed partial class GuidedSetupModel : ObservableObject, IDisposable
 
     public string StepLabel => Screen switch
     {
-        // From a lecture's page there are just the two: get it ready, sign in.
-        GuidedScreen.Install => ForNotes ? $"Step 1 of 2 · {Brand}" : $"Step 1 of 3 · {Brand}",
-        GuidedScreen.SignIn => ForNotes ? $"Step 2 of 2 · {Brand}" : $"Step 2 of 3 · {Brand}",
+        // For the notes there's nothing to count: it installs, opens the sign-in and closes by itself.
+        _ when ForNotes => "",
+        GuidedScreen.Install => $"Step 1 of 3 · {Brand}",
+        GuidedScreen.SignIn => $"Step 2 of 3 · {Brand}",
         _ => "Step 3 of 3",
     };
 
@@ -569,9 +570,9 @@ public sealed partial class GuidedSetupModel : ObservableObject, IDisposable
     [RelayCommand]
     void ByHand() => ByHandAt("");
 
-    /// <summary>From setup by hand's notes step, "Set it up" on Claude or ChatGPT: what guided setup does for them,
-    /// with buttons (the maker's installer, then its own sign-in page), where that step used to give commands to paste
-    /// into Terminal. Already here and signed in, it's straight back with it picked.</summary>
+    /// <summary>An AI picked to write the notes (the first run's AI step, a lecture's card, Home's, "Set it up" on setup by
+    /// hand's notes step). That press is the go-ahead for all of it: the maker's installer runs, then its own sign-in page
+    /// opens, with no more buttons. Already here and signed in, it's straight back with it picked.</summary>
     public async Task GetReadyForNotesAsync(string id)
     {
         if (id is not ("claude" or "codex" or "gemini")) return;
@@ -584,7 +585,7 @@ public sealed partial class GuidedSetupModel : ObservableObject, IDisposable
         SetFound(id, found);
         if (!found.Works)
         {
-            ToInstall();
+            await ToInstallAsync();
             return;
         }
         await ToSignInAsync();
@@ -693,7 +694,14 @@ public sealed partial class GuidedSetupModel : ObservableObject, IDisposable
         session = ""; // the other AI can't carry on this one's conversation
         ResetSignIn();
         if (Found.Works) await ToSignInAsync();
-        else ToInstall();
+        else await ToInstallAsync();
+    }
+
+    /// <summary>The install screen; for the notes, its installer starts at once.</summary>
+    Task ToInstallAsync()
+    {
+        ToInstall();
+        return ForNotes ? InstallCommand.ExecuteAsync(null) : Task.CompletedTask;
     }
 
     // --- install -------------------------------------------------------------------------------------------------------
@@ -707,7 +715,8 @@ public sealed partial class GuidedSetupModel : ObservableObject, IDisposable
         Screen = GuidedScreen.Install;
     }
 
-    /// <summary>Install: the maker's installer runs now (never before this press), then the CLI is checked.</summary>
+    /// <summary>Install: the maker's installer runs now (never before a press: this one, or the AI's own for the notes),
+    /// then the CLI is checked.</summary>
     [RelayCommand]
     async Task Install()
     {
@@ -730,7 +739,7 @@ public sealed partial class GuidedSetupModel : ObservableObject, IDisposable
             Installed = true;
             InstalledWords = outcome.Words;
             SetFound(Cli.Id, outcome.Found);
-            // From a lecture's page there's nothing to choose here: on to signing in, with no Continue to press.
+            // For the notes there's nothing to choose here: on to signing in, with no Continue to press.
             if (ForNotes) await ToSignInOrChatAsync();
             return;
         }
@@ -801,19 +810,24 @@ public sealed partial class GuidedSetupModel : ObservableObject, IDisposable
         CheckingSignIn = true;
         Screen = GuidedScreen.SignIn;
         AgentSignedIn now;
+        var check = CheckSignedInAsync();
+        var asked = signIn;
         try
         {
-            now = await CheckSignedInAsync();
+            now = await check;
         }
         finally
         {
             CheckingSignIn = false;
         }
+        // Back, or another AI, was pressed while it looked: nothing to go on with.
+        if (Screen != GuidedScreen.SignIn || signIn != asked) return;
         if (now.SignedIn)
         {
             SignedIn = true;
             await CheckPlanAsync();
         }
+        else if (ForNotes) await OpenSignInAsync();
     }
 
     /// <summary>"Open sign-in page": the CLI's own sign-in, hidden (it opens the browser itself), and a check every

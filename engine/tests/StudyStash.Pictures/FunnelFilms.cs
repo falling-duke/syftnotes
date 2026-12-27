@@ -313,18 +313,20 @@ public sealed class FunnelFilms
         {
             var page = FilmParts.Library();
             page.Status = Skin == SkinKind.Mac ? "Library on this Mac" : "Library on this PC";
+            page.ForSchool = End?.Student != false;
             var classes = Context?.Client is { } client ? await client.ClassesAsync() ?? [] : [];
             int i = 0;
             foreach (var c in classes) page.Classes.Add(new ClassItem { Name = c.Class, Dot = StudyStash.App.Skin.ClassDot(i++) });
             if (Context?.Client is { } cc && classes.Any(c => c.Linked) && await cc.DueAsync() is { } due)
                 page.Classes.Insert(0, new ClassItem { Name = "Due", IsDue = true, Count = due.ToHandIn });
             page.Home.Selected = true;
-            var home = OverviewModel.Home(new OverviewModel.Sources { Now = DateTimeOffset.Now, Zone = TimeZoneInfo.Local, NotesOff = End?.Ai.Length == 0 });
+            var home = OverviewModel.Home(new OverviewModel.Sources { Now = DateTimeOffset.Now, Zone = TimeZoneInfo.Local, NotesOff = End?.Ai.Length == 0, ForSchool = page.ForSchool });
             home.OnRecord = () => { };
             page.Overview = home;
             var card = new WelcomeCardModel(Skin == SkinKind.Mac)
             {
                 RecordKeys = Keybindings.Show(KeyAction.Record, Skin == SkinKind.Mac), NeedsAi = End?.Ai.Length == 0, AddClasses = End?.Canvas == false,
+                ForSchool = page.ForSchool, Writer = End is { Ai.Length: > 0 } end ? Core.Ai.Engines.Name(end.Ai) : "",
             };
             card.ShowModel(ready: false, fraction: 0.18, problem: null, device: Skin == SkinKind.Mac ? "Mac" : "PC");
             page.Welcome = card;
@@ -339,19 +341,17 @@ public sealed class FunnelFilms
         }
     }
 
-    /// <summary>The welcome: Get started, until "What will you record?".</summary>
-    static async Task WelcomeAsync(Run run)
+    /// <summary>The welcome: what to record, which starts everything.</summary>
+    static async Task WelcomeAsync(Run run, string choice = "IAmAStudent")
     {
         run.Desk.Hold(2.2);
-        run.Desk.Press(run.View.Part<Button>("GetStarted"));
-        await run.Desk.UntilAsync(() => run.Funnel.OnStudent, "What will you record?");
-        run.Desk.Hold(1.6);
+        run.Desk.Press(run.View.Part<Button>(choice));
+        await run.Desk.UntilAsync(() => !run.Funnel.OnWelcome, "started");
     }
 
     /// <summary>Connect your classes with nothing typed, then the first sync to its end.</summary>
     static async Task ClassesAndSyncAsync(Run run, bool captions = true)
     {
-        run.Desk.Press(run.View.Part<Button>("IAmAStudent"));
         await run.Desk.UntilAsync(() => run.Funnel.AddOn is not null, "Connect your classes");
         if (captions) run.Desk.Caption("Connect your classes: nothing to type");
         run.Desk.Hold(2.0);
@@ -367,8 +367,8 @@ public sealed class FunnelFilms
         await run.Desk.UntilAsync(() => run.Funnel.AddOn!.Connected, "the add-on checks in", TimeSpan.FromSeconds(40));
         if (captions) run.Desk.Caption("Added. It finds your Canvas from your own sign-in (a stand-in)");
         await run.Desk.UntilAsync(() => run.Funnel.OnSync, "Canvas found, on to the sync", TimeSpan.FromSeconds(40));
-        if (captions) run.Desk.Caption("The sync, a line per stage, from the library's own count");
-        await run.Desk.UntilAsync(() => run.Funnel.Sync is { Finished: true } || run.Funnel.Sync?.HasProblem == true, "the sync", TimeSpan.FromSeconds(120),
+        if (captions) run.Desk.Caption("The sync, a line per stage, from the library's own count; on by itself once the due dates are in");
+        await run.Desk.UntilAsync(() => run.Funnel.OnAi || run.Funnel.Sync?.HasProblem == true, "the sync", TimeSpan.FromSeconds(120),
             () => string.Join(" · ", run.Funnel.Sync?.Stages.Select(s => $"{s.Title} {s.State} {s.Detail}") ?? []));
         if (captions) run.Desk.Caption("");
         run.Desk.Pointer();
@@ -379,14 +379,9 @@ public sealed class FunnelFilms
     static async Task ConnectAsync(Run run, string button, string caption)
     {
         run.Desk.Press(run.View.Part<Button>(button));
-        await run.Desk.UntilAsync(() => run.Funnel.Ready?.Screen == GuidedScreen.Install, "Get it ready");
-        run.Desk.Hold(1.8);
-        var ready = (Control)run.View.Part<Control>("GetReady");
-        run.Desk.Press(ready.Part<Button>("Install"));
-        await run.Desk.UntilAsync(() => run.Funnel.Ready!.Screen == GuidedScreen.SignIn && run.Funnel.Ready.ShowOpenSignIn, "installed, on to signing in", TimeSpan.FromSeconds(40));
-        run.Desk.Hold(1.6);
-        run.Desk.Press(ready.Part<Button>("OpenSignIn"));
-        await run.Desk.UntilAsync(() => run.Funnel.Ready!.WaitingSignIn, "the sign-in waiting");
+        await run.Desk.UntilAsync(() => run.Funnel.Ready is { Installing: true }, "installing by itself");
+        run.Desk.NoPointer();
+        await run.Desk.UntilAsync(() => run.Funnel.Ready!.WaitingSignIn, "installed, and its sign-in page opened by itself", TimeSpan.FromSeconds(40));
         run.Desk.Caption(caption);
         run.Desk.NoPointer();
         await run.Desk.UntilAsync(() => run.End is not null, "signed in, setup done", TimeSpan.FromSeconds(60));
@@ -416,8 +411,6 @@ public sealed class FunnelFilms
         run.Start();
         await WelcomeAsync(run);
         await ClassesAndSyncAsync(run);
-        run.Desk.Press(run.View.Part<Button>("SyncNext"));
-        await run.Desk.UntilAsync(() => run.Funnel.OnAi, "Connect your AI");
         run.Desk.Caption("No plan? Continue with Google: Gemini, free · or Claude, ChatGPT, Gemini");
         run.Desk.Hold(3.2);
         run.Desk.Caption("");
@@ -443,8 +436,6 @@ public sealed class FunnelFilms
         run.Start();
         await WelcomeAsync(run);
         await ClassesAndSyncAsync(run, captions: false);
-        run.Desk.Press(run.View.Part<Button>("SyncNext"));
-        await run.Desk.UntilAsync(() => run.Funnel.OnAi, "Connect your AI");
         run.Desk.Caption("I pay for Claude: Claude");
         run.Desk.Hold(2.0);
         run.Desk.Caption("");
@@ -467,9 +458,7 @@ public sealed class FunnelFilms
         using var desk = new Desk("03-not-a-student", pc, ThemeVariant.Light, "first run on a Mac · not a student · throwaway library", Note);
         await using var run = new Run { Pc = pc, Host = host, Desk = desk, Canvas = Canvas() };
         run.Start();
-        await WelcomeAsync(run);
-        run.Desk.Press(run.View.Part<Button>("NotAStudent"));
-        await run.Desk.UntilAsync(() => run.Funnel.OnAi, "Connect your AI");
+        await WelcomeAsync(run, "NotAStudent");
         run.Desk.Hold(2.6);
         run.Desk.Caption("Skip: never straight out with no AI");
         run.Desk.Press(run.View.Part<Button>("SkipAi"));
@@ -503,12 +492,9 @@ public sealed class FunnelFilms
         run.AddOn!.Change(c => Down(c, false));
         run.Desk.Caption("");
         run.Desk.Press(run.View.Part<Button>("TryAgain"));
-        await run.Desk.UntilAsync(() => run.Funnel.Sync.Finished, "the sync again", TimeSpan.FromSeconds(120),
+        await run.Desk.UntilAsync(() => run.Funnel.OnAi, "the sync again, then on by itself", TimeSpan.FromSeconds(120),
             () => string.Join(" · ", run.Funnel.Sync.Stages.Select(s => $"{s.Title} {s.State} {s.Detail}")));
-        run.Desk.Caption("Tried again: done");
-        run.Desk.Hold(2.6);
-        run.Desk.Press(run.View.Part<Button>("SyncNext"));
-        await run.Desk.UntilAsync(() => run.Funnel.OnAi, "Connect your AI");
+        run.Desk.Caption("Tried again: done, and on to the AI");
         run.Desk.Hold(1.6);
     }
 
@@ -518,7 +504,7 @@ public sealed class FunnelFilms
     [AvaloniaFact]
     public void Contact_sheet()
     {
-        Assert.SkipUnless(FilmParts.On && File.Exists(Path.Combine(Shot.Dir, "01-funnel-canvas-gemini", "f-0020.png")), "The films first: STUDYSTASH_FILM=1.");
+        Assert.SkipUnless(FilmParts.On && File.Exists(Path.Combine(Shot.Dir, "01-funnel-canvas-gemini", "f-0019.png")), "The films first: STUDYSTASH_FILM=1.");
         (string Film, int Frame, string Label)[] tiles = Tiles;
         const double W = 600;
         var grid = new Avalonia.Controls.Primitives.UniformGrid { Columns = 3, Background = Brushes.White };
@@ -550,29 +536,27 @@ public sealed class FunnelFilms
 
     static readonly (string Film, int Frame, string Label)[] Tiles =
     [
-        ("01-funnel-canvas-gemini", 15, "1 · Welcome: one button"),
-        ("01-funnel-canvas-gemini", 55, "1 · What will you record?"),
-        ("01-funnel-canvas-gemini", 100, "1 · Connect your classes: nothing to type"),
-        ("01-funnel-canvas-gemini", 128, "1 · The store's page is open: waiting for Chrome"),
-        ("01-funnel-canvas-gemini", 150, "1 · The add-on asks: Allow, or That wasn't me"),
-        ("01-funnel-canvas-gemini", 195, "1 · Added; your Canvas found by itself next"),
-        ("01-funnel-canvas-gemini", 217, "1 · The sync: a line per stage, Continue open"),
-        ("01-funnel-canvas-gemini", 262, "1 · Done. Your classes are in."),
-        ("01-funnel-canvas-gemini", 312, "1 · Connect your AI: Continue with Google ringed"),
-        ("01-funnel-canvas-gemini", 447, "1 · Google's own sign-in, hidden: waiting"),
-        ("01-funnel-canvas-gemini", 482, "1 · Home: the classes from Canvas"),
-        ("02-funnel-claude", 332, "2 · I pay for Claude: get it ready, same window"),
-        ("02-funnel-claude", 452, "2 · Home: Claude writes the notes"),
-        ("03-not-a-student", 100, "3 · Not a student: straight to the AI"),
-        ("03-not-a-student", 145, "3 · Skip: Notes need an AI, Gemini once more"),
-        ("03-not-a-student", 210, "3 · Later: Home keeps Continue with Google"),
-        ("04-sync-error-try-again", 272, "4 · Canvas sent nothing: said plainly, Try again"),
-        ("04-sync-error-try-again", 372, "4 · Tried again: done"),
-        ("05-windows-dark", 100, "5 · Windows, dark: Add Syft Notes to Edge"),
-        ("05-windows-dark", 150, "5 · Windows, dark: the add-on asks"),
-        ("05-windows-dark", 222, "5 · Windows, dark: the sync"),
-        ("05-windows-dark", 292, "5 · Windows, dark: Connect your AI"),
-        ("05-windows-dark", 462, "5 · Windows, dark: Home"),
+        ("01-funnel-canvas-gemini", 19, "1 · Welcome: one press picks and starts"),
+        ("01-funnel-canvas-gemini", 64, "1 · Connect your classes: nothing to type"),
+        ("01-funnel-canvas-gemini", 95, "1 · The store's page is open: waiting for Chrome"),
+        ("01-funnel-canvas-gemini", 125, "1 · The add-on asks: Allow, or That wasn't me"),
+        ("01-funnel-canvas-gemini", 162, "1 · Added; your Canvas found by itself next"),
+        ("01-funnel-canvas-gemini", 185, "1 · The sync: a line per stage, on by itself"),
+        ("01-funnel-canvas-gemini", 205, "1 · Connect your AI: Continue with Google ringed"),
+        ("01-funnel-canvas-gemini", 287, "1 · Google's own sign-in, hidden: waiting"),
+        ("01-funnel-canvas-gemini", 321, "1 · Home: the classes from Canvas"),
+        ("02-funnel-claude", 262, "2 · Claude pressed: its own sign-in, same window"),
+        ("02-funnel-claude", 294, "2 · Home: Claude writes the notes"),
+        ("03-not-a-student", 81, "3 · Not a student: straight to the AI"),
+        ("03-not-a-student", 106, "3 · Skip: Notes need an AI, Gemini once more"),
+        ("03-not-a-student", 161, "3 · Later: Home keeps Continue with Google"),
+        ("04-sync-error-try-again", 228, "4 · Canvas sent nothing: said plainly, Try again"),
+        ("04-sync-error-try-again", 305, "4 · Tried again: the sync goes on"),
+        ("05-windows-dark", 63, "5 · Windows, dark: Add Syft Notes to Edge"),
+        ("05-windows-dark", 125, "5 · Windows, dark: the add-on asks"),
+        ("05-windows-dark", 163, "5 · Windows, dark: the sync"),
+        ("05-windows-dark", 216, "5 · Windows, dark: Connect your AI"),
+        ("05-windows-dark", 303, "5 · Windows, dark: Home"),
     ];
 
     // --- 5 · Windows, dark ---------------------------------------------------------------------------------------------
@@ -596,8 +580,6 @@ public sealed class FunnelFilms
             run.Start();
             await WelcomeAsync(run);
             await ClassesAndSyncAsync(run, captions: false);
-            run.Desk.Press(run.View.Part<Button>("SyncNext"));
-            await run.Desk.UntilAsync(() => run.Funnel.OnAi, "Connect your AI");
             run.Desk.Hold(2.4);
             await ConnectAsync(run, "ContinueWithGoogle", "Google's own sign-in · no terminal (a stand-in signs in after 5 s)");
             await HomeAsync(run, "Home: your classes, and Gemini writes the notes");

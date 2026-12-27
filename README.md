@@ -317,26 +317,25 @@ Then open **Syft Notes**. See [Setting up](#setting-up).
 
 The first time Syft Notes opens, setup is one screen at a time, with **Back** on every one:
 
-1. **Get started.** One button. It makes your library on this computer, asks for the microphone and
-   starts downloading a speech model that keeps up on your computer (there's nothing to choose). A
-   tick box opens Syft Notes when you log in, so your library runs whenever you're logged in.
-2. **What will you record?** **My classes** brings them in from Canvas. **Meetings, calls and talks**
-   goes straight to your AI, and you add your own folders on Home. If your school doesn't use
-   Canvas, say so there and add your classes on Home too.
-3. **Connect your classes.** Add Syft Notes to your browser and sign in to Canvas the way you usually
-   do: there's nothing to type ([the steps](#canvas-assignments-due-dates-and-files)).
-4. **Bringing in your classes.** The first sync, a line for each part: your classes, assignments and
-   due dates, files and pages. It takes a few minutes, and the files keep coming in while your
-   browser is open. **Skip for now** carries on without waiting.
-5. **Connect your AI.** An AI writes your notes and answers your questions. Pick the one you pay for:
+1. **Pick what you record.** Press **My classes** or **Meetings, calls and talks**. That one press makes your
+   library on this computer, asks for the microphone and starts downloading a speech model that keeps up on
+   your computer (there's nothing to choose). A tick box opens Syft Notes when you log in, so your library runs
+   whenever you're logged in. **My classes** goes on to Canvas; the other goes straight to your AI, and you add
+   your own folders on Home.
+2. **Connect your classes.** Add Syft Notes to your browser and sign in to Canvas the way you usually
+   do: there's nothing to type ([the steps](#canvas-assignments-due-dates-and-files)). If your school doesn't
+   use Canvas, say so there and add your classes on Home.
+3. **Bringing in your classes.** The first sync, a line for each part: your classes, assignments and
+   due dates, files and pages. Setup goes on by itself once your due dates are in, and the files keep coming in
+   while your browser is open.
+4. **Connect your AI.** An AI writes your notes and answers your questions. Pick the one you pay for:
    **Claude**, **ChatGPT** or **Gemini**. With no plan, **Continue with Google** uses Gemini, free
-   with your Google account. If an AI is already signed in on your computer, the screen offers
-   **Continue** with it first. Otherwise, if the maker's own helper for the AI isn't on your
-   computer yet, press **Download and set up** (Syft Notes runs the maker's own installer, for your
-   account only, no admin password; nothing is downloaded until you press it), then **Open sign-in
-   page** to sign in on the maker's own page. Syft Notes never sees your password or your sign-in. Gemini's page ends on a
+   with your Google account. Syft Notes then runs the maker's own installer for its helper if it isn't on your
+   computer yet (for your account only, no admin password), and opens the maker's own sign-in page in your
+   browser. Syft Notes never sees your password or your sign-in. Gemini's page ends on a
    code: copy it and paste it into the box Syft Notes shows. A tiny test message then checks your
-   plan includes it (if not, setup says so), and you're on Home.
+   plan includes it (if not, setup says so), and you're on Home. If an AI is already signed in on your computer,
+   this screen doesn't show at all.
 
 **Skip** on the last screen asks once more, and **Later** goes to Home, which keeps a **Continue with
 Google** button until you connect an AI. Without one, Syft Notes still records your lectures and

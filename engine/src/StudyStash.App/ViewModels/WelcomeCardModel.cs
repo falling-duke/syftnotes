@@ -41,6 +41,14 @@ public sealed partial class WelcomeCardModel(bool mac) : ObservableObject
     public bool CanShowIt => mac && IconHidden;
     public const string ShowItLabel = "Show it";
 
+    /// <summary>The AI that writes the notes ("Claude"), which setup may have picked by itself; "" while there's none, or
+    /// the library hasn't said.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WriterLine), nameof(HasWriterLine))]
+    public partial string Writer { get; set; } = "";
+    public string WriterLine => $"{Writer} writes your notes. To use another AI, go to Settings → Your AI.";
+    public bool HasWriterLine => Writer.Length > 0;
+
     /// <summary>The model's line: "Getting speech-to-text ready on this Mac · 42%", "Speech-to-text is ready.", why it
     /// couldn't download; "" once it's been ready a while (nothing to say).</summary>
     [ObservableProperty]
@@ -77,7 +85,7 @@ public sealed partial class WelcomeCardModel(bool mac) : ObservableObject
     /// writes the notes. Never a silent state.</summary>
     [ObservableProperty] public partial bool NeedsAi { get; set; }
     public const string AiTitle = "Notes need an AI";
-    public const string AiLine = "Gemini is free with your Google account. Syft Notes uses it to write your notes after every recording.";
+    public const string AiLine = "Gemini is free with your Google account. Syft Notes installs Google's helper, opens its sign-in page, and writes your notes with it after every recording.";
     public const string GoogleButton = "Continue with Google";
     public const string OtherAiLabel = "Use Claude or ChatGPT";
 

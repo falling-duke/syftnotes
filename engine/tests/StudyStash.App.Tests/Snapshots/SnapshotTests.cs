@@ -67,13 +67,13 @@ public class SnapshotTests
         await SnapshotSetup.Check(Stage.Surface(() => new SettingsView { DataContext = model, DrawChrome = true }, ThemeVariant.Light, new Size(1000, 940), new Thickness(32), 936, 876));
     }
 
-    /// <summary>The first screen after the welcome: are you a student.</summary>
+    /// <summary>The first run's welcome: what to record, the one press that starts everything.</summary>
     [AvaloniaFact]
     public Task First_run_funnel_light()
     {
         var setup = SetupModel.For(SkinKind.Mac);
         setup.OneButton = true;
-        var funnel = new FunnelModel(setup, new FunnelServices()) { WithCanvas = true, Step = FunnelStep.Student };
+        var funnel = new FunnelModel(setup, new FunnelServices());
         return SnapshotSetup.Check(Stage.Surface(() => new MacFunnel { DataContext = funnel, DrawChrome = true }, ThemeVariant.Light, new Size(684, 724)));
     }
 

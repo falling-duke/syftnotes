@@ -110,13 +110,13 @@
 
       <!-- Home, when an AI app (Claude, ChatGPT) was open as Syft Notes started and its connection from an older copy
            waits for it to close: "Close Claude first", one button that closes it, puts it right and opens it again. -->
-      <Panel IsVisible="{Binding HasCloseAsk}" Margin="0,28,0,0" MaxWidth="560" HorizontalAlignment="Left">
+      <Panel IsVisible="{Binding HasCloseAsk}" Margin="0,28,0,0">
         <v:CloseAppFirst Name="HomeCloseApp" DataContext="{Binding CloseAsk}" />
       </Panel>
 
       <!-- Home, after a first run: "Ready when you are". How to record, where the menu bar icon lives, how the model's
            download is getting on, and why the microphone can't be used yet when it can't. Got it puts it away. -->
-      <Panel IsVisible="{Binding HasWelcome}" Margin="0,28,0,0" MaxWidth="560" HorizontalAlignment="Left">
+      <Panel IsVisible="{Binding HasWelcome}" Margin="0,28,0,0">
       <StackPanel Spacing="14" DataContext="{Binding Welcome}" x:DataType="vm:WelcomeCardModel">
       <!-- A first run that ended with no AI ("Later"): Continue with Google, until an AI writes the notes. -->
       <Border Name="NeedsAiCard" Classes="free-ai" IsVisible="{Binding NeedsAi}">
@@ -133,23 +133,21 @@
         <StackPanel Spacing="10">
           <TextBlock Name="WelcomeTitle" Classes="free-ai-lead" Text="{x:Static vm:WelcomeCardModel.Title}" />
           <TextBlock Name="WelcomeLede" Classes="free-ai-more" Text="{Binding Lede}" />
+          <TextBlock Name="WelcomeWriter" Classes="free-ai-more" Text="{Binding WriterLine}" IsVisible="{Binding HasWriterLine}" />
           <TextBlock Name="WelcomeWhere" Classes="free-ai-more" Text="{Binding WhereLine}" />
-          <Button Name="WelcomeShowIt" Classes="btn sm" HorizontalAlignment="Left" Content="{x:Static vm:WelcomeCardModel.ShowItLabel}" Command="{Binding ShowItCommand}"
-                  IsVisible="{Binding CanShowIt}" />
           <!-- A first run that ended with no Canvas: classes are added by hand. -->
-          <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding AddClasses}">
-            <TextBlock Name="WelcomeClasses" Classes="free-ai-more" Text="{Binding ClassesLine}" VerticalAlignment="Center" />
-            <Button Name="WelcomeAddClass" Grid.Column="1" Classes="btn sm" Margin="12,0,0,0" Content="{Binding AddClassLabel}" Command="{Binding AddClassCommand}" VerticalAlignment="Center" />
-          </Grid>
-          <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasMicLine}">
-            <TextBlock Name="WelcomeMic" Classes="free-ai-problem" Text="{Binding MicLine}" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Classes="btn sm" Margin="12,0,0,0" Content="{Binding MicButton}" Command="{Binding MicCommand}" VerticalAlignment="Center" />
-          </Grid>
-          <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasModelLine}">
-            <TextBlock Name="WelcomeModel" Classes="free-ai-more" Text="{Binding ModelLine}" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Classes="btn sm" Margin="12,0,0,0" Content="Try again" Command="{Binding RetryCommand}" IsVisible="{Binding ModelFailed}" VerticalAlignment="Center" />
-          </Grid>
-          <Button Name="WelcomeGotIt" Classes="btn sm" HorizontalAlignment="Right" Content="Got it" Command="{Binding GotItCommand}" />
+          <TextBlock Name="WelcomeClasses" Classes="free-ai-more" Text="{Binding ClassesLine}" IsVisible="{Binding AddClasses}" />
+          <TextBlock Name="WelcomeMic" Classes="free-ai-problem" Text="{Binding MicLine}" IsVisible="{Binding HasMicLine}" />
+          <TextBlock Name="WelcomeModel" Classes="free-ai-more" Text="{Binding ModelLine}" IsVisible="{Binding HasModelLine}" />
+          <!-- What each line asks for, then Got it: one row, under the words' own left edge. -->
+          <WrapPanel Margin="0,4,0,0" ItemSpacing="8" LineSpacing="8">
+            <Button Name="WelcomeMicButton" Classes="btn sm" Content="{Binding MicButton}" Command="{Binding MicCommand}" IsVisible="{Binding HasMicLine}" />
+            <Button Classes="btn sm" Content="Try again" Command="{Binding RetryCommand}" IsVisible="{Binding ModelFailed}" />
+            <Button Name="WelcomeAddClass" Classes="btn sm" Content="{Binding AddClassLabel}" Command="{Binding AddClassCommand}" IsVisible="{Binding AddClasses}" />
+            <Button Name="WelcomeShowIt" Classes="btn sm" Content="{x:Static vm:WelcomeCardModel.ShowItLabel}" Command="{Binding ShowItCommand}"
+                    IsVisible="{Binding CanShowIt}" />
+            <Button Name="WelcomeGotIt" Classes="btn sm" Content="Got it" Command="{Binding GotItCommand}" />
+          </WrapPanel>
         </StackPanel>
       </Border>
       </StackPanel>

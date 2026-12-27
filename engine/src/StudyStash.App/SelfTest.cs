@@ -413,8 +413,8 @@ public static partial class SelfTest
         Shot(Shell.Windows.Main, "library-empty");
     }
 
-    /// <summary>Just this computer, as every first run starts now: the funnel. Get started makes the library here
-    /// (listening to this computer alone), asks for the microphone and starts the model; then "What will you record?" (yes),
+    /// <summary>Just this computer, as every first run starts now: the funnel. The welcome's My classes makes the library here
+    /// (listening to this computer alone), asks for the microphone and starts the model; then
     /// Connect your classes (pictured: the self-test has no browser or Canvas, so its school "doesn't use Canvas"),
     /// Connect your AI (no AI here: Skip, the one more push to Gemini, then Later), and the window closes on Home with
     /// "Ready when you are" and "Notes need an AI". Open when you log in starts ticked and is unticked first (the
@@ -426,26 +426,19 @@ public static partial class SelfTest
         var m = Shell.Windows.SetupModel ?? throw new InvalidOperationException("no setup window");
         var f = Shell.Windows.Funnel ?? throw new InvalidOperationException("a first run should open the funnel");
         if (!m.OnStart || m.Steps.Count != 1 || !f.OnWelcome) throw new InvalidOperationException($"a first run should open on the welcome, got {m.Step}/{f.Step}");
-        Say($"welcome: \"{SetupModel.StartTitle}\" · {f.WelcomeLabel} · open when you log in {(m.StartAtLogin ? "ticked" : "unticked")}");
+        Say($"welcome: \"{SetupModel.StartTitle}\" · my classes, or meetings · open when you log in {(m.StartAtLogin ? "ticked" : "unticked")}");
         if (!m.StartAtLogin) throw new InvalidOperationException("Open Syft Notes when you log in should start ticked");
         await Settle();
         Shot(Shell.Windows.Setup, "setup-welcome");
         m.StartAtLogin = false;
-        var started = f.GetStartedCommand.ExecuteAsync(null);
+        // My classes: the library made, then Connect your classes opens (its way to Canvas made from the library's state).
+        var started = f.IAmAStudentCommand.ExecuteAsync(null);
         if (await Until(() => m.Starting || started.IsCompleted, 5) && m.Starting) Shot(Shell.Windows.Setup, "setup-getting-ready");
         await started;
-        bool asked = await Until(() => f.OnStudent, 30);
-        Say(asked ? $"get started: the library is made · \"What will you record?\" · {f.StepLabel}" : $"get started: no \"What will you record?\" ({m.LibraryResult})");
-        if (!asked || !m.LibraryOk) throw new InvalidOperationException("Get started didn't make the library and go on to \"What will you record?\"");
-        await Settle();
-        Shot(Shell.Windows.Setup, "setup-student");
-
-        // A student: Connect your classes opens (its way to Canvas made from the library's state).
-        f.IAmAStudentCommand.Execute(null);
-        bool classes = await Until(() => f.OnClasses && (f.AddOn is not null || f.Canvas is not null), 15);
-        Say(classes ? $"classes: {(f.FindsItself ? "Syft Notes added to the browser, then Canvas found by itself" : "the school's Canvas, then the code")} · {f.StepLabel}"
-            : "classes: the step didn't open");
-        if (!classes) throw new InvalidOperationException("Connect your classes didn't open");
+        bool classes = await Until(() => f.OnClasses && (f.AddOn is not null || f.Canvas is not null), 30);
+        Say(classes ? $"my classes: the library is made · {(f.FindsItself ? "Syft Notes added to the browser, then Canvas found by itself" : "the school's Canvas, then the code")} · {f.StepLabel}"
+            : $"my classes: Connect your classes didn't open ({m.LibraryResult})");
+        if (!classes || !m.LibraryOk) throw new InvalidOperationException("My classes didn't make the library and go on to Connect your classes");
         await Settle();
         Shot(Shell.Windows.Setup, "setup-classes");
         // No Canvas or browser here: the school "doesn't use Canvas", and Home offers adding classes by hand.
@@ -465,8 +458,8 @@ public static partial class SelfTest
             : $"later: the window never closed ({m.LibraryResult})");
         if (!closed || !host.Settings.SetupDone || host.Settings.Role != AppRole.Both) throw new InvalidOperationException("the funnel didn't set up just this computer");
         if (host.Settings.SetupAi != "later" || !host.Settings.AddClassesOnHome) throw new InvalidOperationException("Home wasn't told to offer an AI and adding classes");
-        if (!m.LibraryOk || host.LocalLibrary is not { } lib) throw new InvalidOperationException("Get started didn't make its library");
-        if (host.LoginItems.StartsAtLogin(host.Home)) throw new InvalidOperationException("unticked, Get started still added a login item");
+        if (!m.LibraryOk || host.LocalLibrary is not { } lib) throw new InvalidOperationException("\"My classes\" didn't make its library");
+        if (host.LoginItems.StartsAtLogin(host.Home)) throw new InvalidOperationException("unticked, setup still added a login item");
         bool needsAi = await Until(() => Shell.Windows.WelcomeCard is { NeedsAi: true, AddClasses: true }, 15);
         await Settle();
         Shot(Shell.Windows.Main, "home-needs-ai");
@@ -483,8 +476,8 @@ public static partial class SelfTest
                 throw new InvalidOperationException("Just this computer's library isn't listening on this computer alone");
         }
         // No AI here (the self-test finds none): the library writes no notes until the first lecture's page asks which.
-        Say($"notes after Get started: {(cfg.SummaryEnabled ? "on" : "waiting for the first lecture's page to ask which AI")}");
-        if (cfg.SummaryEnabled) throw new InvalidOperationException("with no AI here, Get started should leave the notes to the first lecture's page");
+        Say($"notes after setup: {(cfg.SummaryEnabled ? "on" : "waiting for the first lecture's page to ask which AI")}");
+        if (cfg.SummaryEnabled) throw new InvalidOperationException("with no AI here, setup should leave the notes to the first lecture's page");
         // The self-test's own engine stands in for the AI a student would pick there (never a real Ollama), with a class
         // to sort into: the library starts again to use them.
         cfg.OllamaHost = Engine!.Url;
@@ -508,7 +501,7 @@ public static partial class SelfTest
         await Settle();
         Shot(Shell.Windows.Main, "home-welcome-card");
         Say(card ? $"home: \"{WelcomeCardModel.Title}\" · {Shell.Windows.WelcomeCard!.ModelLine}" : "home: no \"Ready when you are\" card");
-        if (!card) throw new InvalidOperationException("Home didn't show \"Ready when you are\" after Get started");
+        if (!card) throw new InvalidOperationException("Home didn't show \"Ready when you are\" after setup");
     }
 
     /// <summary>The addresses something listens on at <paramref name="port"/>, as the system lists them; null where it

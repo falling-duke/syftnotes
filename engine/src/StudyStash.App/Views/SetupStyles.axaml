@@ -24,8 +24,13 @@
   <Style Selector="StackPanel.setup-page">
     <Setter Property="Margin" Value="40,30,40,16" />
   </Style>
+  <!-- With no step's line over it, the title still sits where the first run's pages have theirs. -->
+  <Style Selector="StackPanel.setup-page.funnel-height">
+    <Setter Property="Margin" Value="40,58,40,16" />
+  </Style>
+  <!-- The buttons under it end on the page's own edges: Back under its first word, the way on under its cards' right. -->
   <Style Selector="Grid.setup-foot">
-    <Setter Property="Margin" Value="40,8,24,24" />
+    <Setter Property="Margin" Value="40,8,40,24" />
   </Style>
   <Style Selector="Grid.setup-foot Button.btn">
     <Setter Property="MinWidth" Value="100" />
