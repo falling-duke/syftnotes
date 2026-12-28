@@ -6,14 +6,13 @@ using StudyStash.Core.Ai;
 
 namespace StudyStash.App.ViewModels;
 
-/// <summary>The first run's screens, one at a time, in order (a student who isn't one, or whose school has no Canvas,
-/// goes from <see cref="Student"/> straight to <see cref="Ai"/>).</summary>
+/// <summary>The first run's screens, one at a time, in order (meetings, or a school with no Canvas, go straight to
+/// <see cref="Ai"/>).</summary>
 public enum FunnelStep
 {
-    /// <summary>"Record lectures and meetings. Get the notes." and Get started, which makes the library here.</summary>
+    /// <summary>"Record lectures and meetings. Get the notes." and what to record, classes or meetings: the one press that
+    /// makes the library here.</summary>
     Welcome,
-    /// <summary>"What will you record?": classes, or meetings and calls.</summary>
-    Student,
     /// <summary>Connect your classes: Syft Notes added to the browser, and the student's Canvas found.</summary>
     Classes,
     /// <summary>The first sync, a line per stage.</summary>
@@ -49,7 +48,7 @@ public sealed class FunnelServices
     public Func<GuidedSetupModel>? MakeReady { get; init; }
     /// <summary>The library writes the notes, and answers questions, with this AI from now on. True when it took it.</summary>
     public Func<string, Task<bool>> UseAi { get; init; } = _ => Task.FromResult(true);
-    /// <summary>What the library is for, once the student says.</summary>
+    /// <summary>What the library is for, from the welcome's press.</summary>
     public Func<IReadOnlyList<string>, Task> SetUses { get; init; } = _ => Task.CompletedTask;
     /// <summary>Settings → Your AI's own Connect for an AI signed in here (<see cref="GuidedServices.Connect"/>), run in the
     /// background once it's picked; null: nothing is connected (a test).</summary>
@@ -65,13 +64,13 @@ public sealed class FunnelServices
 public sealed record FunnelEnd(bool Student, bool Canvas, string Ai);
 
 /// <summary>
-/// The first run, as one plain funnel: the welcome's one button (which makes the library on this computer, asks for
-/// the microphone and starts the speech model, as before), "What will you record?", connect your classes (the app adds
-/// Syft Notes to the browser and finds the student's Canvas), the first sync with a line per stage, connect your AI
-/// (Claude, ChatGPT or Gemini, with Continue with Google, free, as the highlighted default, and one more push to it
-/// before anyone leaves without an AI), then straight to Home. One screen at a time, a small step indicator, Back on
-/// every screen. Getting an AI ready is guided setup's own install and hidden sign-in, through
-/// <see cref="ConnectAiAsync"/> alone.
+/// The first run, in as few presses as it can be: the welcome's "My classes" or "Meetings, calls and talks" (which makes
+/// the library on this computer, asks for the microphone and starts the speech model), connect your classes (the app adds
+/// Syft Notes to the browser and finds the student's Canvas), the first sync, which moves on by itself once the due dates
+/// are in, connect your AI (Claude, ChatGPT or Gemini, with Continue with Google, free, as the highlighted default, and
+/// one more push to it before anyone leaves without an AI), then straight to Home. An AI signed in here already writes the
+/// notes with no screen at all, so meetings with one are a single press. Back on every screen. Getting an AI ready is
+/// guided setup's own install and hidden sign-in, through <see cref="ConnectAiAsync"/> alone.
 /// </summary>
 public sealed partial class FunnelModel : ObservableObject, IDisposable
 {
@@ -83,11 +82,11 @@ public sealed partial class FunnelModel : ObservableObject, IDisposable
         Setup = setup;
         this.services = services;
         // Get started's own ending (the library made, the microphone asked for, an AI already here picked) is the
-        // welcome's end now, not the first run's.
-        Setup.OnFinish = AfterGetStarted;
+        // welcome's end, not the first run's.
+        Setup.OnFinish = () => libraryMade = true;
         Setup.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is nameof(SetupModel.Starting) or nameof(SetupModel.LibraryOk) or nameof(SetupModel.HasStartProblem)) OnPropertyChanged(nameof(WelcomeLabel));
+            if (e.PropertyName is nameof(SetupModel.Starting) or nameof(SetupModel.HasStartProblem)) OnPropertyChanged(nameof(ShowStartHint));
         };
         Dots();
     }
@@ -95,13 +94,12 @@ public sealed partial class FunnelModel : ObservableObject, IDisposable
     /// <summary>The welcome's words, the library Get started makes, and "Open Syft Notes when you log in".</summary>
     public SetupModel Setup { get; }
 
-    [NotifyPropertyChangedFor(nameof(OnWelcome), nameof(OnStudent), nameof(OnClasses), nameof(OnSync), nameof(OnAi), nameof(StepLabel), nameof(CanGoBack),
+    [NotifyPropertyChangedFor(nameof(OnWelcome), nameof(OnClasses), nameof(OnSync), nameof(OnAi), nameof(StepLabel), nameof(ShowSteps), nameof(CanGoBack),
         nameof(OnPage), nameof(ShowAiChoices))]
     [ObservableProperty]
     public partial FunnelStep Step { get; set; }
 
     public bool OnWelcome => Step == FunnelStep.Welcome;
-    public bool OnStudent => Step == FunnelStep.Student;
     public bool OnClasses => Step == FunnelStep.Classes;
     public bool OnSync => Step == FunnelStep.Sync;
     public bool OnAi => Step == FunnelStep.Ai;
@@ -109,7 +107,7 @@ public sealed partial class FunnelModel : ObservableObject, IDisposable
     public bool OnPage => !OnWelcome;
 
     /// <summary>Canvas is part of this run: a student whose school has it (until they say otherwise).</summary>
-    [NotifyPropertyChangedFor(nameof(StepLabel))]
+    [NotifyPropertyChangedFor(nameof(StepLabel), nameof(ShowSteps))]
     [ObservableProperty]
     public partial bool WithCanvas { get; set; } = true;
 
@@ -118,24 +116,26 @@ public sealed partial class FunnelModel : ObservableObject, IDisposable
 
     /// <summary>The steps this run goes through, in order.</summary>
     public IReadOnlyList<FunnelStep> Steps => WithCanvas
-        ? [FunnelStep.Welcome, FunnelStep.Student, FunnelStep.Classes, FunnelStep.Sync, FunnelStep.Ai]
-        : [FunnelStep.Welcome, FunnelStep.Student, FunnelStep.Ai];
+        ? [FunnelStep.Welcome, FunnelStep.Classes, FunnelStep.Sync, FunnelStep.Ai]
+        : [FunnelStep.Welcome, FunnelStep.Ai];
 
     /// <summary>Connect your classes was shown this run: it stays counted if the student then says their school has no
-    /// Canvas, so the count never shrinks under a step they've passed ("Step 2 of 4", then "Step 3 of 3").</summary>
+    /// Canvas, so the count never shrinks under a step they've passed ("Step 1 of 3", then "Step 2 of 2").</summary>
     bool sawClasses;
 
     /// <summary>The steps the indicator and "Step 2 of 4" count: <see cref="Steps"/>, plus Connect your classes once it's
     /// been shown.</summary>
     IReadOnlyList<FunnelStep> Counted => !WithCanvas && sawClasses
-        ? [FunnelStep.Welcome, FunnelStep.Student, FunnelStep.Classes, FunnelStep.Ai]
+        ? [FunnelStep.Welcome, FunnelStep.Classes, FunnelStep.Ai]
         : Steps;
 
     /// <summary>The step indicator's dots, one per step after the welcome.</summary>
     public ObservableCollection<FunnelDot> Indicator { get; } = [];
 
-    /// <summary>"Step 2 of 4", counting from after the welcome.</summary>
+    /// <summary>"Step 2 of 3", counting from after the welcome.</summary>
     public string StepLabel => $"Step {Counted.ToList().IndexOf(Step)} of {Counted.Count - 1}";
+    /// <summary>The indicator shows while there's more than one step to count.</summary>
+    public bool ShowSteps => Counted.Count > 2;
 
     void Dots()
     {
@@ -169,7 +169,7 @@ public sealed partial class FunnelModel : ObservableObject, IDisposable
 
     public bool CanGoBack => OnPage && !finishing;
 
-    /// <summary>Back: the screen before this one (the welcome's button then just moves on: the library is made).</summary>
+    /// <summary>Back: the screen before this one (the welcome's choices then just move on: the library is made).</summary>
     [RelayCommand]
     void Back()
     {
@@ -187,67 +187,60 @@ public sealed partial class FunnelModel : ObservableObject, IDisposable
         if (i > 0) Step = Steps[i - 1];
     }
 
-    // --- 1 · the welcome -----------------------------------------------------------------------------------------------
+    // --- 1 · the welcome: what will you record? ------------------------------------------------------------------------
 
-    /// <summary>The welcome's button: Get started (making the library, as the one-page welcome did), or Continue when
-    /// it's made and the student came Back to it.</summary>
-    public string WelcomeLabel => Setup.LibraryOk && !Setup.Starting ? "Continue" : Setup.ContinueLabel;
+    /// <summary>The library is made (once: back on the welcome, a press only moves on).</summary>
+    bool libraryMade;
+    bool starting;
 
-    [RelayCommand]
-    async Task GetStarted()
+    /// <summary>The welcome's quiet line (the microphone's question comes next; recordings stay here) shows while
+    /// there's nothing else to say in its place.</summary>
+    public bool ShowStartHint => !Setup.Starting && !Setup.HasStartProblem;
+
+    /// <summary>"My classes": Canvas next.</summary>
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    Task IAmAStudent() => StartAsync(student: true);
+
+    /// <summary>"Meetings, calls and talks": no Canvas, folders rather than classes (added by hand on Home, which says
+    /// so), and notes written for meetings.</summary>
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    Task NotAStudent() => StartAsync(student: false);
+
+    /// <summary>The press that starts everything: the library made here, the microphone asked for, the speech model's
+    /// download started and an AI already signed in found; then the library is told what it's for, and the next screen.
+    /// A library that couldn't be made leaves the welcome saying why, and either choice tries again.</summary>
+    async Task StartAsync(bool student)
     {
-        if (Setup.LibraryOk && !Setup.Starting && passedWelcome)
+        if (starting) return;
+        starting = true;
+        try
         {
-            Step = FunnelStep.Student;
-            return;
+            if (!libraryMade)
+            {
+                await Setup.NextCommand.ExecuteAsync(null);
+                if (!libraryMade) return;
+                AlreadyHere = services.AlreadyHere();
+            }
+            Student = student;
+            WithCanvas = student;
+            await services.SetUses([student ? "student" : "work"]);
+            Step = student ? FunnelStep.Classes : FunnelStep.Ai;
         }
-        await Setup.NextCommand.ExecuteAsync(null);
+        finally
+        {
+            starting = false;
+        }
     }
 
-    bool passedWelcome;
-
-    /// <summary>Get started finished: on to "What will you record?".</summary>
-    void AfterGetStarted()
-    {
-        passedWelcome = true;
-        OnPropertyChanged(nameof(WelcomeLabel));
-        AlreadyHere = services.AlreadyHere();
-        Step = FunnelStep.Student;
-    }
-
-    // --- 2 · what will you record? ----------------------------------------------------------------------------------------
-
+    /// <summary>"My school doesn't use Canvas": their classes are added on Home.</summary>
     [RelayCommand]
-    async Task IAmAStudent()
+    void NoCanvas()
     {
-        Student = true;
-        WithCanvas = true;
-        Step = FunnelStep.Classes;
-        await services.SetUses(["student"]);
-    }
-
-    /// <summary>Meetings and calls: no Canvas, folders rather than classes (added by hand on Home, which says so), and
-    /// notes written for meetings. The library goes by what it's told here.</summary>
-    [RelayCommand]
-    async Task NotAStudent()
-    {
-        Student = false;
         WithCanvas = false;
         Step = FunnelStep.Ai;
-        await services.SetUses(["work"]);
     }
 
-    /// <summary>A student whose school doesn't use Canvas (from either screen): their classes are added on Home.</summary>
-    [RelayCommand]
-    async Task NoCanvas()
-    {
-        Student = true;
-        WithCanvas = false;
-        Step = FunnelStep.Ai;
-        await services.SetUses(["student"]);
-    }
-
-    // --- 3 · connect your classes --------------------------------------------------------------------------------------
+    // --- 2 · connect your classes --------------------------------------------------------------------------------------
 
     /// <summary>Connect your classes with nothing typed (the add-on finds everything); null when the step asks for the
     /// school's address instead (<see cref="Canvas"/>'s own rows).</summary>
@@ -301,10 +294,33 @@ public sealed partial class FunnelModel : ObservableObject, IDisposable
                 if (Canvas is not null && Sync is null && services.MakeSync(Canvas) is { } sync)
                 {
                     Sync = sync;
+                    sync.PropertyChanged += (_, e) =>
+                    {
+                        if (e.PropertyName == nameof(FirstSyncModel.CanContinue)) OnceIn(sync);
+                    };
                     await sync.StartAsync();
                 }
                 break;
+            case FunnelStep.Ai:
+                // The AI signed in here already is the one, with nothing to ask (once: back here, the choices are open).
+                if (HasAlreadyHere && !triedAlreadyHere)
+                {
+                    triedAlreadyHere = true;
+                    await UseAlreadyHere();
+                }
+                break;
         }
+    }
+
+    bool movedOn, triedAlreadyHere;
+
+    /// <summary>The due dates are all in: on to the AI by itself, the files still coming in behind it (once: back on the
+    /// sync, Continue moves on). One that stopped, or came in with some missing, stays and says so.</summary>
+    void OnceIn(FirstSyncModel sync)
+    {
+        if (movedOn || !OnSync || !sync.CanContinue || sync.HasProblem || sync.Due.State != StageState.Done) return;
+        movedOn = true;
+        Next();
     }
 
     /// <summary>The step that asks for the school's address once and gives the code the add-on takes.</summary>
@@ -341,7 +357,7 @@ public sealed partial class FunnelModel : ObservableObject, IDisposable
         if (i >= 0 && i < Steps.Count - 1) Step = Steps[i + 1];
     }
 
-    // --- 5 · connect your AI -------------------------------------------------------------------------------------------
+    // --- 4 · connect your AI -------------------------------------------------------------------------------------------
 
     /// <summary>An AI Get started found signed in here on a plan, writing the notes already ("claude"); "" for none.</summary>
     [NotifyPropertyChangedFor(nameof(HasAlreadyHere), nameof(AlreadyHereName), nameof(AlreadyHereLine))]
@@ -352,7 +368,7 @@ public sealed partial class FunnelModel : ObservableObject, IDisposable
     public string AlreadyHereLine => HasAlreadyHere ? $"{AlreadyHereName} is signed in on this {Setup.DeviceWord}, so it writes your notes." : "";
 
     public const string AiTitle = "Connect your AI";
-    public const string AiLede = "Do you pay for Claude, ChatGPT or Gemini? Connect it, and Syft Notes uses it to write your notes.";
+    public const string AiLede = "Pick the one you pay for. Syft Notes installs its maker's helper, opens its sign-in page, and writes your notes with it.";
     public const string GoogleButton = "Continue with Google";
     public const string GoogleLine = "No plan? Gemini is free with your Google account.";
     public const string AgainTitle = "Notes need an AI";
@@ -451,7 +467,7 @@ public sealed partial class FunnelModel : ObservableObject, IDisposable
         Finish(id);
     }
 
-    /// <summary>"Continue with Claude": the AI Get started found here is the one, already writing the notes.</summary>
+    /// <summary>The AI Get started found here is the one, already writing the notes: Home (which says who writes them).</summary>
     [RelayCommand]
     async Task UseAlreadyHere()
     {

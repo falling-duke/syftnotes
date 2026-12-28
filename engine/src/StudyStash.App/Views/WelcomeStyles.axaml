@@ -5,8 +5,13 @@
   <Style Selector="StackPanel.welcome">
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="HorizontalAlignment" Value="Center" />
-    <Setter Property="MaxWidth" Value="420" />
-    <Setter Property="Margin" Value="32,0,32,8" />
+    <Setter Property="MaxWidth" Value="524" />
+    <Setter Property="Margin" Value="40,0,40,8" />
+  </Style>
+  <!-- The line under the first run's choices: always two lines' room, so nothing under it moves as it changes. -->
+  <Style Selector="Panel.welcome-says">
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Margin" Value="0,14,0,0" />
   </Style>
   <Style Selector="TextBlock.welcome-title">
     <Setter Property="TextAlignment" Value="Center" />

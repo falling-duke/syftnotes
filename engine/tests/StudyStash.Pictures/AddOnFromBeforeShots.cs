@@ -54,7 +54,6 @@ public class AddOnFromBeforeShots
         var context = CanvasFixtures.Context(handler, browsers: [Services.Browsers.Firefox]);
         var watch = new CanvasWatch(context) { Extension = new ExtensionKeeper(home.Path, () => context.Client) };
         using var f = Funnel(skin, new FunnelServices { MakeAddOn = () => new AddOnModel(context, watch, () => Added) });
-        await f.GetStartedCommand.ExecuteAsync(null);
         await f.IAmAStudentCommand.ExecuteAsync(null);
         await f.AddOn!.AddCommand.ExecuteAsync(null);
         handler.Json(HttpMethod.Get, "/api/v2/canvas/state", """{"state": "no_extension", "url": "https://school.instructure.com", "extension": {"connected": false, "refused_at": "2026-11-02T09:00:20Z"}}""");
@@ -86,7 +85,6 @@ public class AddOnFromBeforeShots
                 return c;
             },
         });
-        await f.GetStartedCommand.ExecuteAsync(null);
         await f.IAmAStudentCommand.ExecuteAsync(null);
         await f.AddOn!.AddCommand.ExecuteAsync(null);
         await watch.RefreshAsync();

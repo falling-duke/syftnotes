@@ -1,7 +1,9 @@
 <!-- The first run (macOS): one screen at a time. The welcome (the pixel s, "Record lectures and meetings. Get the notes." and
-     Get started); then, each with the step indicator, Back and one thing to do: "What will you record?", Connect your
-     classes (Syft Notes added to the browser, Canvas found by itself), the first sync (a line per stage, ticked as it
-     happens), and Connect your AI (Claude, ChatGPT, Gemini, and Continue with Google ringed as the default). Getting an AI
+     its two choices, My classes and Meetings, calls and talks: the one press that starts everything); then, each with the
+     step indicator, Back and one thing to do: Connect your classes (Syft Notes added to the browser, Canvas found by
+     itself), the first sync (a line per stage, ticked as it happens; it moves on by itself), and Connect your AI (Claude,
+     ChatGPT, Gemini, and Continue with Google ringed as the default). Every page's words, cards and buttons share one
+     left and one right edge, and every title sits at the same height (FunnelStyles, SetupStyles). Getting an AI
      ready is guided setup's own two screens (MacGetReady), shown in this window in the funnel's place. The same white
      sheet on the window's canvas as setup's pages (SetupStyles). -->
 <UserControl xmlns="https://github.com/avaloniaui"
@@ -34,31 +36,54 @@
         <Border Classes="setup-clip">
           <Panel>
 
-            <!-- 1 · The welcome: one button. It never greys while it works (the loader says it is). -->
+            <!-- 1 · The welcome: what to record, which starts everything. The choices never grey while it works (the
+                 loader under them says it is). -->
             <StackPanel Classes="welcome" IsVisible="{Binding OnWelcome}">
-              <c:SyftSplash Name="Mark" Kind="PopBack" Inline="True" Size="150" HorizontalAlignment="Center" />
+              <c:SyftSplash Name="Mark" Kind="PopBack" Inline="True" Size="104" HorizontalAlignment="Center" />
               <TextBlock Name="WelcomeTitle" Classes="page-title step-title welcome-title" Text="{x:Static vm:SetupModel.StartTitleLines}"
                          AutomationProperties.Name="{x:Static vm:SetupModel.StartTitle}" />
               <TextBlock Classes="page-lede step-lede welcome-lede" Text="{Binding Setup.StartLede}" />
-              <Button Name="GetStarted" Classes="btn ink welcome-go" Command="{Binding GetStartedCommand}" IsDefault="{Binding OnWelcome}"
-                      AutomationProperties.Name="{Binding WelcomeLabel}" AutomationProperties.HelpText="{Binding Setup.StartHint}">
-                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
-                  <c:SyftLoader Kind="HoppingBits" Size="20" IsActive="{Binding Setup.Starting}" IsVisible="{Binding Setup.Starting}" VerticalAlignment="Center" />
-                  <TextBlock Text="{Binding WelcomeLabel}" VerticalAlignment="Center" />
+              <StackPanel Spacing="10" Margin="0,24,0,0">
+                <Button Name="IAmAStudent" Classes="choice big" Command="{Binding IAmAStudentCommand}" AutomationProperties.Name="My classes">
+                  <Grid ColumnDefinitions="Auto,16,*">
+                    <c:Icon Classes="choice-icon" Glyph="school" />
+                    <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Classes="choice-title" Text="My classes" />
+                      <TextBlock Classes="choice-about" Text="Study notes, with due dates from Canvas. Meetings fit in too." />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+                <Button Name="NotAStudent" Classes="choice big" Command="{Binding NotAStudentCommand}" AutomationProperties.Name="Meetings, calls and talks">
+                  <Grid ColumnDefinitions="Auto,16,*">
+                    <c:Icon Classes="choice-icon" Glyph="forum" />
+                    <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Classes="choice-title" Text="Meetings, calls and talks" />
+                      <TextBlock Classes="choice-about" Text="Notes with decisions and action items, in your own folders" />
+                    </StackPanel>
+                  </Grid>
+                </Button>
+              </StackPanel>
+              <!-- One line's place under the choices: where recordings stay, that it's getting ready, or what went wrong. -->
+              <Panel Classes="welcome-says">
+                <TextBlock Name="StartHint" Classes="hint" Text="{Binding Setup.StartHint}" TextAlignment="Center"
+                           IsVisible="{Binding ShowStartHint}" />
+                <StackPanel Name="GettingReady" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Top" IsVisible="{Binding Setup.Starting}">
+                  <c:SyftLoader Kind="HoppingBits" Size="20" IsActive="{Binding Setup.Starting}" VerticalAlignment="Center" />
+                  <TextBlock Classes="say" Text="{Binding Setup.ContinueLabel}" />
                 </StackPanel>
-              </Button>
-              <TextBlock Name="StartHint" Classes="hint welcome-hint" Text="{Binding Setup.StartHint}" IsVisible="{Binding !Setup.HasStartProblem}" />
-              <Grid Classes="welcome-problem" ColumnDefinitions="Auto,8,*" IsVisible="{Binding Setup.HasStartProblem}">
-                <c:Icon Classes="warn" Size="16" VerticalAlignment="Top" Margin="0,2,0,0" />
-                <TextBlock Grid.Column="2" Name="StartProblem" Classes="say" Text="{Binding Setup.LibraryResult}" />
-              </Grid>
+                <Grid ColumnDefinitions="Auto,8,*" IsVisible="{Binding Setup.HasStartProblem}">
+                  <c:Icon Classes="warn" Size="16" VerticalAlignment="Top" Margin="0,2,0,0" />
+                  <TextBlock Grid.Column="2" Name="StartProblem" Classes="say" Text="{Binding Setup.LibraryResult}" />
+                </Grid>
+              </Panel>
               <CheckBox Name="OpenAtLogin" Classes="welcome-login" IsChecked="{Binding Setup.StartAtLogin}" IsEnabled="{Binding !Setup.Starting}"
                         Content="{x:Static vm:SetupModel.StartAtLoginLabel}" AutomationProperties.Name="{x:Static vm:SetupModel.StartAtLoginLabel}" />
             </StackPanel>
 
             <!-- Every step after it: the indicator, the page, and Back with the step's own buttons at the foot. -->
             <DockPanel IsVisible="{Binding OnPage}">
-              <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="40,22,40,0">
+              <Panel DockPanel.Dock="Top" Height="18" Margin="40,22,40,0">
+              <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding ShowSteps}">
                 <ItemsControl Name="Dots" ItemsSource="{Binding Indicator}" VerticalAlignment="Center">
                   <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
@@ -71,6 +96,7 @@
                 </ItemsControl>
                 <TextBlock Name="StepLabel" Classes="step-label" Text="{Binding StepLabel}" VerticalAlignment="Center" />
               </StackPanel>
+              </Panel>
 
               <Grid DockPanel.Dock="Bottom" Classes="setup-foot" ColumnDefinitions="Auto,*,Auto">
                 <Button Name="Back" Classes="btn" Command="{Binding BackCommand}" IsEnabled="{Binding CanGoBack}" Content="Back" />
@@ -96,35 +122,7 @@
               <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <Panel>
 
-                  <!-- 2 · What will you record? -->
-                  <StackPanel Classes="funnel-page" IsVisible="{Binding OnStudent}">
-                    <TextBlock Classes="page-title step-title" Text="What will you record?" />
-                    <TextBlock Classes="page-lede step-lede" Text="If it's both, pick classes: you can add folders for meetings too. Settings can change this any time." />
-                    <StackPanel Spacing="12" Margin="0,26,0,0">
-                      <Button Name="IAmAStudent" Classes="choice big" Command="{Binding IAmAStudentCommand}" AutomationProperties.Name="My classes">
-                        <Grid ColumnDefinitions="Auto,16,*">
-                          <c:Icon Classes="choice-icon" Glyph="school" />
-                          <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Classes="choice-title" Text="My classes" />
-                            <TextBlock Classes="choice-about" Text="Study notes, with your assignments and due dates from Canvas" />
-                          </StackPanel>
-                        </Grid>
-                      </Button>
-                      <Button Name="NotAStudent" Classes="choice big" Command="{Binding NotAStudentCommand}" AutomationProperties.Name="Meetings, calls and talks">
-                        <Grid ColumnDefinitions="Auto,16,*">
-                          <c:Icon Classes="choice-icon" Glyph="forum" />
-                          <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Classes="choice-title" Text="Meetings, calls and talks" />
-                            <TextBlock Classes="choice-about" Text="Notes with decisions and action items, filed in your own folders" />
-                          </StackPanel>
-                        </Grid>
-                      </Button>
-                    </StackPanel>
-                    <Button Name="NoCanvas" Classes="text-link small" HorizontalAlignment="Left" Margin="0,18,0,0" Command="{Binding NoCanvasCommand}"
-                            Content="My classes, but my school doesn't use Canvas" />
-                  </StackPanel>
-
-                  <!-- 3 · Connect your classes, with nothing to type: added to the browser, then Canvas found. -->
+                  <!-- 2 · Connect your classes, with nothing to type: added to the browser, then Canvas found. -->
                   <StackPanel Classes="funnel-page" IsVisible="{Binding OnClasses}">
                     <TextBlock Classes="page-title step-title" Text="Connect your classes" />
                     <TextBlock Classes="page-lede step-lede" Text="Syft Notes brings in your classes, assignments and due dates from Canvas, with your own sign-in. It only reads; nothing on Canvas changes." />
@@ -268,7 +266,7 @@
                     </StackPanel>
                   </StackPanel>
 
-                  <!-- 4 · The first sync: a line per stage, ticked as it really happens. -->
+                  <!-- 3 · The first sync: a line per stage, ticked as it really happens; on by itself once the due dates are in. -->
                   <StackPanel Classes="funnel-page" IsVisible="{Binding OnSync}">
                     <TextBlock Classes="page-title step-title" Text="Bringing in your classes" />
                     <TextBlock Classes="page-lede step-lede" Text="Syft Notes reads Canvas through your browser, with your own sign-in. The first time takes a few minutes." />
@@ -315,7 +313,7 @@
                     </StackPanel>
                   </StackPanel>
 
-                  <!-- 5 · Connect your AI: the three as equals, Continue with Google ringed as the default. -->
+                  <!-- 4 · Connect your AI: the three as equals, Continue with Google ringed as the default. -->
                   <StackPanel Classes="funnel-page" IsVisible="{Binding ShowAiChoices}">
                     <TextBlock Classes="page-title step-title" Text="{x:Static vm:FunnelModel.AiTitle}" />
                     <TextBlock Classes="page-lede step-lede" Text="{x:Static vm:FunnelModel.AiLede}" />
@@ -368,7 +366,7 @@
                     <TextBlock Classes="page-lede step-lede" Text="{x:Static vm:FunnelModel.AgainLede}" />
                     <Button Name="GoogleAgain" Classes="btn ink" HorizontalAlignment="Left" Margin="0,26,0,0" Command="{Binding ContinueWithGoogleCommand}"
                             IsDefault="{Binding AskedAgain}" Content="{x:Static vm:FunnelModel.GoogleButton}" />
-                    <TextBlock Classes="hint" Margin="0,14,0,0" Text="Without one, Syft Notes still records and writes down what's said. Home keeps this button until you connect an AI." />
+                    <TextBlock Classes="hint" Margin="0,14,0,0" Text="It installs Google's helper and opens its sign-in page. Without an AI, Syft Notes still records and writes down what's said, and Home keeps this button." />
                   </StackPanel>
                 </Panel>
               </ScrollViewer>

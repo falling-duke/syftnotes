@@ -34,7 +34,12 @@ public class FunnelTests
     static GuidedSetupModel Ready(AppSettings? settings = null)
     {
         settings ??= new AppSettings();
-        var services = new GuidedServices { Home = Path.GetTempPath(), Find = _ => AgentFound.None, OpenUrl = _ => { }, Post = a => a() };
+        var services = new GuidedServices
+        {
+            Home = Path.GetTempPath(), Find = _ => AgentFound.None, OpenUrl = _ => { }, Post = a => a(),
+            // Picking an AI starts its installer: here one that isn't there, so nothing is ever downloaded.
+            Installer = cli => new AgentInstall(cli, false, Path.Combine(Path.GetTempPath(), "ss-no-install.log"), new AgentInstaller("/nonexistent/no-installer", [], "none", ""), _ => null),
+        };
         return new GuidedSetupModel(SetupModel.For(SkinKind.Mac), services, () => settings, change => change(settings));
     }
 
@@ -70,7 +75,6 @@ public class FunnelTests
             MakeAddOn = () => { started++; return null; },
             MakeCanvas = () => { started++; return Task.FromResult<CanvasConnectModel?>(null); },
         });
-        await f.GetStartedCommand.ExecuteAsync(null);
         await f.IAmAStudentCommand.ExecuteAsync(null);
         Assert.True(f.OnClasses);
 
@@ -83,32 +87,11 @@ public class FunnelTests
     }
 
     [AvaloniaFact]
-    public async Task Get_started_makes_the_library_then_asks_if_they_are_a_student()
+    public async Task One_press_on_what_to_record_makes_the_library_once_and_goes_on()
     {
-        var (f, setup) = Make();
-        Assert.True(f.OnWelcome);
-        Assert.Equal("Get started", f.WelcomeLabel);
-        await f.GetStartedCommand.ExecuteAsync(null);
-        Assert.True(setup.LibraryOk);
-        Assert.True(f.OnStudent);
-        Assert.Equal("Step 1 of 4", f.StepLabel);
-        Assert.Equal(4, f.Indicator.Count);
-        Assert.True(f.Indicator[0].Current);
-
-        // Back to the welcome: its button just moves on now (the library is made).
-        f.BackCommand.Execute(null);
-        Assert.True(f.OnWelcome);
-        Assert.Equal("Continue", f.WelcomeLabel);
-        await f.GetStartedCommand.ExecuteAsync(null);
-        Assert.True(f.OnStudent);
-    }
-
-    [AvaloniaFact]
-    public async Task Not_a_student_goes_straight_to_the_AI_and_Home_offers_classes_by_hand()
-    {
-        FunnelEnd? end = null;
+        int made = 0;
         var uses = new List<string>();
-        var (f, _) = Make(new FunnelServices
+        var (f, setup) = Make(new FunnelServices
         {
             MakeReady = () => Ready(),
             SetUses = u =>
@@ -117,40 +100,66 @@ public class FunnelTests
                 return Task.CompletedTask;
             },
         });
-        f.OnFinish = e => end = e;
-        await f.GetStartedCommand.ExecuteAsync(null);
-        f.NotAStudentCommand.Execute(null);
-        Assert.True(f.OnAi);
-        // The library is told, or it would go on calling their folders classes and their meetings lectures.
-        Assert.Equal(["work"], uses);
-        Assert.Equal("Step 2 of 2", f.StepLabel);
-        Assert.Equal([FunnelStep.Student, FunnelStep.Ai], f.Indicator.Select(d => d.Step));
-        f.BackCommand.Execute(null);
-        Assert.True(f.OnStudent);
+        // The library can't be made: the welcome stays and says why.
+        setup.OnConnect = () =>
+        {
+            setup.LibraryOk = ++made > 1;
+            setup.LibraryResult = setup.LibraryOk ? "Ready." : "The disk is full.";
+            return Task.CompletedTask;
+        };
+        Assert.True(f.OnWelcome);
+        await f.IAmAStudentCommand.ExecuteAsync(null);
+        Assert.True(f.OnWelcome);
+        Assert.True(setup.HasStartProblem);
+        Assert.False(f.ShowStartHint);
+        Assert.Empty(uses);
 
-        // A student whose school has no Canvas: the same, as a student.
-        f.NoCanvasCommand.Execute(null);
+        // Pressed again it is, and Connect your classes follows with nothing else asked.
+        await f.IAmAStudentCommand.ExecuteAsync(null);
+        Assert.True(f.OnClasses);
+        Assert.Equal(["student"], uses);
+        Assert.Equal("Step 1 of 3", f.StepLabel);
+        Assert.Equal(3, f.Indicator.Count);
+        Assert.True(f.Indicator[0].Current);
+
+        // Back, and the other choice: the library isn't made again, and it's told what it's for now, or it would go on
+        // calling their folders classes and their meetings lectures.
+        f.BackCommand.Execute(null);
+        Assert.True(f.OnWelcome);
+        await f.NotAStudentCommand.ExecuteAsync(null);
+        Assert.Equal(2, made);
+        Assert.Equal(["student", "work"], uses);
         Assert.True(f.OnAi);
-        Assert.Equal(["work", "student"], uses);
+    }
+
+    [AvaloniaFact]
+    public async Task Meetings_go_straight_to_the_AI_and_Home_offers_folders_by_hand()
+    {
+        FunnelEnd? end = null;
+        var (f, _) = Make(new FunnelServices { MakeReady = () => Ready() });
+        f.OnFinish = e => end = e;
+        await f.NotAStudentCommand.ExecuteAsync(null);
+        Assert.True(f.OnAi);
+        Assert.False(f.ShowSteps); // one step: nothing to count
         f.SkipCommand.Execute(null);
         f.LaterCommand.Execute(null);
-        Assert.Equal(new FunnelEnd(Student: true, Canvas: false, Ai: ""), end);
+        Assert.Equal(new FunnelEnd(Student: false, Canvas: false, Ai: ""), end);
     }
 
     [AvaloniaFact]
     public async Task No_Canvas_from_the_classes_step_keeps_counting_up()
     {
         var (f, _) = Make(new FunnelServices { MakeReady = () => Ready() });
-        await f.GetStartedCommand.ExecuteAsync(null);
         await f.IAmAStudentCommand.ExecuteAsync(null);
-        Assert.Equal("Step 2 of 4", f.StepLabel);
+        Assert.Equal("Step 1 of 3", f.StepLabel);
 
-        // "My school doesn't use Canvas" on Connect your classes: on to the AI as step 3, never "Step 2 of 2".
+        // "My school doesn't use Canvas" on Connect your classes: on to the AI as step 2, never "Step 1 of 1".
         f.NoCanvasCommand.Execute(null);
         Assert.True(f.OnAi);
-        Assert.Equal("Step 3 of 3", f.StepLabel);
-        Assert.Equal([FunnelStep.Student, FunnelStep.Classes, FunnelStep.Ai], f.Indicator.Select(d => d.Step));
-        Assert.True(f.Indicator[1].Passed);
+        Assert.True(f.Student);
+        Assert.Equal("Step 2 of 2", f.StepLabel);
+        Assert.Equal([FunnelStep.Classes, FunnelStep.Ai], f.Indicator.Select(d => d.Step));
+        Assert.True(f.Indicator[0].Passed);
     }
 
     [AvaloniaFact]
@@ -173,7 +182,6 @@ public class FunnelTests
                 return Task.CompletedTask;
             },
         });
-        await f.GetStartedCommand.ExecuteAsync(null);
         await f.IAmAStudentCommand.ExecuteAsync(null);
         Assert.True(f.OnClasses);
         Assert.True(f.FindsItself);
@@ -236,7 +244,6 @@ public class FunnelTests
             MakeAddOn = () => new AddOnModel(context, new CanvasWatch(context)),
             MakeCanvas = () => Task.FromResult<CanvasConnectModel?>(new CanvasConnectModel(context, new CanvasWatch(context), forSetup: true)),
         });
-        await f.GetStartedCommand.ExecuteAsync(null);
         await f.IAmAStudentCommand.ExecuteAsync(null);
         bool finds = f.FindsItself;
         Assert.NotEqual(finds, f.AsksSchool);
@@ -266,7 +273,6 @@ public class FunnelTests
             MakeAddOn = () => new AddOnModel(context, watch),
             MakeCanvas = () => Task.FromResult<CanvasConnectModel?>(new CanvasConnectModel(context, watch, forSetup: true)),
         });
-        await f.GetStartedCommand.ExecuteAsync(null);
         await f.IAmAStudentCommand.ExecuteAsync(null);
         Assert.True(f.FindsItself);
         var addOn = f.AddOn!;
@@ -337,7 +343,6 @@ public class FunnelTests
                 return c;
             },
         });
-        await f.GetStartedCommand.ExecuteAsync(null);
         await f.IAmAStudentCommand.ExecuteAsync(null);
         await f.AddOn!.AddCommand.ExecuteAsync(null);
         await freshWatch.RefreshAsync();
@@ -370,7 +375,6 @@ public class FunnelTests
             MakeAddOn = () => new AddOnModel(context, watch, () => now),
             MakeCanvas = () => Task.FromResult<CanvasConnectModel?>(new CanvasConnectModel(context, watch, forSetup: true)),
         });
-        await f.GetStartedCommand.ExecuteAsync(null);
         await f.IAmAStudentCommand.ExecuteAsync(null);
         Assert.True(f.FindsItself);
         await f.AddOn!.StartAsync();
@@ -442,7 +446,6 @@ public class FunnelTests
                 return c;
             },
         });
-        await f.GetStartedCommand.ExecuteAsync(null);
         await f.IAmAStudentCommand.ExecuteAsync(null);
         Assert.True(f.AsksSchool);
         Assert.Equal(1, f.Canvas!.Current);
@@ -518,6 +521,31 @@ public class FunnelTests
         Assert.Equal(StageState.Done, sync.Files.State);
         Assert.Equal("Done. Your classes are in.", sync.DoneLine);
         sync.Dispose();
+    }
+
+    [AvaloniaFact]
+    public async Task Once_the_due_dates_are_in_the_sync_goes_on_to_the_AI_by_itself_once()
+    {
+        var rig = await SyncAsync();
+        var (f, _) = Make(new FunnelServices
+        {
+            MakeReady = () => Ready(),
+            MakeCanvas = () => Task.FromResult<CanvasConnectModel?>(new CanvasConnectModel(CanvasFixtures.Context(rig.Handler), rig.Watch, forSetup: true)),
+            MakeSync = _ => rig.Sync,
+        });
+        f.Step = FunnelStep.Sync;
+        await rig.Says(Syncing("syncing", 3, 2, 0));
+        Assert.True(f.OnSync);
+        await rig.Says(Syncing("syncing", 3, 3, 1));
+        Assert.True(f.OnAi); // the files carry on behind it
+
+        // Back on it, it stays until Continue.
+        f.BackCommand.Execute(null);
+        await rig.Says(Syncing("connected", 3, 3, 3, lastSync: "2025-09-25T17:30:00Z"));
+        Assert.True(f.OnSync);
+        f.NextCommand.Execute(null);
+        Assert.True(f.OnAi);
+        f.Dispose();
     }
 
     [AvaloniaFact]
@@ -605,8 +633,7 @@ public class FunnelTests
             AlreadyHere = () => alreadyHere,
         });
         f.OnFinish = e => end = e;
-        await f.GetStartedCommand.ExecuteAsync(null);
-        f.NotAStudentCommand.Execute(null);
+        await f.NotAStudentCommand.ExecuteAsync(null);
         return (f, used, () => end);
     }
 
@@ -668,14 +695,12 @@ public class FunnelTests
     }
 
     [AvaloniaFact]
-    public async Task An_AI_already_signed_in_here_is_offered_first_and_needs_nothing_more()
+    public async Task With_an_AI_already_signed_in_here_meetings_are_one_press_to_home()
     {
         var (f, used, end) = await AtAiAsync(alreadyHere: "claude");
-        Assert.True(f.HasAlreadyHere);
-        Assert.Equal("Claude is signed in on this Mac, so it writes your notes.", f.AlreadyHereLine);
-        f.UseAlreadyHereCommand.Execute(null);
-        Assert.Equal("claude", end()!.Ai);
-        Assert.Empty(used); // Get started already told the library
+        Assert.Equal(new FunnelEnd(Student: false, Canvas: false, Ai: "claude"), end());
+        Assert.False(f.ConnectingAi);
+        Assert.Empty(used); // the library was told as it was made
     }
 
     [AvaloniaFact]

@@ -201,9 +201,9 @@
                         <TextBlock Grid.Column="2" Classes="page-title step-title" Text="{Binding InstallTitle}" />
                       </Grid>
                       <TextBlock Classes="page-lede step-lede" Text="{Binding InstallLede}" />
-                      <StackPanel Orientation="Horizontal" Spacing="14" Margin="0,24,0,0" IsVisible="{Binding ShowInstallButton}">
-                        <Button Name="Install" Classes="btn sm ink" Command="{Binding InstallCommand}" Content="{Binding InstallButton}" />
-                        <TextBlock Classes="hint" Text="{Binding InstallSource}" VerticalAlignment="Center" MaxWidth="250" />
+                      <StackPanel Spacing="12" Margin="0,24,0,0" IsVisible="{Binding ShowInstallButton}">
+                        <Button Name="Install" Classes="btn sm ink" HorizontalAlignment="Left" Command="{Binding InstallCommand}" Content="{Binding InstallButton}" />
+                        <TextBlock Classes="hint" Text="{Binding InstallSource}" />
                       </StackPanel>
                       <StackPanel Spacing="10" Margin="0,26,0,0" MaxWidth="480" HorizontalAlignment="Stretch" IsVisible="{Binding Installing}">
                         <c:SyftLoader Kind="PixelProgress" Size="9" HorizontalAlignment="Left" />

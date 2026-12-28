@@ -210,7 +210,7 @@ public sealed partial class SetupModel : ObservableObject
     /// <summary>Under Get started: on a Mac, that the microphone is asked for next (one sentence before the system's own
     /// question); on Windows, which asks nothing, only where recordings stay.</summary>
     public string StartHint => skin == SkinKind.Mac
-        ? "Your Mac will ask next to let Syft Notes use the microphone. Recordings stay on this Mac."
+        ? "Your Mac will ask next to let Syft Notes use the microphone.\nRecordings stay on this Mac."
         : $"Recordings stay on this {DeviceWord}.";
     public const string StartAtLoginLabel = "Open Syft Notes when you log in";
     public bool OnStart => Step == SetupStep.Start;

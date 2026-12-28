@@ -1495,10 +1495,10 @@ public static partial class Shell
     }
 
     /// <summary>
-    /// A first run (<see cref="FunnelModel"/>): the welcome's Get started makes the library here, asks for the
+    /// A first run (<see cref="FunnelModel"/>): the welcome's press on what to record makes the library here, asks for the
     /// microphone, starts the model's download and picks an AI already signed in here for the notes (FirstRun); then
-    /// "What will you record?", connect your classes (Syft Notes added to the browser, Canvas found by itself), the first
-    /// sync, and connect your AI, each in this one window; then it closes on the library's Home. No guided setup chat and
+    /// connect your classes (Syft Notes added to the browser, Canvas found by itself), the first sync, and connect your AI
+    /// if there wasn't one, each in this one window; then it closes on the library's Home. No guided setup chat and
     /// no setup tools' door: there's nothing left to guide.
     /// </summary>
     static void ShowWelcome()
@@ -2060,6 +2060,7 @@ public static partial class Shell
         }
         card.Intro = host.Settings.WelcomeCard;
         card.NeedsAi = needsAi;
+        card.Writer = needsAi || NotesOff ? "" : host.AiStatus.NotesWriter;
         card.AddClasses = host.Settings.AddClassesOnHome;
         card.ForSchool = host.ForSchool;
         card.RecordKeys = Keybindings.Show(KeyAction.Record, mac);

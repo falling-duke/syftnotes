@@ -453,24 +453,24 @@ public sealed class GuidedSetupTests
         string? ready = null;
         g.ReadyForNotes = id => ready = id;
 
-        await g.GetReadyForNotesAsync("claude");
-        Assert.Equal(GuidedScreen.Install, g.Screen); // not on this computer yet
+        // Not on this computer yet. That one press installs it and opens its sign-in page, with nothing else to press.
+        File.WriteAllText(Path.Combine(rig.Bin, "login-delay"), "120");
+        var getting = g.GetReadyForNotesAsync("claude");
+        await Until(() => g.WaitingSignIn, "Claude installed, and its sign-in page opened by itself");
+        Assert.True(g.Installed);
+        Assert.Equal(GuidedScreen.SignIn, g.Screen);
         Assert.True(g.ForNotes);
         Assert.Equal("Back", g.ByHandLabel);
 
-        // Back, having done nothing: the step they left, and nothing picked.
+        // Back while it waits for the browser: the step they left, and nothing picked.
         g.ByHandCommand.Execute(null);
+        await getting;
         Assert.Equal((GuidedScreen.Manual, step, (string?)null), (g.Screen, rig.Setup.Step, ready));
         Assert.Equal("Set up by hand", g.ByHandLabel);
 
-        // This time through: one button installs it and moves on to signing in by itself, its own page signs in, and
-        // once its plan is checked it's back on the step by itself: no Continue to press anywhere.
+        // This time they sign in: once its plan is checked it's back on the step by itself.
+        File.Delete(Path.Combine(rig.Bin, "login-delay"));
         await g.GetReadyForNotesAsync("claude");
-        await g.InstallCommand.ExecuteAsync(null);
-        Assert.True(g.Installed);
-        Assert.Equal(GuidedScreen.SignIn, g.Screen);
-        File.WriteAllText(Path.Combine(rig.Bin, "signed-in"), "");
-        await g.OpenSignInCommand.ExecuteAsync(null);
         await Until(() => g.Screen == GuidedScreen.Manual, "Claude signed in, its plan checked, and back on the step");
         Assert.Equal((GuidedScreen.Manual, step, "claude"), (g.Screen, rig.Setup.Step, ready));
         Assert.Equal(["claude"], rig.AppsOf); // the Claude app and Claude Code get Syft Notes too, as Connect in Settings does
@@ -532,8 +532,7 @@ public sealed class GuidedSetupTests
                 view.DataContext = g;
                 var window = new Window { Content = view, Width = 900, Height = 700 };
                 window.Show();
-                await g.GetReadyForNotesAsync("codex");
-                _ = g.OpenSignInCommand.ExecuteAsync(null);
+                _ = g.GetReadyForNotesAsync("codex");
                 await Until(() => stuck ? g.SignInStuck : g.WaitingSignIn, stuck ? "the hidden sign-in having stopped at once" : "waiting for the browser");
                 Avalonia.Threading.Dispatcher.UIThread.RunJobs();
                 Assert.Equal(stuck, view.Part<Button>("SignInHelp").IsEffectivelyVisible);

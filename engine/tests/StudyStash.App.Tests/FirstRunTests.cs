@@ -32,7 +32,7 @@ public sealed class FirstRunTests
         Assert.Equal("Record lectures and meetings. Get the notes.", SetupModel.StartTitle);
         Assert.Equal("Press Record when it starts. Syft Notes writes down what's said, here on this Mac, and turns it into notes.", mac.StartLede);
         // The Mac's microphone question comes next, so the page says so; Windows asks nothing.
-        Assert.Equal("Your Mac will ask next to let Syft Notes use the microphone. Recordings stay on this Mac.", mac.StartHint);
+        Assert.Equal("Your Mac will ask next to let Syft Notes use the microphone.\nRecordings stay on this Mac.", mac.StartHint);
         Assert.True(mac.StartAtLogin);
 
         var win = SetupModel.For(SkinKind.Win);

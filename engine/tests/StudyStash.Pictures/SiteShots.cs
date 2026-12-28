@@ -71,10 +71,12 @@ public class SiteShots
 
     // --- the pictures ------------------------------------------------------------------------------------------------
 
-    /// <summary>The first run's one window: the pixel s, Get started, and Open Syft Notes when you log in.</summary>
+    /// <summary>The first run's one window: the pixel s, and what to record, which starts everything.</summary>
     static void Setup(ThemeVariant t)
     {
-        var welcome = new MacWelcome { DataContext = Scenes.Welcome(SkinKind.Mac), DrawChrome = true };
+        var setup = SetupModel.For(SkinKind.Mac);
+        setup.OneButton = true;
+        var welcome = new MacFunnel { DataContext = new FunnelModel(setup, new FunnelServices()), DrawChrome = true };
         var window = Stage(welcome, t, null);
         Save("setup", t, window, Bounds(window, welcome));
     }
