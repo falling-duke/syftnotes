@@ -14,23 +14,28 @@
           Classes.cv-info="{Binding IsInfo}" Classes.cv-ok="{Binding IsOk}" Classes.cv-warn="{Binding IsWarn}" Classes.cv-error="{Binding IsError}">
     <!-- A Grid, not a horizontal StackPanel: the message column needs a real width bound to wrap its text against
          (a stacking panel measures its children at infinite width along the stack axis). -->
-    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
-      <Border Grid.Column="0" Classes="cv-dot" VerticalAlignment="Top"
-              Classes.cv-info="{Binding IsInfo}" Classes.cv-ok="{Binding IsOk}" Classes.cv-warn="{Binding IsWarn}" Classes.cv-error="{Binding IsError}">
-        <TextBlock Text="{Binding Tone, Converter={x:Static vm:CanvasConverters.InfoBarGlyph}}" />
-      </Border>
-      <StackPanel Grid.Column="1" MinWidth="0" VerticalAlignment="Top">
-        <c:PageText Classes="cv-msg">
-          <Run Text="{Binding Title}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{Binding Text}" />
-        </c:PageText>
-        <c:SyftLoader Kind="PixelProgress" Size="8" IsVisible="{Binding HasProgress}" Progress="{Binding Progress, TargetNullValue=0}" IsIndeterminate="False" HorizontalAlignment="Left" Margin="0,6,0,0" />
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <!-- One line of words sits level with the button; the mark stays by the first line when they wrap. -->
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" VerticalAlignment="Center">
+        <Border Classes="cv-dot" VerticalAlignment="Top"
+                Classes.cv-info="{Binding IsInfo}" Classes.cv-ok="{Binding IsOk}" Classes.cv-warn="{Binding IsWarn}" Classes.cv-error="{Binding IsError}">
+          <TextBlock Text="{Binding Tone, Converter={x:Static vm:CanvasConverters.InfoBarGlyph}}" />
+        </Border>
+        <StackPanel Grid.Column="1" MinWidth="0">
+          <c:PageText Classes="cv-msg">
+            <Run Text="{Binding Title}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{Binding Text}" />
+          </c:PageText>
+          <c:SyftLoader Kind="PixelProgress" Size="8" IsVisible="{Binding HasProgress}" Progress="{Binding Progress, TargetNullValue=0}" IsIndeterminate="False" HorizontalAlignment="Left" Margin="0,6,0,0" />
+        </StackPanel>
+      </Grid>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+        <Button Classes="cv-btn" Classes.cv-primary="{Binding IsPrimary}" IsVisible="{Binding ShowWinButton}" Command="{Binding ActCommand}">
+          <TextBlock Text="{Binding ActionLabel}" />
+        </Button>
+        <Button Classes="cv-close" Margin="0,0,-8,0" AutomationProperties.Name="Close" IsVisible="{Binding CanClose}" Command="{Binding CloseCommand}">
+          <c:Icon Glyph="close" Size="16" />
+        </Button>
       </StackPanel>
-      <Button Grid.Column="2" Classes="cv-btn" Classes.cv-primary="{Binding IsPrimary}" IsVisible="{Binding ShowWinButton}" Command="{Binding ActCommand}">
-        <TextBlock Text="{Binding ActionLabel}" />
-      </Button>
-      <Button Grid.Column="3" Classes="cv-close" AutomationProperties.Name="Close" IsVisible="{Binding CanClose}" Command="{Binding CloseCommand}">
-        <c:Icon Glyph="close" Size="16" />
-      </Button>
     </Grid>
   </Border>
 </UserControl>

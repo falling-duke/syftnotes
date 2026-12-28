@@ -27,7 +27,7 @@
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="BorderBrush" Value="{DynamicResource CardStroke}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Padding" Value="16,12,8,12" />
+    <Setter Property="Padding" Value="16,12" />
     <Setter Property="MinHeight" Value="48" />
   </Style>
   <Style Selector="Border.cv-bar.cv-info">

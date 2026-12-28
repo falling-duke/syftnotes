@@ -760,7 +760,7 @@ public sealed partial class OverviewModel : ObservableObject
         if (soon.Length > 0 || due.Length > 0) return string.Join(" ", new[] { soon, due }.Where(x => x.Length > 0));
         if (canvas) return "Nothing due this week.";
         int notes = s.Classes.Sum(c => c.Lectures) + s.Unsorted;
-        if (notes == 0) return s.NotesOff ? "No notes yet. Record something and it lands here with its transcript." : "No notes yet. Record something and its notes land here.";
+        if (notes == 0) return ""; // the list below says there are none yet, and how to start
         string have = $"{Count(notes)} note{(notes == 1 ? "" : "s")} in {Count(s.Classes.Count).ToLowerInvariant()} folder{(s.Classes.Count == 1 ? "" : "s")}";
         if (s.Writing == 0) return have + ".";
         return s.NotesOff ? $"{have}, and {Count(s.Writing).ToLowerInvariant()} being filed." : $"{have}, and notes being written for {Count(s.Writing).ToLowerInvariant()}.";
