@@ -212,10 +212,7 @@ public static partial class Shell
         // Not started yet: its note opens, not recording. Recording starts on its own when the event does.
         if (pick.Start > DateTimeOffset.Now + PlanAhead && host.Settings.Role != AppRole.Library)
         {
-            var planned = host.PlanEvent(pick);
-            if (host.Recorder.Current?.Id == planned.Id) OpenRecording();
-            else OpenLecture(planned.Id);
-            Refresh();
+            OpenPlanned(pick);
             return;
         }
         if (host.Recorder.Current is { } live)
@@ -232,6 +229,15 @@ public static partial class Shell
             return;
         }
         await StartEventAsync(pick, openPage: true);
+    }
+
+    /// <summary>An event's note, not recording yet: opened to get ready in.</summary>
+    static void OpenPlanned(CalendarEvent e)
+    {
+        var planned = host.PlanEvent(e);
+        if (host.Recorder.Current?.Id == planned.Id) OpenRecording();
+        else OpenLecture(planned.Id);
+        Refresh();
     }
 
     /// <summary>Records an event that's on: into the note planned for it when it has one, else a new one.</summary>
@@ -290,6 +296,7 @@ public static partial class Shell
         var now = DateTimeOffset.Now;
         host.ForgetEndedPlans(now);
         host.ForgetEmptyPlans(library.Note is { Planned: true } open ? open.Id : typedWaiting?.Id);
+        SayEventSoon(now);
         if (host.Recorder.Current is not null || askingForMic) return;
         if (host.DuePlan(now) is not { } due || !plansTried.Add(due.Id))
         {
@@ -300,6 +307,23 @@ public static partial class Shell
         string name = WorkingTitle(due);
         Program.Log($"[calendar] {due.Id}: its event started: recording");
         Run(() => StartPlanAsync(due.Id, name, showing), "StartPlan");
+    }
+
+    static readonly HashSet<string> eventsReminded = [];
+
+    /// <summary>An event starts in ten minutes: said once (again if it's moved), whatever else is going on, since the
+    /// one before it may still be recording.</summary>
+    static void SayEventSoon(DateTimeOffset now)
+    {
+        if (!host.Settings.SetupDone || Upcoming.Soon(host.Calendars.Events, now).FirstOrDefault(x => !eventsReminded.Contains(Once(x))) is not { } e) return;
+        var wants = CalendarSettings.Load(host.Home);
+        if (!wants.AskAtStart) return;
+        eventsReminded.Add(Once(e));
+        bool records = wants.RecordClasses && EventClass.For(e.Title, host.CalendarClasses()) is not null;
+        Program.Log("[calendar] an event starts soon: saying so");
+        Notify(NoticeWords.EventSoon(e, now, records, () => OpenPlanned(e), () => DateTimeOffset.Now < e.Start));
+
+        static string Once(CalendarEvent e) => $"{e.Id} {e.Start.UtcTicks}";
     }
 
     static readonly HashSet<string> eventsOffered = [];

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using StudyStash.App.Services;
+using StudyStash.App.ViewModels;
 using StudyStash.Audio;
 using StudyStash.Core;
 using StudyStash.Core.Calendar;
@@ -67,6 +68,24 @@ public class AppCalendarTests
         Assert.Null(AppHost.EventOver(live, now.AddMinutes(66)));
         Assert.NotNull(AppHost.EventOver(live, now.AddMinutes(71)));
         host.StopRecording();
+    }
+
+    /// <summary>Ten minutes before an event, and not sooner or once it's started, a notification says so: the minutes
+    /// first, where it is, and what happens when it starts.</summary>
+    [Fact]
+    public void An_event_ten_minutes_away_is_said_with_when_and_where()
+    {
+        var now = new DateTimeOffset(2026, 10, 12, 13, 35, 0, DateTimeOffset.Now.Offset);
+        var e = new CalendarEvent("uid/3", "cal1", "ics:abc", "Capstone team sync", now.AddMinutes(10), now.AddMinutes(70), false, "Hall 204", [], null, false);
+        Assert.Empty(Upcoming.Soon([e], now.AddMinutes(-1)));
+        Assert.Equal(e, Assert.Single(Upcoming.Soon([e, e with { AllDay = true }, e with { Cancelled = true }], now)));
+        Assert.Empty(Upcoming.Soon([e], e.Start));
+
+        var notice = NoticeWords.EventSoon(e, now, recordsItself: false, () => { }, () => true);
+        Assert.Equal("In 10 minutes: Capstone team sync", notice.Title);
+        Assert.Contains("Hall 204. Syft Notes asks to record it", notice.Text);
+        // A meeting's link isn't somewhere to go.
+        Assert.DoesNotContain("example.com", NoticeWords.EventSoon(e with { Location = "https://example.com/j/1" }, now, true, () => { }, () => true).Text);
     }
 
     /// <summary>An event that hasn't started, clicked: its note is planned, not recorded. It records when the event

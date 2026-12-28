@@ -186,7 +186,8 @@ notes by week, and beside them what's due, its lists on Canvas and when it next 
 
 Paste your calendar's link (Google's secret iCal address, iCloud, Outlook or your school's) in
 **Settings → Calendars** and pick which calendars to share. Upcoming classes show in the menu bar,
-the quick panel and the library, and a lecture recorded during one is named after it and filed under
+the quick panel and the library. Ten minutes before one starts, a notification tells you, and another
+offers to record it when it does. A lecture recorded during one is named after it and filed under
 its class. When a recurring event looks like one of your classes, Syft Notes offers to file every
 one of them there.
 
