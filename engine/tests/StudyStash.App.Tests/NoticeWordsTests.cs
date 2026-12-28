@@ -145,7 +145,7 @@ public class NoticeWordsTests
     [Fact]
     public void An_update_that_didnt_take_is_said_on_the_next_start()
     {
-        Assert.Equal(("Syft Notes couldn't update", "You're still on 0.10.0. It tries again later, or you can download 0.10.1 now.", "Download"),
+        Assert.Equal(("Syft Notes couldn't update", "You're still on 0.10.0. You can press Update again, or download 0.10.1 now.", "Download"),
             NoticeWords.UpdateDidntTake("0.10.1", "0.10.0"));
         Assert.Null(NoticeWords.UpdateDidntTake("0.10.1", "0.10.1"));
         Assert.Null(NoticeWords.UpdateDidntTake("", "0.10.0"));
@@ -181,7 +181,7 @@ public class NoticeWordsTests
             NoticeWords.LighterModel(WhisperModels.Advise(FakeHardware.PlainPc().Probe())).Text,
             IconWords.WhereItIs(mac: false, hidden: false).Text,
             IconWords.WhereItIs(mac: true, hidden: true).Text,
-            NoticeWords.UpdateReady("10.10.10").Text,
+            NoticeWords.UpdateWaits("10.10.10").Text,
             NoticeWords.UpdateBlocked("10.10.10", "Move Syft Notes into Applications, then open it again, so it can update itself.").Text,
             NoticeWords.UpdateFailed("10.10.10", "10.10.9").Text,
         };

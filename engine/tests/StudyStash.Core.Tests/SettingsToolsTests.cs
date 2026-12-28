@@ -188,9 +188,9 @@ public sealed class SettingsToolsTests : IAsyncLifetime
         var (e2, t2) = await Call(mcp, "change_setting", new() { ["key"] = "appearance", ["value"] = "purple" });
         Assert.True(e2);
         Assert.Contains("system, light or dark", t2);
-        // A library's own: not on a laptop.
+        // Only a library on another computer has it.
         driver.Laptop = false;
-        var (e3, _) = await Call(mcp, "change_setting", new() { ["key"] = "auto_update", ["value"] = "on" });
+        var (e3, _) = await Call(mcp, "change_setting", new() { ["key"] = "library_auto_update", ["value"] = "on" });
         Assert.True(e3);
         var (e4, t4) = await Call(mcp, "open_settings", new() { ["section"] = "Nowhere" });
         Assert.True(e4);

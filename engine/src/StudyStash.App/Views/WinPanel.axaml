@@ -17,11 +17,11 @@
           BoxShadow="{DynamicResource ShadowLg}" ClipToBounds="True">
     <DockPanel>
       <!-- A newer version is out: install it now, from here (above the footer) -->
-      <Border DockPanel.Dock="Bottom" IsVisible="{Binding HasUpdate}" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="6,4">
-        <Button Name="UpdateNow" Classes="drop-plain" Height="32" Padding="8,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding UpdateCommand}">
+      <Border DockPanel.Dock="Bottom" IsVisible="{Binding Update.CanPress}" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="6,4">
+        <Button Name="UpdateNow" Classes="drop-plain" Height="32" Padding="8,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding Update.Press.Command}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <c:Icon Glyph="download" Size="16" VerticalAlignment="Center" />
-            <TextBlock Text="{Binding UpdateWords}" FontSize="{DynamicResource FontBody}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding Update.Row}" FontSize="{DynamicResource FontBody}" FontWeight="SemiBold" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
       </Border>

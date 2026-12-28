@@ -163,11 +163,12 @@ place, `Shell.Notify`, as a `Notice`.
   DMG, stages the new `.app` beside the old one, swaps them, and restarts any service that runs
   from the bundle. On Windows it runs the new Setup.exe silently, which closes the running app and
   relaunches it (and, should it stop short, opens the old copy again). Either way, only an installed copy
-  updates itself; a build folder or `dotnet run` never calls GitHub. The app installs only while
-  nothing is recording or being transcribed, and looks again right before the swap or the hand-off,
-  since a lecture may start while it downloads. With `auto_update` off it says a new version is out
-  and installs it when asked; a copy that can't replace itself (a Mac app opened from its disk image)
-  says what to do; an update that fails says so, and the first start of a new version says it updated.
+  can update; a build folder or `dotnet run` never calls GitHub. The app never installs a new version
+  by itself: a card at the foot of the sidebar offers it (`UpdateOffer`, the menu bar's row too), and
+  Update installs it, only while nothing is recording or being transcribed. It looks again right before
+  the swap or the hand-off, since a lecture may start while it downloads. A copy that can't replace
+  itself (a Mac app opened from its disk image) says what to do; an update that fails says so, and the
+  first start of a new version says it updated.
 - **The Mac app is one universal bundle**, started by a tiny native launcher
   (`macos/launcher.c`) at `Contents/MacOS/StudyStash` — the spot macOS reads the real Info.plist
   from (`LSUIElement`, the microphone usage strings), so it can't be a per-architecture `exec`.
@@ -203,7 +204,8 @@ place, `Shell.Notify`, as a `Notice`.
   exposed to the internet unless the student does that themselves.
 - **Secrets** (`claude.json`, the library password) are written readable by the owner only.
 - **Updates** come only from this repository's GitHub releases, which CI builds after the tests
-  pass; `studystash update` installs the newest one, and it happens automatically unless
+  pass. The app installs one when its Update is pressed, and `studystash update` installs the newest. Only
+  a library running without the app (`studystash run`) installs them by itself, unless its config.toml says
   `auto_update = false`.
 
 ## What's opt-in

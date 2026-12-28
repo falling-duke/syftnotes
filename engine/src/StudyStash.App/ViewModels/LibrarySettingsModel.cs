@@ -200,10 +200,8 @@ public sealed partial class LibrarySettingsModel : ObservableObject
     [ObservableProperty] public partial bool CanUpdateNow { get; set; }
     [ObservableProperty] public partial bool AutoUpdate { get; set; }
 
-    /// <summary>A library on this computer is the app's own: the switch updates both, and never mid-lecture. A laptop's
-    /// own switch is in General, and says so, so this one is taken for the library's.</summary>
-    public string AutoUpdateSub => IsHere ? "Syft Notes installs each new version by itself, never while you're recording"
-        : "The library's computer installs each new version by itself. This laptop has its own switch in General.";
+    /// <summary>Only a library on another computer has the switch: here, new versions wait for Update.</summary>
+    public string AutoUpdateSub => "The library's computer installs each new version by itself. This laptop's wait for you to press Update.";
     /// <summary>On a laptop, these are the library's updates (General has this laptop's own).</summary>
     public string UpdatesHeading => IsHere ? "Updates" : "Library updates";
     public string PasswordLine => HasPassword ? "Set. Your laptop connects with it." : "None: anyone who can reach the library can read it.";
@@ -384,17 +382,9 @@ public sealed partial class LibrarySettingsModel : ObservableObject
         if (!filling) _ = SendAsync(new JsonObject { ["notes"] = new JsonObject { ["sort"] = value } }, "Sorting");
     }
 
-    /// <summary>A library on this computer is the app's own, so its Update automatically is this computer's too: the app
-    /// reads client.toml's switch as well and installs only when both are on. Where the library's is on, the one shown
-    /// is this one (<see cref="AppAutoUpdate"/>); changing it sets both (<see cref="AppAutoUpdateChanged"/>).</summary>
-    public Func<bool>? AppAutoUpdate { get; init; }
-    public Action<bool>? AppAutoUpdateChanged { get; init; }
-
     partial void OnAutoUpdateChanged(bool value)
     {
-        if (filling) return;
-        if (IsHere) AppAutoUpdateChanged?.Invoke(value);
-        _ = SendAsync(new JsonObject { ["auto_update"] = value }, "Automatic updates");
+        if (!filling) _ = SendAsync(new JsonObject { ["auto_update"] = value }, "Automatic updates");
     }
 
     // --- reading ---------------------------------------------------------------------------------------------------
@@ -464,7 +454,7 @@ public sealed partial class LibrarySettingsModel : ObservableObject
             // Here, the version is this app's own; whether there's a newer one is the library's to say.
             UpdateLine = IsHere ? (newer && latest != Engine.Version ? $"Version {latest} is out. You have {Engine.Version}." : $"Syft Notes {Engine.Version}, the newest.")
                 : newer ? $"Version {latest} is out. The library has {Version}." : $"Your library has Syft Notes {Version}, the newest.";
-            AutoUpdate = Flag(u?["auto"]) && (!IsHere || AppAutoUpdate?.Invoke() != false);
+            AutoUpdate = Flag(u?["auto"]);
 
             var classes = (s["classes"] as JsonArray ?? []).OfType<JsonObject>().Select((c, i) => new LibraryClassRow
             {

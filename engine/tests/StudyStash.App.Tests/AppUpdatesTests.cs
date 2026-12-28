@@ -1,6 +1,10 @@
 using System.Threading.Channels;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
 using Microsoft.Extensions.Time.Testing;
 using StudyStash.App.Services;
+using StudyStash.App.ViewModels;
+using StudyStash.App.Views;
 using StudyStash.Audio;
 using StudyStash.Core;
 
@@ -36,7 +40,7 @@ public class AppUpdatesTests
             LatestNow = latestNow,
             Idle = idleNow ?? (() => idle),
             Enabled = () => enabled,
-            Automatic = () => automatic,
+            Unasked = automatic,
             OnDiskVersion = onDiskNow ?? (() => onDisk),
             Apply = apply ?? ((_, _, _, _) => Task.FromResult(true)),
             InstallerRelaunches = installerRelaunches,
@@ -77,22 +81,20 @@ public class AppUpdatesTests
     }
 
     [Fact]
-    public async Task With_auto_updates_off_a_move_at_the_same_version_says_finish_updating_not_a_new_version()
+    public async Task A_move_at_the_same_version_says_finish_updating_not_a_new_version()
     {
         var same = Release(Engine.Version);
-        var told = new List<UpdateNews>();
-        var updates = Updates_(onDisk: Engine.Version, automatic: false, latest: () => Task.FromResult<Release?>(same), moves: _ => true, told: told);
+        var updates = Updates_(onDisk: Engine.Version, automatic: false, latest: () => Task.FromResult<Release?>(same), moves: _ => true);
 
         Assert.Equal("available", await updates.RoundAsync());
         Assert.True(updates.FoundIsMove);
-        Assert.Equal(AppUpdates.MoveOnly, told.Single().Why);
         var check = await updates.CheckAsync();
         Assert.Equal(AppUpdates.MoveOnly, check.Why);
         var (line, canUpdate) = StudyStash.App.ViewModels.NoticeWords.UpdateChecked(check, Engine.Version);
         Assert.Contains("finish updating", line);
         Assert.DoesNotContain("is out", line);
         Assert.True(canUpdate);
-        Assert.Equal("Finish updating", new StudyStash.App.ViewModels.PanelModel { UpdateIsMove = true, UpdateVersion = Engine.Version }.UpdateWords);
+        Assert.Equal("Finish updating", new UpdateOffer { Found = NewVersion.From(updates) }.Row);
     }
 
     [Fact]
@@ -106,7 +108,7 @@ public class AppUpdatesTests
             FailedWhy = () => Bridge.NeedsFuse, RelaunchAndQuit = () => { }, Tell = told.Add, Log = _ => { }, Home = "unused",
         };
 
-        Assert.Equal("install failed", await updates.RoundAsync());
+        Assert.Equal("install failed", await updates.NowAsync());
         Assert.Equal(Bridge.NeedsFuse, told.Single(n => n.Kind == UpdateNewsKind.Failed).Why);
         var (title, text, action) = StudyStash.App.ViewModels.NoticeWords.MoveFailed(Bridge.NeedsFuse, Engine.Version);
         Assert.Contains("libfuse2", text);
@@ -255,24 +257,44 @@ public class AppUpdatesTests
         Assert.Equal(UpdateNewsKind.Restarting, Assert.Single(told).Kind); // remembered, so the next start can say if it took
     }
 
-    /// <summary>auto_update off: a new version is said (once), never installed by itself, and installs when asked.</summary>
-    [Fact]
-    public async Task With_auto_update_off_a_new_version_is_said_and_installs_when_asked()
+    /// <summary>A new version never installs by itself: it shows as a card at the foot of the sidebar, and its button
+    /// installs it, once the recording it was pressed during is over.</summary>
+    [AvaloniaFact]
+    public async Task A_new_version_shows_a_card_and_installs_only_once_its_button_is_pressed()
     {
         int applied = 0;
-        var told = new List<UpdateNews>();
+        bool idle = true;
+        Release? newest = null;
         var updates = Updates_(
-            automatic: false,
-            latest: () => Task.FromResult<Release?>(Release()),
-            apply: (_, _, _, _) => { applied++; return Task.FromResult(true); },
-            told: told);
+            automatic: false, idleNow: () => idle,
+            latest: () => Task.FromResult(newest),
+            apply: (_, _, _, _) => { applied++; return Task.FromResult(true); });
+        var library = new LibraryModel { Update = new(updates.NowAsync) };
+        updates.Changed += () => library.Update.Found = NewVersion.From(updates);
+        var side = new SidebarBody { DataContext = library };
+        var window = new Window { Content = side, Width = 244, Height = 700 };
+        window.Show();
+        var card = side.FindControl<Border>("UpdateCard")!;
+        var button = side.FindControl<Button>("UpdateNow")!;
 
+        Assert.Equal("up to date", await updates.RoundAsync());
+        Assert.False(card.IsVisible);
+
+        newest = Release();
         Assert.Equal("available", await updates.RoundAsync());
         Assert.Equal("available", await updates.RoundAsync());
+        Assert.True(card.IsVisible && button.IsVisible);
         Assert.Equal(0, applied);
-        Assert.Equal(UpdateNewsKind.Ready, Assert.Single(told).Kind);
-        Assert.Equal("relaunching", await updates.NowAsync());
+
+        idle = false;
+        button.Command!.Execute(null);
+        Assert.True(card.IsVisible);
+        Assert.False(button.IsVisible); // pressed: it says it's waiting for the recording
+        Assert.Equal(0, applied);
+        idle = true;
+        Assert.Equal("relaunching", await updates.RoundAsync());
         Assert.Equal(1, applied);
+        window.Close();
     }
 
     /// <summary>Update now asks GitHub afresh: the background rounds' hour-old answer may not know a release that
@@ -315,7 +337,7 @@ public class AppUpdatesTests
     }
 
     [Fact]
-    public async Task A_newer_copy_already_on_disk_relaunches_without_checking_for_a_release()
+    public async Task A_newer_copy_already_on_disk_relaunches_withnewestchecking_for_a_release()
     {
         bool asked = false;
         bool quit = false;
@@ -438,15 +460,6 @@ public class AppUpdatesTests
         public void Dispose()
         {
         }
-    }
-
-    [Fact]
-    public void Enabled_reads_auto_update_from_client_toml()
-    {
-        using var home = new TempHome();
-        Configs.SaveClient(new ClientConfig(home.Path) { AutoUpdate = false });
-
-        Assert.False(Configs.LoadClient(home.Path).AutoUpdate);
     }
 
     [Fact]

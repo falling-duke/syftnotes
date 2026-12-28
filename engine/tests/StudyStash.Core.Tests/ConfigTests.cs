@@ -51,13 +51,12 @@ public class ConfigTests
         using var dir = new TempDir();
         Configs.SaveClient(new ClientConfig(dir.Path)
         {
-            ServerUrl = "http://mini:8787", PoolKey = "pw", PoolName = "Pool", DisplayName = "Sam", AutoUpdate = false,
+            ServerUrl = "http://mini:8787", PoolKey = "pw", PoolName = "Pool", DisplayName = "Sam",
         });
         var back = Configs.LoadClient(dir.Path);
         Assert.Equal("http://mini:8787", back.ServerUrl);
         Assert.Equal("pw", back.PoolKey);
         Assert.Equal("Sam", back.DisplayName);
-        Assert.False(back.AutoUpdate);
         Assert.Equal("Pool", back.PoolName);
         Assert.Equal(dir["client.toml"], back.ConfigPath);
     }

@@ -765,11 +765,11 @@ with a dot.
 
 ## Updates
 
-Installed copies update themselves: they check for a new release a couple of minutes after starting and
-then every hour, and install it when nothing is recording or being transcribed and you aren't typing
-in a lecture's notes. To update right away, use **Update now** in **Settings → General → Updates**,
-or from the menu bar on a Mac. A laptop whose library is another computer has that library's own
-**Update now** and **Update automatically** under **Settings → Library**. Updates come through
+Syft Notes looks for a new release a couple of minutes after it starts, then every hour. When there's one, a card
+with an **Update** button shows at the bottom left of the window, and nothing installs until you press it. If you're
+recording, the update waits until the recording and its notes are done. The menu bar (the tray on Windows and Linux)
+and **Settings → General → Updates** have the same button. A laptop whose library is another computer has that
+library's own **Update now** and **Update automatically** under **Settings → Library**. Updates come through
 [Velopack](https://velopack.io): it downloads only what changed since your version when it can, checks it, and
 swaps it in once Syft Notes has quit, then opens it again; nothing asks for a password. A copy installed before
 Velopack (the Windows Setup.exe of 0.22 and earlier, the Linux tarball) moves itself over on its next update:

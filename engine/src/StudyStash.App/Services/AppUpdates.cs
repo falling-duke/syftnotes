@@ -9,15 +9,13 @@ namespace StudyStash.App.Services;
 /// <summary>What the student is told about an update, each a notification of its own (<see cref="AppUpdates.Tell"/>).</summary>
 public enum UpdateNewsKind
 {
-    /// <summary>A new version is out and updates aren't automatic here: Update installs it.</summary>
-    Ready,
     /// <summary>A new version is out, but this copy can't replace itself (<see cref="UpdateNews.Why"/> says what to do).</summary>
     CantInstall,
     /// <summary>The student asked for it: it's downloading and installing.</summary>
     Installing,
     /// <summary>The student asked for it while recording: it installs once the lecture's over.</summary>
     Waiting,
-    /// <summary>It didn't install: this version stays, and the next round tries again.</summary>
+    /// <summary>It didn't install: this version stays, and Update is there to press again.</summary>
     Failed,
     /// <summary>The new version is in place (a Mac) or Setup.exe has it (Windows): the app quits for it now.</summary>
     Restarting,
@@ -29,6 +27,10 @@ public sealed record UpdateNews(UpdateNewsKind Kind, Release Release, string? Wh
     public string Version => string.Join('.', Release.Version);
 }
 
+/// <summary>How far a new version is: there to install, or, once Update is pressed, held until the recording is over, or
+/// on its way in.</summary>
+public enum UpdateStage { Offered, Waiting, Installing }
+
 /// <summary>What <see cref="AppUpdates.CheckAsync"/> found (Settings' Check now): <see cref="Result"/> is one of
 /// <see cref="AppUpdates.Off"/>, <see cref="AppUpdates.CheckFailed"/>, <see cref="AppUpdates.UpToDate"/>,
 /// <see cref="AppUpdates.Available"/> or <see cref="AppUpdates.CantHere"/> (with <see cref="Why"/>); the last two
@@ -36,12 +38,12 @@ public sealed record UpdateNews(UpdateNewsKind Kind, Release Release, string? Wh
 public sealed record UpdateCheck(string Result, Release? Release = null, string? Why = null);
 
 /// <summary>
-/// The running app checking for a new release on its own (D4): 2 minutes after it starts, then every hour,
-/// installing it once nothing is recording, paused or being written down, then quitting so the new copy starts in its
-/// place. It also notices when a newer copy has already been swapped onto disk by someone else - the CLI's
-/// `studystash update`, or the library page's "Update now" - and relaunches into it once idle, with no download of
-/// its own. With auto_update off it says a new version is out, and installs it when asked (<see cref="NowAsync"/>);
-/// a copy that can't replace itself says what to do instead; one that fails says so. Every dependency is injectable,
+/// The running app checking for a new release on its own (D4): 2 minutes after it starts, then every hour. It only
+/// offers what it finds (<see cref="Found"/>): nothing installs until the student presses Update (<see cref="NowAsync"/>),
+/// and then once nothing is recording, paused or being written down, quitting so the new copy starts in its place. It
+/// also notices when a newer copy has already been swapped onto disk by someone else - the CLI's `studystash update`,
+/// or the library page's "Update now" - and relaunches into it once idle, with no download of its own. A copy that
+/// can't replace itself says what to do instead; one that fails says so. Every dependency is injectable,
 /// so <see cref="RoundAsync"/> is tried with fakes: no network, no process, no real clock.
 /// </summary>
 public sealed class AppUpdates
@@ -61,10 +63,10 @@ public sealed class AppUpdates
     public const string Relaunching = "relaunching";
     public const string HandedOff = "handed off";
 
-    /// <summary><see cref="UpdateNews.Why"/> for a Ready that is only the move to Velopack's install, at this version.</summary>
+    /// <summary><see cref="UpdateCheck.Why"/> when what's there is only the move to Velopack's install, at this version.</summary>
     public const string MoveOnly = "move";
 
-    /// <summary>The app's own updater, once it has started: Settings' Update now and the notification's Update use it.</summary>
+    /// <summary>The app's own updater, once it has started: every Update button goes through it.</summary>
     public static AppUpdates? Current { get; private set; }
 
     public required Func<Task<Release?>> Latest { get; init; }
@@ -76,8 +78,9 @@ public sealed class AppUpdates
     /// <summary>Looks for new releases at all: an installed copy (or one that can't replace itself, to say so), and
     /// not the self-test.</summary>
     public required Func<bool> Enabled { get; init; }
-    /// <summary>auto_update: a new release installs by itself. Off, it's said once and installs when asked.</summary>
-    public Func<bool> Automatic { get; init; } = () => true;
+    /// <summary>Installs with no one pressing Update: only for the bridge tests (tools/velopack), whose runners have no
+    /// one to press it. A student's copy is built without the switch, so there it's always off.</summary>
+    public bool Unasked { get; init; } = TestSwitches.Get("STUDYSTASH_UPDATE_AFTER") is not null;
     /// <summary>Why this copy can't install a new release itself, or null when it can.</summary>
     public Func<string?> CantInstall { get; init; } = () => null;
     /// <summary>The version actually on disk right now: someone else (the CLI, the library page) may have installed
@@ -116,18 +119,20 @@ public sealed class AppUpdates
     /// so the wall clock is looked at again after each.</summary>
     public static readonly TimeSpan Slice = TimeSpan.FromMinutes(1);
 
+    /// <summary>How far <see cref="Found"/> is.</summary>
+    public UpdateStage Stage { get; private set; }
     /// <summary>Downloading and installing right now.</summary>
-    public bool Installing { get; private set; }
+    public bool Installing => Stage == UpdateStage.Installing;
 
     /// <summary>A newer release this copy could install, as the last round or Check now found it (null when up to
-    /// date): the menu bar's and Settings' Update now show while there is one.</summary>
+    /// date): the sidebar's card, the menu bar's row and Settings' Update now show while there is one.</summary>
     public Release? Found { get; private set; }
     /// <summary><see cref="Found"/> is only the move to the new installer, at this version (the menu bar's and
     /// Settings' words say "finish updating", not "update to" the version the student has).</summary>
     public bool FoundIsMove { get; private set; }
 
-    /// <summary>Said (from the updater's thread) whenever <see cref="Found"/> changes.</summary>
-    public event Action? FoundChanged;
+    /// <summary>Said (from the updater's thread) whenever <see cref="Found"/> or <see cref="Stage"/> changes.</summary>
+    public event Action? Changed;
 
     void Saw(Release? release)
     {
@@ -135,7 +140,14 @@ public sealed class AppUpdates
         if (release?.Tag == Found?.Tag && move == FoundIsMove) return;
         Found = release;
         FoundIsMove = move;
-        FoundChanged?.Invoke();
+        Changed?.Invoke();
+    }
+
+    void At(UpdateStage stage)
+    {
+        if (stage == Stage) return;
+        Stage = stage;
+        Changed?.Invoke();
     }
 
     /// <summary>Why the move to Velopack's install failed here (Bridge.FailedWhy: "fuse" when the AppImage needs FUSE),
@@ -153,7 +165,7 @@ public sealed class AppUpdates
 
     /// <summary>
     /// One check, never two at once: <see cref="Off"/>, <see cref="UpToDate"/>, <see cref="CheckFailed"/> (the next
-    /// round tries again), <see cref="Available"/> (said, not installed: auto_update is off), <see cref="CantHere"/>,
+    /// round tries again), <see cref="Available"/> (offered, not installed: no one has pressed Update), <see cref="CantHere"/>,
     /// <see cref="Waiting"/> (an update is ready but the student isn't idle, or a lecture started while it
     /// downloaded), <see cref="Failed"/>, <see cref="HandedOff"/> (Setup.exe has it) or <see cref="Relaunching"/> (a
     /// fresh install, or a newer copy already on disk, just needed the student to be idle).
@@ -204,6 +216,7 @@ public sealed class AppUpdates
         if (release is null || !(Updates.IsNewer(release) || Moves(release)))
         {
             Saw(null);
+            At(UpdateStage.Offered);
             return UpToDate;
         }
         bool moving = Moves(release);
@@ -213,20 +226,16 @@ public sealed class AppUpdates
             return CantHere;
         }
         Saw(release);
-        if (!asked && !Automatic())
-        {
-            // A move to the same version isn't a new version, and says so (NoticeWords.MoveReady).
-            Once(new(UpdateNewsKind.Ready, release, moving && !Updates.IsNewer(release) ? MoveOnly : null));
-            return Available;
-        }
+        if (!asked && !Unasked) return Available;
         if (!Idle())
         {
+            At(UpdateStage.Waiting);
             if (asked) Once(new(UpdateNewsKind.Waiting, release));
             return Waiting;
         }
 
         Log($"[update] installing {release.Tag}...");
-        Installing = true;
+        At(UpdateStage.Installing);
         if (asked) Tell(new(UpdateNewsKind.Installing, release));
         bool ok;
         try
@@ -238,17 +247,18 @@ public sealed class AppUpdates
             Log($"[update] {e.Message}");
             ok = false;
         }
-        finally
-        {
-            Installing = false;
-        }
         if (!ok)
         {
             // Apply looks once more right before the swap or the hand-off: a lecture that started while it downloaded
             // puts it off, and it goes ahead once that's over.
-            if (!Idle()) return Waiting;
+            if (!Idle())
+            {
+                At(UpdateStage.Waiting);
+                return Waiting;
+            }
             Log("[update] install failed");
             asked = false;
+            At(UpdateStage.Offered);
             Once(new(UpdateNewsKind.Failed, release, moving ? FailedWhy() ?? "" : null));
             return Failed;
         }
@@ -261,7 +271,11 @@ public sealed class AppUpdates
         }
         // The new copy is in place. A lecture started in the last moment isn't cut short: a round once it's over
         // finds the newer copy on disk and relaunches into it.
-        if (!Idle()) return Waiting;
+        if (!Idle())
+        {
+            At(UpdateStage.Waiting);
+            return Waiting;
+        }
         Tell(new(UpdateNewsKind.Restarting, release));
         RelaunchAndQuit();
         return Relaunching;
@@ -301,8 +315,8 @@ public sealed class AppUpdates
         return new(Available, release, FoundIsMove ? MoveOnly : null);
     }
 
-    /// <summary>Update now (Settings, or the notification's Update): the newest release installs now, auto_update or
-    /// not, or as soon as the lecture being recorded is over. What happened, as <see cref="RoundAsync"/> says.</summary>
+    /// <summary>Update was pressed (the sidebar's card, the menu bar, Settings): the newest release installs now, or as
+    /// soon as the lecture being recorded is over. What happened, as <see cref="RoundAsync"/> says.</summary>
     public async Task<string> NowAsync()
     {
         asked = true;
@@ -430,24 +444,6 @@ public sealed class AppUpdates
     internal static bool WritingHere(AppHost host) =>
         host.LocalLibrary is not null && host.Lectures.OnItsWay(DateTime.UtcNow - WritingWait);
 
-    /// <summary>auto_update, read fresh each round: client.toml's, and config.toml's too when the library is on this
-    /// computer (Settings → Your library → Update automatically writes that one). Either off is off; a file that
-    /// can't be read counts as off, so nothing installs on a guess.</summary>
-    internal static bool AutoUpdateOn(AppHost host)
-    {
-        try
-        {
-            if (!Configs.LoadClient(host.Home).AutoUpdate) return false;
-            if (!host.Settings.LibraryHere) return true;
-            var library = Configs.Load(host.Home);
-            return !File.Exists(library.ConfigPath) || library.AutoUpdate;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or FormatException or Tomlyn.TomlException)
-        {
-            return false;
-        }
-    }
-
     /// <summary>What the app is opened with once an update has restarted it: with its library window if that was open,
     /// otherwise quietly (--background, as at login); and its folder when that isn't the usual one.</summary>
     internal static IReadOnlyList<string> RelaunchWith(string home, bool windowOpen)
@@ -459,8 +455,7 @@ public sealed class AppUpdates
 
     /// <summary>Wires the real pieces to an app that's actually running, and starts checking in the background, off
     /// the UI thread (a Mac install copies and checks a whole app, which would otherwise freeze the menu bar for a
-    /// minute). Off for a build folder and the self-test; auto_update is read fresh every round, so turning it off in
-    /// Settings (or client.toml) takes effect on the next check.</summary>
+    /// minute). Off for a build folder and the self-test.</summary>
     /// <param name="busy">Something the student is in the middle of that a restart would take from under their
     /// hands (typing in a lecture's notes, setup open with its answers still in the window): an update, or the move to
     /// Velopack's install, waits for it, as it waits for a lecture.</param>
@@ -489,7 +484,6 @@ public sealed class AppUpdates
             LatestNow = () => Updates.LatestAsync(),
             Idle = Idle,
             Enabled = () => (velopack || updateHost.AppDir.Length > 0 || updateHost.CantReplace) && !Desktop.SystemChangesOff,
-            Automatic = () => AutoUpdateOn(host),
             // A Mac bundle Velopack swaps in place needs a folder this account can change, as before: never a password.
             CantInstall = () => velopack && updateHost.System != "Darwin" ? null : Updates.WhyNotUpdatable(updateHost),
             OnDiskVersion = () => updateHost.AppDir.Length > 0 ? Updates.InstalledVersion(updateHost.AppDir, updateHost.System) : Engine.Version,

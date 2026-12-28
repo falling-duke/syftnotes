@@ -153,7 +153,7 @@ public static class NoticeWords
     public static (string Title, string Text) LighterModel(ModelAdvice advice) =>
         ("A lighter model would keep up better", $"{advice.Why} Switch in Settings → Recording.");
 
-    /// <summary>Syft Notes updates itself while nothing's recording and starts again: the first start of a newer
+    /// <summary>An update closes Syft Notes and starts it again: the first start of a newer
     /// version than <paramref name="lastRun"/> says so, once (the s went from the menu bar for a moment), with the
     /// release's notes as the button. Nothing on the very first start, or starting an older or the same version.</summary>
     public static (string Title, string Text, string Action)? Updated(string lastRun, string running)
@@ -162,14 +162,14 @@ public static class NoticeWords
         return ($"Syft Notes updated to {Plain(running)}", "Everything is just as you left it.", "What's new");
     }
 
-    /// <summary>A new version is out and updates aren't automatic on this computer: the button installs it.</summary>
+    /// <summary>A new version is out (the sidebar's card): the button installs it.</summary>
     public static (string Title, string Text, string Action) UpdateReady(string version) =>
-        ($"Syft Notes {Plain(version)} is out", "Installing takes about a minute, then Syft Notes opens again by itself.", "Update");
+        ($"Syft Notes {Plain(version)} is out", "It closes and opens again by itself.", "Update");
 
     /// <summary>Not a new version: this copy moves to the app's new way of installing updates (Velopack, the bridge
-    /// release), with auto-updates off so it waits to be asked.</summary>
+    /// release).</summary>
     public static (string Title, string Text, string Action) MoveReady() =>
-        ("Syft Notes has one more step to finish updating", "It moves to its new way of updating. That takes about a minute, then Syft Notes opens again by itself.", "Finish");
+        ("One more step to finish updating", "It closes and opens again by itself.", "Finish");
 
     /// <summary>The move to the new way of updating didn't happen: <paramref name="why"/> is Bridge.NeedsFuse when the
     /// computer needs FUSE first (Linux), or anything else. A move isn't tried again for a week, unless FUSE turns up.</summary>
@@ -178,7 +178,7 @@ public static class NoticeWords
            $"Your computer needs FUSE to run the new Syft Notes. In a terminal, run: sudo apt install libfuse2 (on Ubuntu 24.04, libfuse2t64). You're still on {Plain(running)}, which keeps working, and it finishes updating once FUSE is there.",
            null)
         : ("Syft Notes couldn't finish updating",
-           $"You're still on {Plain(running)}, which keeps working. It tries again in a week, or you can download the new version now.",
+           $"You're still on {Plain(running)}, which keeps working. You can try again in a week, or download the new version now.",
            "Download");
 
     /// <summary>A new version is out but this copy can't replace itself: <paramref name="why"/> says what to do, and
@@ -192,11 +192,11 @@ public static class NoticeWords
 
     /// <summary>Update was pressed during a lecture: nothing's cut short.</summary>
     public static (string Title, string Text) UpdateWaits(string version) =>
-        ("The update waits for your recording", $"Syft Notes {Plain(version)} installs once you stop recording.");
+        ("The update is waiting", $"Syft Notes {Plain(version)} installs once your recording and its notes are done.");
 
-    /// <summary>The update didn't install: what's running now, that it tries again, and the button gets it by hand.</summary>
+    /// <summary>The update didn't install: what's running now, that Update is still there, and the button gets it by hand.</summary>
     public static (string Title, string Text, string Action) UpdateFailed(string version, string running) =>
-        ("Syft Notes couldn't update", $"You're still on {Plain(running)}. It tries again later, or you can download {Plain(version)} now.", "Download");
+        ("Syft Notes couldn't update", $"You're still on {Plain(running)}. You can press Update again, or download {Plain(version)} now.", "Download");
 
     /// <summary>This start comes after quitting to install <paramref name="tried"/>, but runs an older version (Windows'
     /// Setup.exe didn't finish): the update didn't take. Null when nothing was being installed, or it took.</summary>
@@ -207,8 +207,8 @@ public static class NoticeWords
     public static string UpdateNowLine(string result) => result switch
     {
         AppUpdates.Relaunching or AppUpdates.HandedOff => "Updating: Syft Notes opens again on the new version in a minute or so.",
-        AppUpdates.Waiting => "The update installs once you stop recording.",
-        AppUpdates.Failed => "It couldn't update just now, and tries again later.",
+        AppUpdates.Waiting => "The update installs once your recording and its notes are done.",
+        AppUpdates.Failed => "It couldn't update just now. You can try again.",
         AppUpdates.CheckFailed => "GitHub couldn't be reached. Try again in a while.",
         AppUpdates.CantHere => "This copy can't update itself: the notification says what to do.",
         AppUpdates.Off => "This copy doesn't update itself.",
