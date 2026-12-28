@@ -59,6 +59,10 @@ tar -xzf "$OLD_TARBALL" -C "$RES/old"
 STUDYSTASH_NO_OPEN=1 sh "$RES/old/syft-notes/install.sh" > /dev/null
 say "before: $("$OLD_PROGRAM" version) at $OLD"
 "$OLD_PROGRAM" init > /dev/null
+# Setup finished, as a student's is: while it isn't, the app opens setup's window at every start and updates wait for it.
+# The speech model is the one that comes with the app, so nothing downloads, and this copy stays out of the
+# daily count.
+printf '{ "setup_done": true, "role": "Both", "model": "whistle", "count_this_copy": false }\n' > "$H/app.json"
 mkdir -p "$DOCS" "$AUTOSTART" "$(dirname "$CODEX")"
 head -c 64 /dev/urandom | base64 > "$H/bridge-test.txt"
 head -c 64 /dev/urandom | base64 > "$DOCS/bridge-test.txt"

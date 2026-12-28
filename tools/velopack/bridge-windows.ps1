@@ -75,6 +75,10 @@ try {
   Get-Process -Name StudyStash -ErrorAction SilentlyContinue | Stop-Process -Force
   Say "before: $((& $oldExe version | Out-String).Trim()) at $oldExe"
   & $oldExe init | Out-Null
+  # Setup finished, as a student's is: while it isn't, the app opens setup's window at every start and updates wait for
+  # it. The speech model is the one that comes with the app, so nothing downloads, and this copy stays out of the
+  # daily count.
+  '{ "setup_done": true, "role": "Both", "model": "whistle", "count_this_copy": false }' | Set-Content -LiteralPath (Join-Path $home_ "app.json")
   New-Item -ItemType Directory -Force -Path $docs, (Split-Path -Parent $claude), (Split-Path -Parent $codex), (Split-Path -Parent $pin) | Out-Null
   $markers = @((Join-Path $home_ "bridge-test.txt"), (Join-Path $docs "bridge-test.txt"))
   foreach ($m in $markers) { [Guid]::NewGuid().ToString() | Set-Content -LiteralPath $m }
