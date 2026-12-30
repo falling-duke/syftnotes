@@ -72,6 +72,9 @@ public sealed partial class NoteView : StackPanel
 
     public static string? GetLink(Run run) => run.GetValue(LinkProperty);
 
+    /// <summary>On a paragraph's piece that's a <c>$$…$$</c> formula alone on its line: its LaTeX.</summary>
+    static readonly AttachedProperty<string?> OwnLineProperty = AvaloniaProperty.RegisterAttached<NoteView, Inline, string?>("OwnLine");
+
     /// <summary>What a click on one of these notes' links does, when they need their own way (an assignment's
     /// instructions link into its saved files); unset, <see cref="OpenLink"/>.</summary>
     public static readonly StyledProperty<Action<string>?> LinkHandlerProperty = AvaloniaProperty.Register<NoteView, Action<string>?>(nameof(LinkHandler));
@@ -503,9 +506,10 @@ public sealed partial class NoteView : StackPanel
     }
 
     /// <summary>
-    /// A paragraph, its formulas typeset: ordinarily one <see cref="TextBlock"/>, unless it holds an inline formula
-    /// tall enough to crush the lines around it (a matrix, <c>cases</c>) — that one is lifted onto its own centred
-    /// line instead, splitting the paragraph into a small stack of pieces around it.
+    /// A paragraph, its formulas typeset: ordinarily one <see cref="TextBlock"/>, unless it holds a <c>$$…$$</c>
+    /// formula alone on its line, or an inline one tall enough to crush the lines around it (a matrix, <c>cases</c>) —
+    /// that one is lifted onto its own centred line instead, splitting the paragraph into a small stack of pieces
+    /// around it.
     /// </summary>
     Control Paragraph(ContainerInline? inline)
     {
@@ -517,23 +521,21 @@ public sealed partial class NoteView : StackPanel
         for (int p = 0; p < pieces.Count; p++)
         {
             var piece = pieces[p];
-            if (piece is InlineUIContainer { Child: MathView { Display: false } mv } && mv.DesiredSize.Height > current.FontSize * 2)
+            string? latex = piece.GetValue(OwnLineProperty)
+                ?? (piece is InlineUIContainer { Child: MathView mv } && mv.DesiredSize.Height > current.FontSize * 2 ? mv.Latex : null);
+            if (latex is not null)
             {
                 if (current.Inlines!.Count > 0) segments.Add(current);
                 // A full stop or comma right after it belongs to the formula's sentence: drawn after the formula, not
                 // starting the line below it.
                 if (p + 1 < pieces.Count && pieces[p + 1] is Run { Text: { } after } next && MathText.TrailingPunctuation(after) is { } mark)
                 {
-                    mv.Latex += mark;
+                    latex += mark;
                     next.Text = after[1..].TrimStart();
-                    if (next.Text.Length == 0) pieces.RemoveAt(p + 1);
                 }
-                // The same size and style a display formula gets, just still sitting in the paragraph's flow.
-                mv.Display = true;
-                mv.Size = current.FontSize * DisplayMathFactor;
-                mv.InvalidateMeasure();
-                var lifted = new MathDisplay(mv, fitWhole: Print) { Margin = new Thickness(0, 2) };
-                segments.Add(Print || Compact ? lifted : PlotFormula.Wrap(lifted, mv.Latex ?? ""));
+                // Nor does the line break after it start the line below.
+                while (p + 1 < pieces.Count && pieces[p + 1] is Run { Text: var rest } && string.IsNullOrWhiteSpace(rest)) pieces.RemoveAt(p + 1);
+                segments.Add(DisplayMath(latex));
                 current = Body();
                 split = true;
                 continue;
@@ -542,21 +544,21 @@ public sealed partial class NoteView : StackPanel
         }
         if (current.Inlines!.Count > 0 || !split) segments.Add(current);
         foreach (var segment in segments.OfType<TextBlock>()) SayFormulas(segment);
-        if (segments.Count == 1) return LoneFormula(inline) is { } latex && !Print && !Compact && segments[0] is not PlotFormula ? PlotFormula.Wrap(segments[0], latex) : segments[0];
+        if (segments.Count == 1) return segments[0];
         var stack = new StackPanel { Spacing = 6 };
         foreach (var s in segments) stack.Children.Add(s);
         return stack;
     }
 
-    /// <summary>A paragraph that's one <c>$$…$$</c> formula and nothing else: its LaTeX (it can be asked for as a
-    /// plot); else null.</summary>
-    static string? LoneFormula(ContainerInline inline)
+    /// <summary>Whether a formula is a <c>$$…$$</c> with its line to itself, but for a full stop or comma after it.</summary>
+    static bool OnItsOwnLine(MathInline m)
     {
-        var parts = inline.Where(i => i is not LineBreakInline && !(i is LiteralInline l && l.Content.IsEmptyOrWhitespace())).ToList();
-        return parts is [MathInline { DelimiterCount: 2 } m] ? m.Content.ToString() : null;
+        static bool Edge(MdInline? i) => i is null or LineBreakInline;
+        if (m.DelimiterCount != 2 || m.Parent?.Parent is not null || !Edge(m.PreviousSibling)) return false;
+        return Edge(m.NextSibling) || (m.NextSibling is LiteralInline l && l.Content.ToString().Trim() is "" or "." or "," or ";" or ":" && Edge(m.NextSibling.NextSibling));
     }
 
-    /// <summary>A <c>$$…$$</c> formula on its own lines: centred, larger than the body, scaled down to fit the
+    /// <summary>A <c>$$…$$</c> formula on its own line: centred, larger than the body, scaled down to fit the
     /// column when it's wider (never below <see cref="MathDisplay.MinScale"/>), then scrollable sideways past that.
     /// One CSharpMath can't typeset shows its source instead, calmly.</summary>
     Control DisplayMath(string source)
@@ -969,7 +971,9 @@ public sealed partial class NoteView : StackPanel
             switch (i)
             {
                 case MathInline m:
-                    yield return MathInlineOf(m.Content.ToString(), bodySize, fgKey);
+                    var formula = MathInlineOf(m.Content.ToString(), bodySize, fgKey);
+                    if (OnItsOwnLine(m)) formula.SetValue(OwnLineProperty, m.Content.ToString().Trim());
+                    yield return formula;
                     break;
                 case LiteralInline l:
                     var run = new Run(l.Content.ToString());
