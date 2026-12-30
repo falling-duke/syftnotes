@@ -61,8 +61,9 @@ why=""
 
 # Only ci's own runs in this repository, started by a push or by hand (both need write access), are believed: a pull
 # request's run, a fork's above all, runs whatever workflow that pull request brings, and could leave a tested-tree it
-# never tested or installers it never proved.
-trust="(.event == \"push\" or .event == \"workflow_dispatch\") and .head_repository.full_name == \"$REPO\" and .path == \".github/workflows/ci.yml\""
+# never tested or installers it never proved. (Rule 2 below has the one exception.)
+ours=".head_repository.full_name == \"$REPO\" and .path == \".github/workflows/ci.yml\""
+trust="(.event == \"push\" or .event == \"workflow_dispatch\") and $ours"
 # The ids of the runs to believe that passed on a commit.
 trusted_runs() {
   # Not the API's status=success filter: on 2026-11-24 it left out a run by hand that had passed (0.24.0's rehearsal,
@@ -81,6 +82,13 @@ full_run() {
     --jq '.artifacts[] | select(.name == "full-run" and .expired == false) | .name' 2> /dev/null | grep -qx full-run
 }
 
+# Did every job of this run get a computer? GitHub gives up on a job it finds none for in 15 minutes (the Mac tests, on
+# 2026-12-24 and 2026-12-26): it ends "cancelled" with no steps, and the run "failed" without having tested that system.
+every_job_started() {
+  [ "$(gh api "repos/$REPO/actions/runs/$1/jobs?per_page=100" \
+    --jq '[.jobs[] | select(.conclusion == "cancelled" and (.steps | length) == 0)] | length' 2> /dev/null)" = 0 ]
+}
+
 # Does this run (by hand, on a branch) have every installer still to download (the Mac's, Windows', and Linux's two)?
 has_installers() {
   local names
@@ -92,9 +100,9 @@ has_installers() {
     && printf '%s\n' "$names" | grep -qx linux-installers-linux-x64 && printf '%s\n' "$names" | grep -qx linux-installers-linux-arm64
 }
 
-# Did this run (which passed) test exactly this tree? Runs by hand leave the tree they tested as an artifact.
+# Did this run (which passed) test exactly this tree? Runs by hand and pull requests' leave the tree they tested as an artifact.
 tested_this_tree() {
-  trusted_run "$1" || { echo "run $1 isn't one of ci's own runs here, by a push or by hand, that passed"; return 1; }
+  trusted_run "$1" || { echo "run $1 isn't one of ci's own runs to believe here, or didn't pass"; return 1; }
   rm -rf prior
   gh run download "$1" -R "$REPO" -n tested-tree -D prior > /dev/null 2>&1 || return 1
   echo "run $1 tested tree $(cat prior/tested-tree.txt); this is tree $tree"
@@ -103,7 +111,8 @@ tested_this_tree() {
 
 # Every system, or Linux only. A merge of a version already released runs what a pull request runs; every system runs
 # for a release, a run by hand, and once a day on main's latest commit, unless a full run (the daily one, a release's,
-# or one by hand) already finished there, passed or failed: the same code isn't run in full twice.
+# or one by hand) already finished there, passed or failed: the same code isn't run in full twice. A run with a job that
+# never started didn't finish.
 full=false
 case "$EVENT_NAME" in
   push) full=$new ;;
@@ -112,7 +121,7 @@ case "$EVENT_NAME" in
     full=true
     for run in $(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&status=completed&per_page=100" \
         --jq ".workflow_runs[] | select(((.event == \"schedule\") or ($trust)) and .conclusion != \"cancelled\") | .id" 2> /dev/null); do
-      if full_run "$run"; then
+      if full_run "$run" && every_job_started "$run"; then
         full=false
         tested=true
         why="run $run already ran in full on this commit, and main hasn't moved since"
@@ -150,13 +159,19 @@ fi
 # 2. A push to main that merges a pull request whose run by hand passed on exactly this tree (main hadn't moved):
 #    the code has passed; and when a release needs installers and that run built and proved them, those are the ones
 #    to publish.
+#    A merge that isn't a release would run only what its pull request ran, so for that one the pull request's own run is
+#    believed too, on exactly this tree (so with this very workflow), if its branch is in this repository: a push there
+#    needs write access, as a run by hand does. A fork's never is.
+if [ "$main_push" = true ] && [ "$new" = false ]; then
+  trust="(.event == \"push\" or .event == \"workflow_dispatch\" or .event == \"pull_request\") and $ours"
+fi
 if [ "$main_push" = true ] && { [ "$tested" = false ] || [ "$installers" = true ]; }; then
   for head in $(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[].head.sha' 2> /dev/null); do
     for run in $(trusted_runs "$head"); do
       tested_this_tree "$run" || continue
       if [ "$tested" = false ]; then
         tested=true
-        why="the pull request's run $run by hand passed on exactly this code"
+        why="the pull request's run $run passed on exactly this code"
       fi
       if [ "$installers" = true ] && [ -z "$reuse" ] && has_installers "$run"; then
         reuse=$run

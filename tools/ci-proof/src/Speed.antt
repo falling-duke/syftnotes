@@ -1,0 +1,47 @@
+-- How fast a CI run can possibly be. Seconds are whole numbers.
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
+from std.List use List, [], ◌∷◌
+
+-- `Chain s e ds`: a run that is at second `s`, does the steps `ds` one after the other, the step `d` taking at least
+-- `d` seconds, and is done at second `e`. Waiting in between is allowed: it only makes `e` later.
+pub data Chain : ℕ → ℕ → List ℕ → Type 0 where
+  done : {s e : ℕ} → s ≤ e → Chain s e []
+  step : {s m e d : ℕ} {ds : List ℕ} → s + d ≤ m → Chain m e ds → Chain s e (d ∷ ds)
+
+pub total : List ℕ → ℕ
+total [] = 0
+total (d ∷ ds) = d + total ds
+
+-- No schedule beats the sum of the steps that must follow one another, however many computers it has.
+pub chain_floor : {s e : ℕ} (ds : List ℕ) → Chain s e ds → s + total ds ≤ e
+unfolding total
+chain_floor [] (done h) = omega h
+chain_floor (d ∷ ds) (step h c) = omega (h, chain_floor ds c)
+
+grow : (k : ℕ) {a b : ℕ} → a ≤ b → k * a ≤ k * b
+grow k h = grind
+
+-- If `k` times that sum is more than the old time, no schedule is `k` times faster.
+pub not_k_times_faster : (k old : ℕ) {e : ℕ} (ds : List ℕ) → old < k * total ds → Chain 0 e ds → old < k * e
+not_k_times_faster k old ds h c = omega (h, grow k (chain_floor ds c))
+
+-- What that means here. The numbers are measured: ci's last 50 runs (2026-12-16 to 12-26) on GitHub's free computers,
+-- each step at the fastest it ever was, against the median run before the tests were split. So these hold as long as
+-- no step beats its record: another kind of computer, or less to build, moves the limit.
+
+-- A pull request took 375 s. The fastest run of all, which did nothing, took 13 s: 28 times faster is the most there
+-- is, with no tests at all.
+pub pull_request_not_29_times : {e : ℕ} → Chain 0 e (13 ∷ []) → 375 < 29 * e
+unfolding total
+pull_request_not_29_times c = not_k_times_faster 29 375 (13 ∷ []) omega c
+
+-- With the tests: a computer comes (3 s), fetches the code (3 s), builds the App tests (33 s), and runs the slowest
+-- single test (11 s), which can't start before the build is done.
+pub tested_pull_request_not_8_times : {e : ℕ} → Chain 0 e (3 ∷ 3 ∷ 33 ∷ 11 ∷ []) → 375 < 8 * e
+unfolding total
+tested_pull_request_not_8_times c = not_k_times_faster 8 375 (3 ∷ 3 ∷ 33 ∷ 11 ∷ []) omega c
+
+-- A release rehearsal took 1547 s. Apple notarizes the app (66 s), and then the disk image with that app inside (64 s).
+pub release_not_12_times : {e : ℕ} → Chain 0 e (66 ∷ 64 ∷ []) → 1547 < 12 * e
+unfolding total
+release_not_12_times c = not_k_times_faster 12 1547 (66 ∷ 64 ∷ []) omega c

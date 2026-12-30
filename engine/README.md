@@ -56,7 +56,7 @@ dotnet test engine/StudyStash.slnx
   the recorder, the menu-bar dropdown, a notification, Ask beside the notes) are drawn off screen from demo data and
   compared with their `*.verified.png` (strictly: more than 30 pixels off by more than 16 in a channel fails, so a changed word, colour or line shows). Only the Linux
   job checks them, against pictures taken from a Linux run (`STUDYSTASH_SNAPSHOTS=1` runs them elsewhere, where every
-  picture will differ). When one fails, CI keeps the received and verified pictures as the `snapshot-pictures`
+  picture will differ). When one fails, CI keeps the received and verified pictures as a `snapshot-pictures-…`
   artifact; to change one on purpose, commit the received picture as the verified one. The README's, the website's and the promo films' pictures are drawn by
   `engine/tests/StudyStash.Pictures` instead (not run by CI).
 
