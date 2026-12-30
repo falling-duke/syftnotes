@@ -35,13 +35,13 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -74,7 +74,7 @@ jobs:
       - name: Install 0.22.1, update to the bridge, move to Velopack, update again, uninstall
         shell: pwsh
         run: .\tools\velopack\bridge-windows.ps1 -Old old\Syft-Notes-Setup.exe -Bridge dist\v1\Syft-Notes-Setup.exe -V1Feed dist\v1\velopack\win-x64 -V2Feed dist\v2\velopack\win-x64 -V1 $env:V1 -V2 $env:V2
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: bridge-windows
@@ -86,13 +86,13 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -130,7 +130,7 @@ jobs:
           V1_FEED: dist/v1/velopack/osx
           V2_FEED: dist/v2/velopack/osx
         run: sh tools/velopack/bridge-mac.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: bridge-mac
@@ -142,13 +142,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -186,7 +186,7 @@ jobs:
           Xvfb :99 -screen 0 1600x1000x24 > /dev/null 2>&1 &
           export DISPLAY=:99
           sh tools/velopack/bridge-linux.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: bridge-linux

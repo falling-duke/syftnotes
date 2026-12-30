@@ -81,6 +81,13 @@ full_run() {
     --jq '.artifacts[] | select(.name == "full-run" and .expired == false) | .name' 2> /dev/null | grep -qx full-run
 }
 
+# Did every job of this run get a computer? GitHub gives up on a job it finds none for in 15 minutes (the Mac tests, on
+# 2026-12-24 and 2026-12-26): it ends "cancelled" with no steps, and the run "failed" without having tested that system.
+every_job_started() {
+  [ "$(gh api "repos/$REPO/actions/runs/$1/jobs?per_page=100" \
+    --jq '[.jobs[] | select(.conclusion == "cancelled" and (.steps | length) == 0)] | length' 2> /dev/null)" = 0 ]
+}
+
 # Does this run (by hand, on a branch) have every installer still to download (the Mac's, Windows', and Linux's two)?
 has_installers() {
   local names
@@ -103,7 +110,8 @@ tested_this_tree() {
 
 # Every system, or Linux only. A merge of a version already released runs what a pull request runs; every system runs
 # for a release, a run by hand, and once a day on main's latest commit, unless a full run (the daily one, a release's,
-# or one by hand) already finished there, passed or failed: the same code isn't run in full twice.
+# or one by hand) already finished there, passed or failed: the same code isn't run in full twice. A run with a job that
+# never started didn't finish.
 full=false
 case "$EVENT_NAME" in
   push) full=$new ;;
@@ -112,7 +120,7 @@ case "$EVENT_NAME" in
     full=true
     for run in $(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&status=completed&per_page=100" \
         --jq ".workflow_runs[] | select(((.event == \"schedule\") or ($trust)) and .conclusion != \"cancelled\") | .id" 2> /dev/null); do
-      if full_run "$run"; then
+      if full_run "$run" && every_job_started "$run"; then
         full=false
         tested=true
         why="run $run already ran in full on this commit, and main hasn't moved since"
