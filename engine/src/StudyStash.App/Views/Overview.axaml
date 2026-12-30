@@ -30,15 +30,6 @@
     <Style Selector="v|AskSplit:open Border#Fade">
       <Setter Property="Height" Value="0" />
     </Style>
-    <!-- The page's buttons: at the title's foot beside it, or a row of their own under it (narrow) -->
-    <Style Selector="StackPanel.ov-actions">
-      <Setter Property="Margin" Value="24,0,0,0" />
-      <Setter Property="HorizontalAlignment" Value="Right" />
-    </Style>
-    <Style Selector="Grid.ov-head.narrow StackPanel.ov-actions">
-      <Setter Property="Margin" Value="0,16,0,0" />
-      <Setter Property="HorizontalAlignment" Value="Left" />
-    </Style>
     <!-- A folder's rail: 272 beside its notes, or the page's width under them (narrow) -->
     <Style Selector="StackPanel.ov-rail">
       <Setter Property="Width" Value="272" />
@@ -59,16 +50,15 @@
   <ScrollViewer Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel Name="Column" Classes="ov-page" Classes.narrow="{Binding Tight}">
 
-      <!-- The date (or "Due", or the folder), the sentence under it, and the page's buttons at the header's foot. The
-           title wraps in a column of its own, so a long name never runs under the buttons. -->
-      <Grid Classes="ov-head" Classes.narrow="{Binding Tight}" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+      <!-- The date (or "Due", or the folder), the sentence under it, and the page's buttons at the header's foot: under
+           the title on a narrow page, or where the date would have to wrap to sit beside them. A folder's long name wraps. -->
+      <c:EndsRow Gap="24" LineGap="16" Stacked="{Binding Tight}" Whole="{Binding #Title}">
         <StackPanel>
           <TextBlock Name="Title" Classes="page-title" Text="{Binding Title}" IsVisible="{Binding !IsFolder}" />
           <c:Highlight Name="FolderTitle" Classes="page-title" Under="True" Text="{Binding Title}" Fill="{Binding Dot}" IsVisible="{Binding IsFolder}" HorizontalAlignment="Left" />
           <c:PageText Name="Lede" Classes="page-lede" Text="{Binding Lede}" IsVisible="{Binding HasLede}" Margin="0,8,0,0" />
         </StackPanel>
-        <StackPanel Name="Actions" Classes="ov-actions" Grid.Column="{Binding ActionsColumn}" Grid.Row="{Binding ActionsRow}" Orientation="Horizontal"
-                    Spacing="8" VerticalAlignment="Bottom">
+        <StackPanel Name="Actions" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
           <!-- A folder: attach notes, slides or a handout to it (a recording is added as a lecture instead) -->
           <Button Name="Attach" Classes="btn" Command="{Binding Files.AttachCommand, FallbackValue={x:Null}}" IsVisible="{Binding CanAttach}"
                   ToolTip.Tip="Attach notes, slides or a handout to this folder (or drop them on the page)" AutomationProperties.Name="Attach">
@@ -106,7 +96,7 @@
             </StackPanel>
           </Button>
         </StackPanel>
-      </Grid>
+      </c:EndsRow>
 
       <!-- Home, when an AI app (Claude, ChatGPT) was open as Syft Notes started and its connection from an older copy
            waits for it to close: "Close Claude first", one button that closes it, puts it right and opens it again. -->

@@ -453,6 +453,13 @@
     <Setter Property="LetterSpacing" Value="-1" />
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
+  <!-- A little smaller on a narrow page, or beside the conversation, so the longest date ("Wednesday, September 30") keeps
+       to one line; and on setup's pages. -->
+  <Style Selector="StackPanel.narrow :is(TextBlock).page-title, :is(TextBlock).page-title.step-title">
+    <Setter Property="FontSize" Value="30" />
+    <Setter Property="LineHeight" Value="36" />
+    <Setter Property="LetterSpacing" Value="-0.6" />
+  </Style>
   <Style Selector="TextBlock.page-lede">
     <Setter Property="FontSize" Value="{DynamicResource FontSubtitle}" />
     <Setter Property="LineHeight" Value="24" />

@@ -95,4 +95,36 @@ public class SmallWindowTests
             ((App)Application.Current!).UseSkin(SkinKind.Mac);
         }
     }
+
+    [AvaloniaTheory]
+    [InlineData(SkinKind.Mac)]
+    [InlineData(SkinKind.Win)]
+    public void Homes_date_stays_on_one_line_clear_of_its_button(SkinKind skin)
+    {
+        try
+        {
+            ((App)Application.Current!).UseSkin(skin);
+            var m = Demo.Semester(Demo.Page.Home);
+            Control view = skin == SkinKind.Mac ? new MacLibrary { DataContext = m } : new WinLibrary { DataContext = m };
+            var window = new Window { Width = 1300, Height = 700, Content = view };
+            window.Show();
+            var date = view.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "Title" && t.IsEffectivelyVisible);
+            var buttons = view.GetVisualDescendants().OfType<StackPanel>().Single(p => p.Name == "Actions" && p.IsEffectivelyVisible);
+            date.Text = "Wednesday, September 30"; // the longest a date gets
+            for (int width = 1300; width >= 600; width -= 50)
+            {
+                window.Width = width;
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+                Assert.True(date.TextLayout.TextLines.Count == 1, $"{width}: the date wraps");
+                Assert.False(In(date, view).Intersects(In(buttons, view)), $"{width}: the button is over the date");
+                Assert.True(In(buttons, view).Right <= width, $"{width}: the button runs off the window");
+            }
+            window.Close();
+        }
+        finally
+        {
+            ((App)Application.Current!).UseSkin(SkinKind.Mac);
+        }
+    }
 }
