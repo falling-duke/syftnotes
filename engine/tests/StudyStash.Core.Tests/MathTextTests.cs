@@ -116,6 +116,7 @@ public class MathTextTests
     [InlineData("$$\nx = 1\n$$", "$$\nx = 1\n$$")]
     [InlineData("Then:\n$$\nx = 1\n$$\nso x is one.", "Then:\n\n$$\nx = 1\n$$\n\nso x is one.")]
     [InlineData("Inline $$x$$ and\n$$y$$ alone", "Inline $$x$$ and\n$$y$$ alone")]
+    [InlineData("$$x$$ is a word,\n$$y$$ and $$z$$\n\nThe end.", "$$x$$ is a word,\n$$y$$ and $$z$$\n\nThe end.")]
     [InlineData("$$a\n= b\n$$", "$$\na\n= b\n$$")]
     [InlineData("$$\na\n= b$$", "$$\na\n= b\n$$")]
     public void FenceFormulas_puts_each_dollar_fence_on_its_own_line(string markdown, string fenced) =>

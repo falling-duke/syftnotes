@@ -75,6 +75,24 @@ public class NoteViewMathTests
         window.Close();
     }
 
+    [AvaloniaTheory]
+    [InlineData("$$F$$")]
+    [InlineData("$$F$$.")]
+    [InlineData("The gear ratio:\n$$F$$\nso it turns four times.")]
+    [InlineData("- $$F$$")]
+    public void A_formula_with_both_its_dollars_on_one_line_is_drawn_like_one_with_them_on_their_own(string markdown)
+    {
+        // It was set small, as if in a sentence, in a line too short for it: the bottoms of its fractions were cut off.
+        const string ratio = @"\frac{\omega_{sun}}{\omega_{carrier}} = 1 + \frac{54}{18}";
+        var note = new NoteView { Markdown = "$$\n" + ratio + "\n$$\n\nThen:\n\n" + markdown.Replace("F", ratio) };
+        var window = Show(note);
+        var formulas = note.GetLogicalDescendants().OfType<MathDisplay>().Select(d => d.GetLogicalDescendants().OfType<MathView>().Single()).ToList();
+        Assert.Equal(2, formulas.Count);
+        Assert.Equal((true, formulas[0].Size, formulas[0].Bounds.Height), (formulas[1].Display, formulas[1].Size, formulas[1].Bounds.Height));
+        Assert.DoesNotContain(Words(note), t => t.StartsWith(' ') || t.StartsWith('.'));
+        window.Close();
+    }
+
     static List<string> Words(NoteView note) => [.. note.GetLogicalDescendants().OfType<TextBlock>().Select(t => string.Concat(t.Inlines?.OfType<Run>().Select(r => r.Text) ?? []))];
 
     [AvaloniaFact]

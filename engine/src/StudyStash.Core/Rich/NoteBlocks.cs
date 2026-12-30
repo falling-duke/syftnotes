@@ -110,9 +110,11 @@ public static partial class NoteBlocks
             }
             if (t.StartsWith("$$", StringComparison.Ordinal))
             {
-                if (t.Length >= 4 && ClosingDollars(t) is { } whole)
+                if (t.IndexOf("$$", 2, StringComparison.Ordinal) is > 0 and var second)
                 {
-                    blocks.Add(new NoteBlock(NoteBlockKind.Math, "", (whole.Before[2..] + whole.Punctuation).Trim(), i, i, true));
+                    // Closed on the line it opened on: a block when it's all the line says, else a sentence's first words.
+                    if (ClosingDollars(t) is { } whole && whole.Before.Length == second)
+                        blocks.Add(new NoteBlock(NoteBlockKind.Math, "", (whole.Before[2..] + whole.Punctuation).Trim(), i, i, true));
                     i++;
                     continue;
                 }
