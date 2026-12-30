@@ -515,17 +515,12 @@ public sealed partial class OverviewModel : ObservableObject
     [ObservableProperty] public partial bool Beside { get; set; }
     /// <summary>Narrow, or beside the conversation: the narrow layout.</summary>
     public bool Tight => Narrow || Beside;
-    /// <summary>The page's buttons (Record, Attach) sit beside the title (wide) or under it (narrow), never over it.</summary>
-    public int ActionsColumn => Tight ? 0 : 1;
-    public int ActionsRow => Tight ? 1 : 0;
     public int RailColumn => Tight ? 0 : 1;
     public int RailRow => Tight ? 1 : 0;
     partial void OnBesideChanged(bool value) => OnNarrowChanged(Narrow);
     partial void OnNarrowChanged(bool value)
     {
         OnPropertyChanged(nameof(Tight));
-        OnPropertyChanged(nameof(ActionsColumn));
-        OnPropertyChanged(nameof(ActionsRow));
         OnPropertyChanged(nameof(RailColumn));
         OnPropertyChanged(nameof(RailRow));
     }

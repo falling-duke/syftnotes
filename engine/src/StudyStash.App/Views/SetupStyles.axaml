@@ -171,11 +171,8 @@
     <Setter Property="LineHeight" Value="18" />
     <Setter Property="Foreground" Value="{DynamicResource InkSubtle}" />
   </Style>
-  <!-- The page's title: Home's date in a narrower window (page-title, a little smaller, the same weight). -->
+  <!-- The page's title: the size of Home's date in a narrow window (Styles.axaml). -->
   <Style Selector=":is(TextBlock).page-title.step-title">
-    <Setter Property="FontSize" Value="30" />
-    <Setter Property="LineHeight" Value="36" />
-    <Setter Property="LetterSpacing" Value="-0.6" />
     <Setter Property="Margin" Value="0,6,0,0" />
   </Style>
   <!-- The chat's title, over a conversation: smaller again. -->
