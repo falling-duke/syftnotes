@@ -1,12 +1,12 @@
 # Syft Notes' website
 
-The public site: a home page with one download per platform, the phone app guide, the privacy policy, the terms and
-a support page. It's plain HTML and CSS with one small script that nothing depends on, and it loads nothing from any
-other site (the privacy policy says so, and the check enforces it).
+The public site: a home page with the downloads, the phone app guide, the privacy policy, the terms, a support page
+and a comparison with Granola. It's plain HTML and CSS with some JavaScript that no page needs, and there's nothing to
+build. It loads nothing from any other site: the privacy policy says so, and the check enforces it.
 
 ```
 site/
-  index.html          home: what it does, one computer or two, the privacy promise, downloads
+  index.html          home: the room and what the app does in it, questions, downloads
   phone/index.html    Get the phone app: Tailscale, Add a phone, the QR code, the home screen, troubleshooting
   privacy/index.html  privacy policy, including Google's Limited Use disclosure
   terms/index.html    terms of use (MIT, as is)
@@ -14,31 +14,53 @@ site/
   granola-alternative/index.html  Syft Notes vs Granola: facts about Granola checked on its own pages, dated
   robots.txt, sitemap.xml  for search engines: update the sitemap (and its lastmod) when a page is added
   404.html            the page for a missing address
-  assets/             site.css, site.js, the app's font and the wordmark's (Archivo), the icon, favicon, social picture,
-                      the pixel s (img/tile-light.svg, img/mark-dark.svg), pictures of the app, light and dark (WebP),
-                      and the old films (on no page)
+  assets/
+    site.css, site.js   the look, and the small script every page has
+    scene.js, room.js   the home page's room: how it follows the scroll, and the 3D models
+    three/              three.js 0.180.0, which draws the rooms (MIT, its licence beside it)
+    fonts/, img/        the app's font and the wordmark's (Archivo), pictures of the app, the logo
+    the icon, favicon, social picture, and the old films (on no page)
   check.mjs           the check CI runs before publishing (not published)
 ```
 
-The look is the app's. The page is the app's grey canvas with white pages on it, a hairline round each, set in the
-app's own typeface (Atkinson Hyperlegible Next, served from `assets/fonts/` under its Open Font License, so still
-nothing loads from another site), with the app's ink pill buttons. The brand is Joey's pixel s: the wordmark in Archivo
-beside the logo board's lockup in the header, the s on its tile in the opening (S2 Sieve Drop played once in the light,
-S1 Sort In in the dark, copied from his motion reference; the still mark for anyone who asked for less motion), and its
-four colours (lilac, sky, coral, mustard) as the accents: every dot, bullet and step number is a cell of the s on its
-8-unit grid. Each thing the app does is a row of one white sheet, like the app's page: Record, Notes, Formulas,
-Graphs, Diagrams, Due dates, Ask, Connect, each with a big word, a sentence and a picture of the app as a card. Light
-and dark follow the visitor's system. No gradients anywhere.
+The look is the app's: its page colour, its ink pill buttons and its typeface (Atkinson Hyperlegible Next, served from
+`assets/fonts/` under its Open Font License). The logo's four colours (coral, lilac, sky, mustard) mark which thing the
+page is on. The site has one light look and no gradients. The logo is always the pixel s from `img/tile-light.svg` or
+`img/icon.webp`.
 
-**The pictures** are the real app, never redrawn: drawn off-screen by its own views from its demo lectures, light and
-dark, at twice the size they're shown (`engine/tests/StudyStash.Pictures/SiteShots.cs`), standing on the site's
-page colour so the sidebar's glass takes the page's tint. `home.webp` is its whole window, cut to its rounded edge;
-each card is a piece of it. To draw them again:
+**The home page is a room.** You're in the back row of a lecture with Syft Notes on your laptop, and the switch turns it
+into a meeting. The page holds still while you scroll: you lean in to the laptop, then it shows the four things the app
+does, one at a time, with a title and a line for each. The row of squares under the words goes straight to one.
+
+To change the four things, edit the `<li>`s in `index.html`: the title, the line under it, `data-shots` (the pictures the
+laptop shows, in turn) and `data-look` (the part of the picture a phone shows: its middle and its width, in hundredths).
+Each one also has a picture and a description for when there's no 3D. Keep it to four: each one adds to how far people
+scroll before the questions and the download. `room.js` builds both rooms out of plain shapes, so there are no 3D files
+to load.
+
+The 3D only starts after the rest of the page has loaded. The people in the room settle after a few seconds, and then
+nothing is drawn until someone scrolls. Without 3D there's a still picture of the room, and the four things are a page of
+pictures. That's what you get if you've asked your computer for less motion or your browser to save data, if the window
+is very short, and if the browser has no JavaScript or can't draw 3D quickly. In `site.js`, taking the `moves` class off
+the page is what switches to that.
+
+**The pictures** are the real app, drawn off-screen by its own views from a made-up lecture and a made-up meeting, in the
+shape of the laptop's screen (1600 × 1000). Draw them from the released version, so the site only shows what people can
+download:
 
 ```sh
-STUDYSTASH_SITE=/tmp/site-shots dotnet test engine/tests/StudyStash.Pictures --filter SiteShots
-python3 tools/site_pictures.py /tmp/site-shots     # rounds the window's corners, writes img/<name>(-dark).webp
+STUDYSTASH_SITE=$PWD/site/assets/img dotnet test engine/tests/StudyStash.Pictures --filter SiteShots
 ```
+
+Files are cached for a day, so put the number after `?v=` up when a picture, `site.css` or a script changes.
+
+The lecture is a made-up one on planetary gears. Its drawing is `engine/tests/StudyStash.Pictures/gears.svg`, with 54, 18
+and 18 teeth, so the ratio of 4 in the notes, on the flashcard and on the room's board is the real one. If you change the
+lecture, change all of them (`board()` in `room.js` draws the board).
+
+The still pictures of the rooms (`img/room-class.webp`, `img/room-work.webp` and their `-phone` copies) are the first
+frame of the scene, saved from its canvas: 2800 × 1000 with the laptop in the middle, or 780 × 912 for a phone with it
+just left of the middle. Save them again if `room.js` or the first picture on the laptop changes.
 
 The old films (`assets/study-stash-promo.mp4`, its poster `img/promo-poster.webp`, and the 50-second
 `assets/study-stash-demo.mp4`) show the old name and logo, so they're on no page and the README no longer links to
@@ -61,7 +83,7 @@ folder such as `<user>.github.io/study-stash/` alike. Only the link-preview tags
 viewport, a `<title>`, a description or an `<h1>`; when an image has no `alt`; when any link, image, script or
 stylesheet on the site doesn't resolve, or a `#fragment` names no id on its page; when a page loads anything from
 another site; or when a download link isn't `Syft-Notes.dmg`, `SyftNotes-win-x64-Setup.exe`,
-`Syft-Notes-linux-x64.tar.gz` or `Syft-Notes-linux-arm64.tar.gz` from `releases/latest/download/` (and the home
+`SyftNotes-linux-x64.AppImage` or `SyftNotes-linux-arm64.AppImage` from `releases/latest/download/` (and the home
 page must offer them all). It doesn't fetch outside links, so it passes
 before a release with those assets exists.
 
@@ -122,7 +144,7 @@ In Google Cloud console, **Google Auth Platform → Branding**:
 
 What reviewers check on the site, and where it is:
 
-- The homepage says what the app does and links to the privacy policy (the footer, and the privacy section).
+- The homepage says what the app does and links to the privacy policy (the footer, and the question about recordings).
 - The homepage isn't just a sign-in page, and the app's name matches the consent screen: **Syft Notes**.
 - The privacy policy says what Google data is used and why, where it's stored, that it's not shared, how to revoke
   it, and includes the **Limited Use** statement in the exact words Google asks for (`privacy/#google`).
