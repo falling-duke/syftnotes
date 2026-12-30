@@ -88,10 +88,10 @@ for (const file of pages) {
 
   // 404.html is served at any missing address, so its links are made from the site's root by a <base>.
   const from = rel === "404.html" ? base : pageUrl;
-  for (const tag of html.match(/<(a|link|script|img|source)\b[^>]*>/g) ?? []) {
+  // data-shots are the pictures the home page's room puts on its laptop.
+  for (const tag of html.match(/<(a|link|script|img|source|li)\b[^>]*>/g) ?? []) {
     const name = tag.match(/^<(\w+)/)[1];
-    for (const key of ["href", "src"]) {
-      const value = attr(tag, key);
+    for (const value of [attr(tag, "href"), attr(tag, "src"), ...(attr(tag, "data-shots")?.split(" ") ?? [])]) {
       if (value === undefined) continue;
       links++;
       if (/^(mailto|tel):/.test(value)) continue;
