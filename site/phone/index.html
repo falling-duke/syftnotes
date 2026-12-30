@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Get the phone app · Syft Notes</title>
-<meta name="description" content="Put your Syft Notes library on your phone (iPhone and iPad app: coming soon): install Tailscale, add the phone in Settings, scan the code, and add it to your home screen.">
+<title>Read your lecture notes on your phone · Syft Notes</title>
+<meta name="description" content="Read your Syft Notes on an iPhone, iPad or Android phone: install Tailscale, add the phone in Settings, scan the code and add it to your home screen.">
 <meta name="theme-color" content="#f4f4f1">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://syftnotes.com/phone/">
@@ -16,21 +16,22 @@
 <link rel="canonical" href="https://syftnotes.com/phone/">
 <link rel="icon" type="image/png" href="../assets/favicon.png?v=4">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=4">
-<link rel="stylesheet" href="../assets/site.css?v=5">
-<script src="../assets/site.js" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=9">
+<script src="../assets/site.js?v=8" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
 
 <header class="site-head">
   <div class="wrap">
-    <a class="brand" href="../"><picture><img class="tile-light" src="../assets/img/tile-light.svg?v=4" alt="" width="34" height="34"></picture><span class="wordmark"><b>syft</b> notes</span></a>
+    <a class="brand" href="../"><img class="tile-light" src="../assets/img/tile-light.svg?v=4" alt="" width="34" height="34"><span class="wordmark"><b>syft</b> notes</span></a>
     <nav aria-label="Site">
       <ul class="nav">
-        <li><a href="./" aria-current="page">Phone app</a></li>
+        <li class="hide-sm"><a href="./" aria-current="page">Phone app</a></li>
         <li class="hide-sm"><a href="../privacy/">Privacy</a></li>
         <li class="hide-sm"><a href="../support/">Support</a></li>
         <li><a class="gh" href="https://github.com/falling-duke/syftnotes" aria-label="Syft Notes on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg></a></li>
+        <li><a class="get" href="../#download">Download</a></li>
       </ul>
     </nav>
   </div>
@@ -40,10 +41,9 @@
   <div class="wrap narrow">
     <header class="page-head">
       <p class="kicker">Phone app</p>
-      <h1>Your library, <span class="hl">in your pocket</span>.</h1>
-      <p class="lede">Read a lecture's notes on the bus, ask your notes a question, and see what's due, on your phone. The
-        iPhone and iPad app is coming soon to the App Store. Until then, and on Android, your own library serves a web
-        app with no account to make: it takes about five minutes, once.</p>
+      <h1>Syft Notes on your phone</h1>
+      <p class="lede">The iPhone and iPad app is coming soon. Until then, and on Android, you can open your library in your phone's
+        browser to read notes, ask questions and see what's due. You set it up once, and it takes about five minutes.</p>
       <ul class="toc" aria-label="On this page">
         <li><a href="#before">Before you start</a></li>
         <li><a href="#steps">Set it up</a></li>
@@ -63,8 +63,8 @@
           get it from <a href="https://tailscale.com/download">tailscale.com/download</a>.</li>
       </ul>
       <div class="callout">
-        <p>Your phone talks straight to your own library, over Tailscale's encrypted network. Your notes don't pass
-          through any Syft Notes server, because there isn't one.</p>
+        <p>Your phone talks straight to your own computer, over Tailscale's encrypted network. There's no Syft Notes server
+          in between.</p>
       </div>
 
       <h2 id="steps">Set it up</h2>
@@ -115,7 +115,7 @@
         <li>
           <h3>Enter the code</h3>
           <p>Type the six-digit code from your computer and give the phone a name you'll recognise, like "Sam's
-            iPhone". That's it: the phone stays paired, and you won't be asked again.</p>
+            iPhone". The phone stays paired, so you won't be asked again.</p>
         </li>
       </ol>
 
@@ -180,15 +180,15 @@
 <footer class="site-foot">
   <div class="wrap">
     <div>
-      <a class="brand" href="../"><picture><img class="tile-light" src="../assets/img/tile-light.svg?v=4" alt="" width="28" height="28"></picture><span class="wordmark"><b>syft</b> notes</span></a>
-      <p>Your own lecture library. Free and open source under the MIT licence.</p>
+      <a class="brand" href="../"><img class="tile-light" src="../assets/img/tile-light.svg?v=4" alt="" width="28" height="28"><span class="wordmark"><b>syft</b> notes</span></a>
+      <p>Free and open source, under the MIT licence.</p>
     </div>
     <ul class="foot-links">
       <li><a href="./">Phone app</a></li>
       <li><a href="../privacy/">Privacy</a></li>
       <li><a href="../terms/">Terms</a></li>
       <li><a href="../support/">Support</a></li>
-      <li><a href="../granola-alternative/">Syft Notes vs Granola</a></li>
+      <li><a href="../granola-alternative/">Granola alternative</a></li>
       <li><a href="https://github.com/falling-duke/syftnotes">GitHub</a></li>
     </ul>
   </div>

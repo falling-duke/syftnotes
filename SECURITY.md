@@ -1,5 +1,9 @@
 # Security
 
+[Syft Notes](https://syftnotes.com) is a desktop app for Mac, Windows and Linux that records your lectures and meetings,
+transcribes them on your own computer and writes the notes. This page is about how it keeps them safe. "The library"
+below is where the app keeps your notes, on your own computer.
+
 ## Reporting a problem
 
 Please report security problems privately: on GitHub, open this repository's **Security** tab and

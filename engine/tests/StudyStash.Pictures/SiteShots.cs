@@ -1,67 +1,60 @@
 using Avalonia;
-using CommunityToolkit.Mvvm.Input;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using SkiaSharp;
 using StudyStash.App.Controls;
 using StudyStash.App.Controls.Rich;
+using StudyStash.App.Services;
+using StudyStash.App.Tests;
 using StudyStash.App.ViewModels;
 using StudyStash.App.Views;
 using StudyStash.Core;
 using StudyStash.Core.Ai;
 using StudyStash.Core.Rich;
+using StudyStash.Core.Study;
+using StudyStash.Core.Tests;
 
 namespace StudyStash.App.Pictures;
 
 /// <summary>
-/// The website's pictures of the app (site/assets/img), drawn by the app's own views from its demo lectures, light and
-/// dark, as a Retina screen draws them (2×): the whole library window, cut to its edge, and pieces of it for the cards.
-/// The window stands on the site's own page colour instead of the desktop, so the sidebar's glass takes the page's
-/// tint and nothing of the test's wallpaper shows. Only when <c>STUDYSTASH_SITE</c> names the folder to put them in:
-/// <code>STUDYSTASH_SITE=/tmp/site-shots dotnet test engine/tests/StudyStash.App.Tests --filter SiteShots</code>
-/// then <c>python3 tools/site_pictures.py /tmp/site-shots</c> rounds the window's corners and writes the WebP files.
+/// The website's pictures of the app (site/assets/img): what's on the laptop's screen in the page's room, one lecture and
+/// one meeting from the recording to what comes of it. The app's own views draw them from made-up notes, in a small window,
+/// so the words can be read on the laptop and on a phone; a bigger one where there's something bigger to show.
+/// Written as WebP, straight into the folder <c>STUDYSTASH_SITE</c> names (nothing without it):
+/// <code>STUDYSTASH_SITE=$PWD/site/assets/img dotnet test engine/tests/StudyStash.Pictures --filter SiteShots</code>
+/// Draw them from the released version, not from what's on main: the site shows what people can download.
 /// </summary>
 public class SiteShots
 {
-    const double Scale = 2, Margin = 48;
-    static readonly Size WindowSize = new(1280, 800);
+    /// <summary>The laptop's screen is 16 by 10 and drawn 1600 pixels wide: this many points of the app, or that many of
+    /// a bigger window.</summary>
+    const double Pixels = 1600, Usual = 800, Bigger = 960;
 
     static string? Folder => Environment.GetEnvironmentVariable("STUDYSTASH_SITE") is { Length: > 0 } folder ? folder : null;
 
-    static readonly ThemeVariant[] Themes = [ThemeVariant.Light, ThemeVariant.Dark];
-
-    /// <summary>The site's page colours (site.css's --page), light and dark.</summary>
-    static IBrush Page(ThemeVariant t) => new SolidColorBrush(Color.Parse(t == ThemeVariant.Dark ? "#16131D" : "#F4F4F1"));
-
     [AvaloniaFact]
-    public void The_sites_pictures()
+    public async Task The_sites_pictures()
     {
         if (Folder is null) return;
         Environment.SetEnvironmentVariable("STUDYSTASH_STILL", "1");
         Platform.Motion.Override = true;
         try
         {
-            foreach (var t in Themes)
-            {
-                Home(t);
-                Record(t);
-                Notes(t);
-                Formulas(t);
-                Graph(t);
-                Heart(t);
-                Cycle(t);
-                Due(t);
-                Ask(t);
-                AiApps(t);
-                Setup(t);
-                FirstNotes(t);
-            }
+            Recording();
+            Notes();
+            Drawing();
+            OnTheExam();
+            await Card();
+            await FollowingUp();
+            Asking();
         }
         finally
         {
@@ -71,228 +64,328 @@ public class SiteShots
 
     // --- the pictures ------------------------------------------------------------------------------------------------
 
-    /// <summary>The first run's one window: the pixel s, and what to record, which starts everything.</summary>
-    static void Setup(ThemeVariant t)
+    /// <summary>Recording, in class and at work: the transcript as it grows, in three pictures.</summary>
+    static void Recording()
     {
-        var setup = SetupModel.For(SkinKind.Mac);
-        setup.OneButton = true;
-        var welcome = new MacFunnel { DataContext = new FunnelModel(setup, new FunnelServices()), DrawChrome = true };
-        var window = Stage(welcome, t, null);
-        Save("setup", t, window, Bounds(window, welcome));
+        foreach (bool work in new[] { false, true })
+        {
+            var said = work ? Planning : Lecturing;
+            foreach (var (lines, n) in new[] { (4, 1), (6, 2), (8, 3) })
+            {
+                var heard = said[..lines];
+                var m = Library(work);
+                m.Recording = new RecorderModel { ClassName = Place(work), ClassDot = Dot(work), Elapsed = TimedText.Clock(heard[^1].End), Levels = Demo.PillWave };
+                foreach (var l in heard) m.Recording.Lines.Add(new HeardLine { Time = TimedText.Clock(l.Start), Text = l.Text, Start = l.Start, Latest = l == heard[^1] });
+                m.Note = Page(work, work ? "Website, Tue 10 Nov" : "MECH 210, Wed 14 Oct", "", live: m.Recording).Following();
+                m.Note.ShowTranscript = true;
+                var window = Stage(new MacLibrary { DataContext = m });
+                ToTheEnd(window);
+                Save($"{Name(work)}-record-{n}", window);
+            }
+        }
     }
 
-    /// <summary>The first lecture's page asking who writes its notes: Continue with Google, Claude or ChatGPT.</summary>
-    static void FirstNotes(ThemeVariant t)
+    /// <summary>The notes of the meeting.</summary>
+    static void Notes()
     {
-        var window = Stage(new MacLibrary { DataContext = Scenes.FirstLecture(_ => { }) }, t, WindowSize);
-        var pane = Pane(window);
-        var column = Column(window);
-        var card = Bounds(window, window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "GetNotes"));
-        Save("first-notes", t, window, new Rect(column.X, pane.Y + 36, column.Width, card.Bottom - pane.Y - 36 + 28));
+        var window = Stage(new MacLibrary { DataContext = Written(true, "Launch planning", Launch) });
+        Down(window, 212);
+        Save("work-notes", window);
     }
 
-    /// <summary>Home, the whole window: the design's own sample (Monday 12 October).</summary>
-    static void Home(ThemeVariant t)
+    /// <summary>What's in a lecture's notes: a formula, and a drawing with its parts named (gears.svg, drawn by Claude to
+    /// the app's own brief for one, <see cref="IllustrationDesign"/>).</summary>
+    static void Drawing()
     {
-        var window = Stage(new MacLibrary { DataContext = Demo.Semester() }, t, WindowSize);
-        Save("home", t, window, Bounds(window, window.GetVisualDescendants().OfType<MacLibrary>().Single()));
-    }
-
-    /// <summary>A lecture recording, the student's own notes typed under the recording bar.</summary>
-    static void Record(ThemeVariant t)
-    {
-        var window = Stage(new MacLibrary { DataContext = Demo.Semester(Demo.Page.Recording) }, t, WindowSize);
-        var pane = Pane(window);
-        var column = Column(window);
-        Save("record", t, window, new Rect(column.X, pane.Y + 36, column.Width, 664));
-    }
-
-    /// <summary>The cardiac cycle lecture's notes from their top: who wrote them, the summary, the key points.</summary>
-    static void Notes(ThemeVariant t)
-    {
-        var window = Stage(new MacLibrary { DataContext = Scenes.CardiacLibrary() }, t, WindowSize);
-        var pane = Pane(window);
-        var column = Column(window);
-        Save("notes", t, window, new Rect(column.X, pane.Y + 36, column.Width, 548));
-    }
-
-    /// <summary>The same notes further down: a dose worked through, and mean arterial pressure line by line.</summary>
-    static void Formulas(ThemeVariant t)
-    {
-        var window = Stage(new MacLibrary { DataContext = Scenes.CardiacLibrary() }, t, WindowSize);
-        var maths = window.GetVisualDescendants().OfType<MathView>().Where(m => m.Bounds.Height > 30).ToList();
-        ScrollTo(window, maths[0], above: 180);
-        maths = window.GetVisualDescendants().OfType<MathView>().Where(m => m.Bounds.Height > 30).ToList();
-        var column = Column(window);
-        var first = Bounds(window, maths[0]);
-        var last = Bounds(window, maths[Math.Min(1, maths.Count - 1)]);
-        Save("formulas", t, window, new Rect(column.X, first.Y - 46, column.Width, last.Bottom - first.Y + 66));
-    }
-
-    /// <summary>A plot in a machine learning lecture's notes, a reading pinned on its curve.</summary>
-    static void Graph(ThemeVariant t)
-    {
-        var model = Scenes.CardiacLibrary();
-        foreach (var c in model.Classes) c.Selected = false;
-        model.Classes.Insert(0, new ClassItem { Name = "CSCI 4220", Dot = Skin.ClassDot(4), Count = 14, Selected = true });
-        model.Note = new NoteModel { ClassName = "CSCI 4220", Dot = Skin.ClassDot(4), When = "Monday 28 September at 9:30 AM, 52 min", Title = "Logistic regression", Markdown = Scenes.MlLecture }.Titled();
-        model.Diagrams = new Lecture();
-        var window = Stage(new MacLibrary { DataContext = model }, t, WindowSize);
-        var plot = window.GetVisualDescendants().OfType<PlotView>().First();
-        ScrollTo(window, plot, above: 160);
-        var map = plot.Canvas.Scene!.Map;
-        plot.Canvas.Pin(1.4, 0.5);
-        Dispatcher.UIThread.RunJobs();
-        var column = Column(window);
-        var at = Bounds(window, plot);
-        Save("graph", t, window, new Rect(column.X, at.Y - 56, column.Width, at.Height + 68));
-    }
-
-    /// <summary>The heart cut open and labelled, as a lecture's notes draw it.</summary>
-    static void Heart(ThemeVariant t)
-    {
-        var model = Scenes.CardiacLibrary();
-        model.Note = new NoteModel { ClassName = "BIO 110", Dot = Skin.ClassDot(1), When = "Tuesday 30 September at 11:00 AM, 58 min", Title = "The heart, chamber by chamber", Markdown = ReadmeShots.HeartLecture() }.Titled();
-        model.Diagrams = new Lecture();
-        var window = Stage(new MacLibrary { DataContext = model }, t, WindowSize);
-        var figure = window.GetVisualDescendants().OfType<SvgView>().Single();
-        ScrollTo(window, figure, above: 160);
-        var until = DateTime.UtcNow.AddSeconds(30);
-        while (figure.Explorer is { Map: null } && DateTime.UtcNow < until)
+        var m = Written(false, "Planetary gears", Lecture);
+        m.Diagrams = new Figures();
+        var window = Stage(new MacLibrary { DataContext = m }, Bigger);
+        var figure = Find<SvgView>(window);
+        for (var until = DateTime.UtcNow.AddSeconds(30); figure.Explorer is { Map: null } && DateTime.UtcNow < until;)
         {
             Thread.Sleep(5);
             Dispatcher.UIThread.RunJobs();
         }
-        var column = Column(window);
-        var at = Bounds(window, figure);
-        Save("heart", t, window, new Rect(column.X, at.Y - 56, column.Width, at.Height + 68));
+        foreach (var bar in window.GetVisualDescendants().OfType<ScrollBar>().Where(b => b.Orientation == Orientation.Horizontal)) bar.Opacity = 0; // it goes by itself once nobody scrolls
+        ScrollTo(window, figure, above: 138);
+        Save("class-gears", window);
     }
 
-    /// <summary>The five phases of the cardiac cycle, a diagram in the notes.</summary>
-    static void Cycle(ThemeVariant t)
+    /// <summary>What the lecturer said is on the exam, over the notes.</summary>
+    static void OnTheExam()
     {
-        var window = Stage(new MacLibrary { DataContext = Scenes.CardiacLibrary() }, t, WindowSize);
-        var diagram = window.GetVisualDescendants().OfType<DiagramView>().First();
-        ScrollTo(window, diagram, above: 160);
-        var column = Column(window);
-        var at = Bounds(window, diagram);
-        Save("cycle", t, window, new Rect(column.X, at.Y - 60, column.Width, at.Height + 72));
-    }
-
-    /// <summary>Due: the month as a calendar, each class's work on its day in the class's colour.</summary>
-    static void Due(ThemeVariant t)
-    {
-        var window = Stage(new MacLibrary { DataContext = Demo.Semester(Demo.Page.Due) }, t, WindowSize);
-        var pane = Pane(window);
-        Save("due", t, window, new Rect(pane.X, pane.Y, pane.Width - 14, pane.Height - 10));
-    }
-
-    /// <summary>An answer above the ask bar under a lecture's notes, its formula typeset and the minutes it came from.</summary>
-    static void Ask(ThemeVariant t)
-    {
-        var card = AiDemo.Ask();
-        card.Engine = "claude";
-        card.Turns.Add(new AiTurn("What's a normal MAP?", "Claude")
+        var m = Written(false, "Planetary gears", Lecture);
+        foreach (var line in ExamTalk)
         {
-            Answer = RichDemo.QuickMapAnswer,
-            Byline = AiWords.AskByline("Claude", [new AskSource("lec-cardiac", "The cardiac cycle", null, null, 31 * 60 + 5, ""), new AskSource("lec-cardiac", "The cardiac cycle", null, null, 44 * 60 + 20, "")]),
-        });
-        var column = new StackPanel { Width = 600, Spacing = 16, Children = { new MacAiAnswer { DataContext = card }, new MacAiAskBar { DataContext = card } } };
-        var page = new Border { Padding = new Thickness(32, 28), Child = column };
-        page.Bind(Border.BackgroundProperty, page.GetResourceObservable("Surface"));
-        var window = Stage(page, t, null);
-        Save("ask", t, window, Bounds(window, page));
+            m.Note!.Transcript.Add(new HeardLine { Time = TimedText.Clock(line.Start), Text = line.Text, Start = line.Start });
+            m.Note.Spoken.Add(line);
+        }
+        m.Note!.FlagExam();
+        var window = Stage(new MacLibrary { DataContext = m });
+        Down(window, 112);
+        Save("class-exam", window);
     }
 
-    /// <summary>Settings → Your AI: Claude connected in the Claude app and Claude Code, ChatGPT with its app to open
-    /// again, Gemini one Connect away. Each button as it is in the app.</summary>
-    static void AiApps(ThemeVariant t)
+    /// <summary>Study: a card, turned over.</summary>
+    static async Task Card()
     {
-        var page = new Border { Padding = new Thickness(32, 28), Child = new MacAiEngines { DataContext = AiDemo.ConnectedEngines(), Width = 620 } };
-        page.Bind(Border.BackgroundProperty, page.GetResourceObservable("Surface"));
-        var window = Stage(page, t, null);
-        var at = Bounds(window, page);
-        // Down to the cards' end: who does what, and the rest, are Settings' own business.
-        var who = window.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(b => b.Text == "Who does what");
-        double bottom = who is null ? Math.Min(at.Height, 640) : Bounds(window, who).Y - at.Y - 18;
-        Save("ai-apps", t, window, new Rect(at.X, at.Y, at.Width, bottom));
+        var study = new StudyModel(new StudyShelf(), () => Today);
+        study.Classes([("MECH 210", Skin.ClassDot(1)), ("MATH 221", Skin.ClassDot(5)), ("PHYS 151", Skin.ClassDot(8))]);
+        await study.LoadAsync();
+        await study.StartReviewCommand.ExecuteAsync(null);
+        study.Session!.ShowBackCommand.Execute(null);
+        var m = Library(false, inside: false);
+        m.Study = study;
+        Save("class-card", Stage(new MacLibrary { DataContext = m }, Bigger));
     }
 
-    // --- the stage ---------------------------------------------------------------------------------------------------
+    /// <summary>The email about a meeting, asked for in its chat.</summary>
+    static async Task FollowingUp()
+    {
+        var m = Written(true, "Launch planning", Launch);
+        m.Ask = new AiAskModel(new FakeAiLibrary { Overview = AiTestData.MixedOverview(), OnAsk = _ => new AskReply(Email, [], "claude", "Claude") { Chat = "c1" } })
+        {
+            LectureId = "v1", ClassName = Place(true), OpenSettings = () => { }, Place = new AskPlace("lecture", "v1", Place(true)),
+        };
+        m.Ask.NameScopes(Nouns.Meeting, Place(true));
+        await m.Ask.Load();
+        (m.Ask.Engine, m.Ask.Question) = ("claude", "/follow-up-email");
+        await m.Ask.AskCommand.ExecuteAsync(null);
+        Save("work-email", Stage(new MacLibrary { DataContext = m }, Bigger));
+    }
+
+    /// <summary>A question in the quick panel, over whatever's on the screen, and its answer from the meeting.</summary>
+    static void Asking()
+    {
+        var model = new QuickModel { Query = "when does the website go live?", Answering = true, Answer = "Tuesday 17 November, in the morning. The old address keeps working until the new year." };
+        model.Rows.Add(new QuickRow { Kind = QuickKind.Header, Title = "Sources", First = true });
+        model.Rows.Add(new QuickRow { Kind = QuickKind.Source, Title = "Launch planning", Meta = "00:28", Selected = true });
+        Save("work-ask", Stage(new Panel { Background = new SolidColorBrush(Color.Parse("#FFC943")), Children = { new MacQuick { DataContext = model, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 70, 0, 0) } } }));
+    }
+
+    // --- the lecture and the meeting -----------------------------------------------------------------------------------
+
+    static readonly string Lecture = $$$"""
+        ## Summary
+        How one gear set turns a fast motor into a slow, strong output.
+
+        ## Key points
+        - Hold the **ring** still and turn the **sun**: the planets walk round it and carry the **carrier** with them.
+        - The carrier turns slower than the sun, by one plus the ring's teeth over the sun's.
+
+        $$
+        \frac{\omega_{sun}}{\omega_{carrier}} = 1 + \frac{N_{ring}}{N_{sun}} = 1 + \frac{54}{18} = 4
+        $$
+
+        ```svg
+        <!-- Syft Notes diagram, from 00:28 -->
+        {{{File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "gears.svg")).Trim()}}}
+        ```
+
+        *A planetary gear set from the front.* (from 00:28)
+        """;
+
+    static readonly Spoken[] ExamTalk =
+    [
+        new(45, 60, "Hold the ring still and turn the sun, and the planets have to walk round it."),
+        new(842, 850, "This will be on the exam: work out the ratio when the ring is held still."),
+        new(1310, 1319, "You don't need to memorize the tooth shapes for the exam."),
+        new(1984, 1992, "Make sure you know which way the planets turn."),
+    ];
+
+    static readonly Spoken[] Lecturing =
+    [
+        new(4, 12, "Okay, let's get going. Can everyone at the back hear me? Good."),
+        new(13, 27, "So last time we had two gears side by side. Today it's one inside the other."),
+        new(28, 44, "The sun's in the middle, three planets go round it, and the ring's on the outside with its teeth facing in."),
+        new(45, 60, "Hold the ring still and turn the sun, and the planets have to walk round it."),
+        new(61, 72, "They sit on the carrier, so the carrier turns too, only slower. That's your output."),
+        new(73, 90, "How much slower? One plus the ring's teeth over the sun's. Let me write that one up here."),
+        new(91, 104, "Fifty-four over eighteen is three, plus one is four. Four turns in, one turn out."),
+        new(105, 118, "That's what's inside a cordless drill, and most automatic gearboxes."),
+    ];
+
+    const string Launch = """
+        ## Summary
+        The new website is ready to go out. The team set the day, split up what's left and agreed how to tell customers.
+
+        ## Decisions
+        - It goes live on Tuesday 17 November, in the morning.
+        - The old address keeps working until the new year.
+
+        ## Action items
+        - [ ] Maya: send Dev the last page of copy, by Thursday
+        - [ ] Dev: test the checkout on a phone, by Friday
+        - [ ] Priya: write the email to customers, by Monday
+
+        ## Open questions
+        - Who answers support that morning?
+        """;
+
+    static readonly Spoken[] Planning =
+    [
+        new(6, 14, "Morning. Is everyone here? Priya's just getting a coffee."),
+        new(15, 27, "Right, the website. I think it's ready, so today is about picking the day."),
+        new(28, 41, "Tuesday the seventeenth works for me. Morning, so we've got the whole day if anything breaks."),
+        new(42, 56, "Fine by me. Can we leave the old address up until the new year? People have it bookmarked."),
+        new(57, 70, "Yes, that costs us nothing. Maya, are you still missing a page of copy?"),
+        new(71, 82, "One page. Dev will have it by Thursday."),
+        new(83, 97, "Then I'll test the checkout on a phone on Friday. That's the part I'm nervous about."),
+        new(98, 112, "And I'll write the email to customers. Give me until Monday."),
+    ];
+
+    const string Email = """
+        **Subject:** New website on Tuesday 17 November
+
+        Hi all,
+
+        We're putting the new website live on Tuesday 17 November, in the morning. The old address will keep working until the new year.
+
+        - Maya sends Dev the last page of copy by Thursday
+        - Dev tests the checkout on a phone by Friday
+        - Priya writes the email to customers by Monday
+
+        We still need someone to answer support that morning. Reply if you can do it.
+
+        Thanks
+        """;
+
+    // --- the library they're in ------------------------------------------------------------------------------------------
+
+    static readonly TimeZoneInfo Zone = TimeZoneInfo.CreateCustomTimeZone("Site", TimeSpan.FromHours(-4), "Site", "Site");
+    static readonly DateTimeOffset Today = new(2026, 10, 14, 13, 34, 0, TimeSpan.FromHours(-4));
+
+    static string Name(bool work) => work ? "work" : "class";
+    static string Place(bool work) => work ? "Website" : "MECH 210";
+    static IBrush Dot(bool work) => Skin.ClassDot(Folders(work)[0].Dot);
+    static (string Name, int Dot, int Count)[] Folders(bool work) =>
+        work ? [("Website", 5, 6), ("Clients", 1, 14), ("Team", 8, 9)] : [("MECH 210", 1, 9), ("MATH 221", 5, 11), ("CS 101", 0, 12), ("PHYS 151", 6, 7)];
+
+    /// <summary>A student's library, or that of someone who uses it for work: no classes and no Canvas.</summary>
+    static LibraryModel Library(bool work, bool inside = true)
+    {
+        var m = new LibraryModel { Status = "Library on this Mac", DrawChrome = true, Narrow = true, ForSchool = !work };
+        if (!work) m.Classes.Add(new ClassItem { Name = "Due", IsDue = true, Count = 12 });
+        foreach (var (name, dot, count) in Folders(work))
+            m.Classes.Add(new ClassItem { Name = name, Dot = Skin.ClassDot(dot), Count = count, School = !work, Selected = inside && name == Place(work) });
+        return m;
+    }
+
+    static NoteModel Page(bool work, string title, string notes, RecorderModel? live = null)
+    {
+        string when = work ? "Tuesday 10 November at 10:00 AM" : "Wednesday 14 October at 11:00 AM";
+        return live is null
+            ? new NoteModel { Id = "v1", ClassName = Place(work), Dot = Dot(work), Noun = work ? Nouns.Meeting : Nouns.Lecture, Title = title, When = when + (work ? ", 34 min" : ", 50 min"), Markdown = notes, OnRename = _ => Task.FromResult(true) }.Titled()
+            : new NoteModel { Id = "rec-live", ClassName = Place(work), Dot = Dot(work), Noun = work ? Nouns.Meeting : Nouns.Lecture, Title = title, When = when, Live = true, Recorder = live, OnRename = _ => Task.FromResult(true) }.Titled();
+    }
+
+    /// <summary>The library open on notes that are written.</summary>
+    static LibraryModel Written(bool work, string title, string notes)
+    {
+        var m = Library(work);
+        m.Note = Page(work, title, notes);
+        m.Notes = AiDemo.LectureNotes(notes, "Claude");
+        m.Ask = AiDemo.AskIdle();
+        m.Ask.NameScopes(work ? Nouns.Meeting : Nouns.Lecture, Place(work));
+        return m;
+    }
+
+    /// <summary>A library with twelve cards due.</summary>
+    sealed class StudyShelf : IStudyLibrary
+    {
+        static IEnumerable<ReviewCard> Cards(string cls, int count, string front, string back) => Enumerable.Range(0, count).Select(i => new ReviewCard
+        {
+            Id = $"{cls}{i}", Lecture = "v1", LectureTitle = "Planetary gears", At = 842, Class = cls, Front = front, Back = back, Due = Today.AddHours(-1),
+        });
+
+        public Task<ReviewState?> ReviewAsync(string? className = null, int limit = 100) => Task.FromResult<ReviewState?>(new(new ReviewCounts(12, 3, 48),
+        [
+            .. Cards("MECH 210", 7, "The ring is held still and the sun is driven. What's the gear ratio?", "1 + ring teeth ÷ sun teeth. With 54 and 18, it's 4."),
+            .. Cards("MATH 221", 3, "What does an eigenvector do?", "Keeps its direction when the matrix acts on it."),
+            .. Cards("PHYS 151", 2, "What is torque?", "Force times its distance from the axis."),
+        ]));
+
+        public Task<ExamsNow?> ExamsAsync() => Task.FromResult<ExamsNow?>(null);
+        public Task<ExamPrepDoc?> PrepAsync(string id) => Task.FromResult<ExamPrepDoc?>(null);
+        public Task<List<ReviewCard>?> LectureCardsAsync(string lecture) => Task.FromResult<List<ReviewCard>?>(null);
+        public Task<MadeCards?> MakeCardsAsync(string lecture, bool more = false) => Task.FromResult<MadeCards?>(null);
+        public Task<ReviewCard?> AddCardAsync(string lecture, string front, string back, double? at = null, string from = "own", string? className = null) => Task.FromResult<ReviewCard?>(null);
+        public Task<ReviewCard?> GradeAsync(string card, Grade grade) => Task.FromResult<ReviewCard?>(null);
+        public Task<ReviewCard?> EditCardAsync(string card, string front, string back) => Task.FromResult<ReviewCard?>(null);
+        public Task<bool> DeleteCardAsync(string card) => Task.FromResult(false);
+        public Task<List<ExamHint>?> ExamFlagsAsync(string lecture) => Task.FromResult<List<ExamHint>?>(null);
+    }
 
     /// <summary>A lecture that can be asked about and has a transcript, so a figure's own buttons all show.</summary>
-    sealed class Lecture : IDiagramHost
+    sealed class Figures : IDiagramHost
     {
         public bool CanAsk => true;
         public void Ask(string question) { }
-        public IReadOnlyList<Spoken> Transcript { get; } = [new(860, 872, "Here is the heart cut open from the front.")];
+        public IReadOnlyList<Spoken> Transcript { get; } = [new(28, 44, "The sun's in the middle, three planets go round it, and the ring's on the outside with its teeth facing in.")];
         public void ShowTranscript(double seconds) { }
         public bool CanPlay => true;
         public void Play(double seconds) { }
     }
 
-    /// <summary>What <paramref name="content"/> draws, <see cref="Margin"/> in on the site's page colour, at 2×.</summary>
-    static Window Stage(Control content, ThemeVariant t, Size? size)
+    // --- the stage ---------------------------------------------------------------------------------------------------
+
+    /// <summary>The laptop's screen, <paramref name="wide"/> points of it, with <paramref name="content"/> on it. The
+    /// app's window has round corners; what's behind them is the laptop's own black.</summary>
+    static Window Stage(Control content, double wide = Usual)
     {
         Skin.UseTheme(ColourThemes.Default);
         ((App)Application.Current!).UseSkin(SkinKind.Mac);
-        if (size is { } s)
-        {
-            content.Width = s.Width;
-            content.Height = s.Height;
-        }
-        content.HorizontalAlignment = HorizontalAlignment.Left;
-        content.VerticalAlignment = VerticalAlignment.Top;
-        var ground = new Border { Background = Page(t), Padding = new Thickness(Margin), Child = content, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
-        var window = new Window { Width = 1800, Height = 1400, RequestedThemeVariant = t, Background = Page(t), Content = new Panel { Background = Page(t), Children = { ground } } };
+        var window = new Window { Width = wide, Height = wide * 10 / 16, RequestedThemeVariant = ThemeVariant.Light, Background = new SolidColorBrush(Color.Parse("#16131D")), Content = content };
         Glass.SetBlurBackdrop(window, true);
         Look.Apply(window);
-        window.SetRenderScaling(Scale);
+        window.SetRenderScaling(Pixels / wide);
         window.Show();
-        DiagramsReady.Wait(window);
-        Dispatcher.UIThread.RunJobs();
+        Settle(window);
         return window;
     }
 
-    static Rect Bounds(Window window, Visual what) =>
-        new(what.TranslatePoint(default, window) ?? throw new InvalidOperationException("not on the window"), what.Bounds.Size);
+    static void Settle(Window window)
+    {
+        Dispatcher.UIThread.RunJobs();
+        DiagramsReady.Wait(window);
+        Dispatcher.UIThread.RunJobs();
+    }
 
-    /// <summary>The note page's column (its tabs' width), with 40 points of the page either side.</summary>
-    static Rect Column(Window window) =>
-        Bounds(window, window.GetVisualDescendants().OfType<Grid>().First(g => g.Name == "Tabs")).Inflate(new Thickness(40, 0));
+    static T Find<T>(Window window) where T : Visual => window.GetVisualDescendants().OfType<T>().First();
 
-    /// <summary>The library's white page (its Pane), where the notes and Due are.</summary>
-    static Rect Pane(Window window) => Bounds(window, window.GetVisualDescendants().OfType<Border>().First(b => b.Name == "Pane"));
+    /// <summary>What scrolls the page (not the sidebar): the biggest thing on the window that can.</summary>
+    static ScrollViewer Scroller(Window window) =>
+        window.GetVisualDescendants().OfType<ScrollViewer>().Where(s => s.IsEffectivelyVisible && s.Bounds.Width > 300 && s.Extent.Height > s.Viewport.Height + 1).MaxBy(s => s.Bounds.Height)!;
+
+    /// <summary>Scrolls the page down this many points, or to its end.</summary>
+    static void Down(Window window, double by)
+    {
+        if (Scroller(window) is not { } page) return;
+        page.Offset = new Vector(0, Math.Min(by, page.Extent.Height - page.Viewport.Height));
+        Settle(window);
+    }
+
+    static void ToTheEnd(Window window) => Down(window, double.MaxValue);
 
     /// <summary>Scrolls the notes so <paramref name="what"/> starts <paramref name="above"/> points under their top.</summary>
     static void ScrollTo(Window window, Visual what, double above)
     {
-        var scroller = window.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.GetVisualDescendants().OfType<NoteView>().Any());
-        scroller.Offset = new Vector(0, Math.Max(0, scroller.Offset.Y + (what.TranslatePoint(default, scroller)?.Y ?? 0) - above));
-        Dispatcher.UIThread.RunJobs();
-        DiagramsReady.Wait(window);
-        Dispatcher.UIThread.RunJobs();
+        var page = Scroller(window);
+        Down(window, Math.Max(0, page.Offset.Y + (what.TranslatePoint(default, page)?.Y ?? 0) - above));
     }
 
-    /// <summary>Saves <paramref name="cut"/> (in points) of what the window shows, pixel for pixel at 2×.</summary>
-    static void Save(string name, ThemeVariant t, Window window, Rect cut)
+    /// <summary>Writes what the window shows as <c>&lt;name&gt;.webp</c>.</summary>
+    static void Save(string name, Window window)
     {
         var whole = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("nothing rendered");
-        var px = new PixelRect((int)Math.Round(cut.X * Scale), (int)Math.Round(cut.Y * Scale), (int)Math.Round(cut.Width * Scale), (int)Math.Round(cut.Height * Scale));
-        px = px.Intersect(new PixelRect(whole.PixelSize));
-        var part = new WriteableBitmap(px.Size, whole.Dpi, whole.Format, whole.AlphaFormat);
-        using (var from = whole.Lock())
-        using (var to = part.Lock())
-        {
-            var row = new byte[px.Width * 4];
-            for (int y = 0; y < px.Height; y++)
-            {
-                System.Runtime.InteropServices.Marshal.Copy(from.Address + (px.Y + y) * from.RowBytes + px.X * 4, row, 0, row.Length);
-                System.Runtime.InteropServices.Marshal.Copy(row, 0, to.Address + y * to.RowBytes, row.Length);
-            }
-        }
+        using var from = whole.Lock();
+        var colours = from.Format == PixelFormat.Rgba8888 ? SKColorType.Rgba8888 : SKColorType.Bgra8888;
+        using var pixels = new SKBitmap();
+        pixels.InstallPixels(new SKImageInfo(from.Size.Width, from.Size.Height, colours, SKAlphaType.Opaque), from.Address, from.RowBytes);
+        using var picture = SKImage.FromBitmap(pixels);
+        using var webp = picture.Encode(SKEncodedImageFormat.Webp, 86);
         Directory.CreateDirectory(Folder!);
-        using (var file = File.Create(Path.Combine(Folder!, $"{name}-{(t == ThemeVariant.Dark ? "dark" : "light")}.png"))) part.Save(file, PngBitmapEncoderOptions.Default);
+        using (var file = File.Create(Path.Combine(Folder!, $"{name}.webp"))) webp.SaveTo(file);
         window.Close();
     }
 }

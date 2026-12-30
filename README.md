@@ -3,7 +3,7 @@
 <h1 align="center">Syft Notes</h1>
 
 <p align="center">
-  <b>Syft Notes is a free, open-source AI lecture recorder and note-taker for students on Mac, Windows and Linux: it records your lectures, transcribes them on your own computer and writes study notes, with the diagrams already drawn.</b><br>
+  <b>Syft Notes is a free, open-source AI note taker for lectures and meetings on Mac, Windows and Linux: it records them, transcribes them on your own computer and writes the notes, with the diagrams already drawn. No bot joins your calls.</b><br>
   Works with Claude, ChatGPT, Gemini or a free AI on your computer. No paid plan needed, and your recordings stay on your own computers.
 </p>
 
@@ -32,13 +32,15 @@ Press Record when the lecture starts. It's written down as it goes, on your comp
 stop, the notes are written, filed under the right class next to your Canvas assignments, and ready
 to ask about. Two students build it, with Claude.
 
-Syft Notes is an open-source alternative to Otter.ai, Granola and Notability for recording
-lectures: it's free, transcribes on your own computer, and writes notes with whichever AI you
-choose, including a free one that runs on your machine.
+Syft Notes is an open-source alternative to Granola, Otter.ai and Notability for lectures and
+meetings: it's free, transcribes on your own computer, and writes notes with whichever AI you
+choose, including a free one that runs on your machine. See
+[how it compares with Granola](https://syftnotes.com/granola-alternative/).
 
 ## What it does
 
 - **Records lectures** from the menu bar (Mac) or the tray (Windows and Linux), with one click or one shortcut.
+- **Records meetings and calls**, both sides, with no bot in the call: decisions, action items with who and when, and a follow-up email.
 - **Transcribes them on your computer** with Whisper or NVIDIA Parakeet, live as the lecturer speaks.
 - **Writes AI study notes** (summary, key points, definitions, review questions) with Claude, ChatGPT, Gemini or a free local AI.
 - **Draws the diagrams**: flowcharts, labelled drawings, typeset formulas, and graphs worked out from the lecturer's formula.

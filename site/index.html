@@ -3,52 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Syft Notes: free AI note taker for lectures (Mac, Windows, Linux)</title>
-<meta name="description" content="A free AI note taker for lectures. Syft Notes records your class, transcribes it on your own computer and writes study notes with formulas, graphs and diagrams, next to your Canvas due dates. Open source, for Mac, Windows and Linux.">
+<title>Syft Notes: free, open-source AI note taker for lectures and meetings</title>
+<meta name="description" content="Syft Notes records your lectures and meetings, types them out on your own computer and writes the notes. Free and open source, for Mac, Windows and Linux.">
 <meta name="theme-color" content="#f4f4f1">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://syftnotes.com/">
 <meta property="og:site_name" content="Syft Notes">
-<meta property="og:title" content="Syft Notes: your lectures, turned into notes">
-<meta property="og:description" content="Record a lecture; it's written down on your computer, filed by class and turned into study notes with formulas, graphs and diagrams. Free, open source, for Mac, Windows and Linux.">
+<meta property="og:title" content="Syft Notes: record the lecture or the meeting, get the notes">
+<meta property="og:description" content="A free, open-source app that types them out on your own computer and writes the notes. For Mac, Windows and Linux.">
 <meta property="og:image" content="https://syftnotes.com/assets/social.png?v=4">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://syftnotes.com/">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=4">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
 <link rel="preload" href="assets/fonts/AtkinsonHyperlegibleNext-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=5">
-<script src="assets/site.js" defer></script>
+<link rel="stylesheet" href="assets/site.css?v=9">
+<!-- "moves" is what the room hangs on: never set for someone who asked for less motion, or on a screen too short for it.
+     site.js takes it off again if the scene can't run, and the page is then the still one. -->
+<script>if (window.IntersectionObserver && !matchMedia("(prefers-reduced-motion: reduce)").matches && innerHeight >= 560) document.documentElement.classList.add("moves");</script>
+<script src="assets/site.js?v=8" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Syft Notes",
-  "url": "https://syftnotes.com/",
-  "description": "A free AI note taker for lectures: records your class, transcribes it on your own computer and writes study notes with formulas, graphs and diagrams, next to your Canvas due dates.",
-  "applicationCategory": "EducationalApplication",
-  "operatingSystem": "macOS 15 or later, Windows 10, Windows 11, Linux",
-  "image": "https://syftnotes.com/assets/social.png",
-  "screenshot": "https://syftnotes.com/assets/img/home.webp",
-  "downloadUrl": "https://github.com/falling-duke/syftnotes/releases/latest",
-  "license": "https://opensource.org/licenses/MIT",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "Syft Notes",
+      "alternateName": "syftnotes.com",
+      "url": "https://syftnotes.com/"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Syft Notes",
+      "url": "https://syftnotes.com/",
+      "sameAs": "https://github.com/falling-duke/syftnotes",
+      "description": "A free, open-source app that records your lectures and meetings, types them out on your own computer and writes the notes. No bot joins the call.",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "macOS 15 or later, Windows 10, Windows 11, Linux",
+      "image": "https://syftnotes.com/assets/social.png",
+      "screenshot": ["https://syftnotes.com/assets/img/class-gears.webp", "https://syftnotes.com/assets/img/work-notes.webp"],
+      "downloadUrl": "https://syftnotes.com/#download",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+  ]
 }
 </script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
+<svg hidden aria-hidden="true">
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></symbol>
+  <symbol id="i-mac" viewBox="0 0 24 24"><path d="M16.4 12.7c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.8 1.3 10.3.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.2zM13.8 5.1c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.5-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.4z"/></symbol>
+  <symbol id="i-windows" viewBox="0 0 24 24"><path d="M1 3.8 10 2.6v8.7H1zm10.2-1.4L23 .8v10.5H11.2zM1 12.6h9v8.8l-9-1.3zm10.2 0H23v10.6l-11.8-1.7z"/></symbol>
+  <symbol id="i-linux" viewBox="0 0 24 24"><path d="M12 2c-2.2 0-3.6 1.9-3.6 4.6 0 1.3.3 2.3.1 3.3-.3 1.4-2 2.9-2.9 4.7-.9 1.8-.8 3.4-.2 4.4-.9.3-1.6.9-1.4 1.7.3 1 2.1.8 3.3 1.1 1.3.4 2.2 1 3.2.6.5-.2.8-.6 1-1h1c.2.4.5.8 1 1 1 .4 1.9-.2 3.2-.6 1.2-.3 3-.1 3.3-1.1.2-.8-.5-1.4-1.4-1.7.6-1 .7-2.6-.2-4.4-.9-1.8-2.6-3.3-2.9-4.7-.2-1 .1-2 .1-3.3C15.6 3.9 14.2 2 12 2zm-1.3 4.3c.4 0 .7.5.7 1.1 0 .3-.1.6-.3.8l-.6-.2c.1-.2.2-.4.2-.6 0-.3-.1-.5-.3-.5s-.3.3-.3.6v.2l-.6-.1v-.2c0-.6.5-1.1 1.2-1.1zm2.6 0c.7 0 1.1.5 1.1 1.1v.2l-.5.2v-.4c0-.3-.2-.6-.4-.6-.3 0-.4.3-.4.6 0 .2.1.4.2.6l-.6.2c-.2-.2-.3-.5-.3-.8 0-.6.4-1.1.9-1.1zM12 9.2c.9 0 2 .6 2 1 0 .3-1.2 1.1-2 1.1s-2-.8-2-1.1c0-.4 1.1-1 2-1z"/></symbol>
+</svg>
 
 <header class="site-head">
   <div class="wrap">
-    <a class="brand" href="./"><picture><img class="tile-light" src="assets/img/tile-light.svg?v=4" alt="" width="34" height="34"></picture><span class="wordmark"><b>syft</b> notes</span></a>
+    <a class="brand" href="./"><img class="tile-light" src="assets/img/tile-light.svg?v=4" alt="" width="34" height="34"><span class="wordmark"><b>syft</b> notes</span></a>
     <nav aria-label="Site">
       <ul class="nav">
-        <li><a href="phone/">Phone app</a></li>
+        <li class="hide-sm"><a href="phone/">Phone app</a></li>
         <li class="hide-sm"><a href="privacy/">Privacy</a></li>
         <li class="hide-sm"><a href="support/">Support</a></li>
-        <li><a class="gh" href="https://github.com/falling-duke/syftnotes" aria-label="Syft Notes on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg></a></li>
+        <li><a class="gh" href="https://github.com/falling-duke/syftnotes" aria-label="Syft Notes on GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg></a></li>
+        <li><a class="get" href="#download">Download</a></li>
       </ul>
     </nav>
   </div>
@@ -56,333 +77,150 @@
 
 <main id="main">
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap">
-    <div class="hero-grid">
-      <div>
-        <h1 id="hero-title">Your lectures, turned into notes.</h1>
-        <p class="lede">Record a lecture. Syft Notes writes down every word on your own computer, then writes the
-          notes for you: formulas worked through, graphs you can move, diagrams you can click, right next to your
-          Canvas due dates.</p>
-        <div class="btns" data-hero-downloads>
-          <a class="btn btn-primary" data-os="mac" href="https://github.com/falling-duke/syftnotes/releases/latest/download/Syft-Notes.dmg">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.7c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.8 1.3 10.3.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.2zM13.8 5.1c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.5-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.4z"/></svg>
-            <span>Download for Mac<small>macOS 15 or later, Apple silicon or Intel</small></span>
-          </a>
-          <a class="btn btn-quiet" data-os="windows" href="https://github.com/falling-duke/syftnotes/releases/latest/download/SyftNotes-win-x64-Setup.exe">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3.8 10 2.6v8.7H1zm10.2-1.4L23 .8v10.5H11.2zM1 12.6h9v8.8l-9-1.3zm10.2 0H23v10.6l-11.8-1.7z"/></svg>
-            <span>Download for Windows<small>Windows 10 and 11</small></span>
-          </a>
-          <a class="btn btn-quiet" data-os="linux" hidden href="#download">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-2.2 0-3.6 1.9-3.6 4.6 0 1.3.3 2.3.1 3.3-.3 1.4-2 2.9-2.9 4.7-.9 1.8-.8 3.4-.2 4.4-.9.3-1.6.9-1.4 1.7.3 1 2.1.8 3.3 1.1 1.3.4 2.2 1 3.2.6.5-.2.8-.6 1-1h1c.2.4.5.8 1 1 1 .4 1.9-.2 3.2-.6 1.2-.3 3-.1 3.3-1.1.2-.8-.5-1.4-1.4-1.7.6-1 .7-2.6-.2-4.4-.9-1.8-2.6-3.3-2.9-4.7-.2-1 .1-2 .1-3.3C15.6 3.9 14.2 2 12 2zm-1.3 4.3c.4 0 .7.5.7 1.1 0 .3-.1.6-.3.8l-.6-.2c.1-.2.2-.4.2-.6 0-.3-.1-.5-.3-.5s-.3.3-.3.6v.2l-.6-.1v-.2c0-.6.5-1.1 1.2-1.1zm2.6 0c.7 0 1.1.5 1.1 1.1v.2l-.5.2v-.4c0-.3-.2-.6-.4-.6-.3 0-.4.3-.4.6 0 .2.1.4.2.6l-.6.2c-.2-.2-.3-.5-.3-.8 0-.6.4-1.1.9-1.1zM12 9.2c.9 0 2 .6 2 1 0 .3-1.2 1.1-2 1.1s-2-.8-2-1.1c0-.4 1.1-1 2-1z"/></svg>
-            <span>Download for Linux<small>x64 and ARM64</small></span>
-          </a>
-        </div>
-        <p class="next" data-next hidden aria-live="polite"></p>
-        <p class="fine other-dl" data-other-downloads hidden>Other downloads:
-          <a data-other="windows" href="https://github.com/falling-duke/syftnotes/releases/latest/download/SyftNotes-win-x64-Setup.exe">Windows</a>
-          <a data-other="mac" href="https://github.com/falling-duke/syftnotes/releases/latest/download/Syft-Notes.dmg">Mac</a>
-          <a data-other="linux" href="#download">Linux</a>
-          <a href="phone/">iPhone and iPad: coming soon</a></p>
-        <p class="fine">Free and open source.
-          <a href="https://github.com/falling-duke/syftnotes/releases/latest">Release notes and every file on GitHub</a>.</p>
+<!-- You're in a lecture, or in a meeting at work, with the app on your laptop. The room is drawn by assets/scene.js: as the
+     page scrolls you lean in to the laptop, and it goes through what the app does, one thing at a time. data-shots are the
+     app's pictures for it, data-look the part of them that a phone shows (its middle and width, in hundredths). Without
+     the scene there's a picture of the room, and each thing has its own picture. -->
+<section class="story" data-story data-place="class" aria-labelledby="hero-title">
+  <div class="hero">
+    <div class="wrap">
+      <div class="switch" role="group" aria-label="Where you'd use it" data-switch hidden>
+        <button type="button" data-to="class" aria-pressed="true">In class</button>
+        <button type="button" data-to="work" aria-pressed="false">At work</button>
       </div>
-      <!-- The pixel s on its tile: in the light S2 Sieve Drop plays once into the logo board's white tile, in the dark
-           S1 Sort In plays once into the app icon; with less motion asked for it's the finished mark, still. -->
-      <figure class="hero-mark">
-        <div class="tile tile-light">
-          <svg class="mark-light" viewBox="0 0 100 100" role="img" aria-label="Syft Notes">
-            <g transform="translate(50 50) scale(0.85) translate(-50 -57.1)">
-            <g class="sv-mesh" fill="#EFEDE8"><rect x="26.7" y="29.8" width="6.6" height="6.6" rx="1.8"/><rect x="34.7" y="29.8" width="6.6" height="6.6" rx="1.8"/><rect x="42.7" y="29.8" width="6.6" height="6.6" rx="1.8"/><rect x="50.7" y="29.8" width="6.6" height="6.6" rx="1.8"/><rect x="58.7" y="29.8" width="6.6" height="6.6" rx="1.8"/><rect x="66.7" y="29.8" width="6.6" height="6.6" rx="1.8"/><rect x="26.7" y="37.8" width="6.6" height="6.6" rx="1.8"/><rect x="34.7" y="37.8" width="6.6" height="6.6" rx="1.8"/><rect x="42.7" y="37.8" width="6.6" height="6.6" rx="1.8"/><rect x="50.7" y="37.8" width="6.6" height="6.6" rx="1.8"/><rect x="58.7" y="37.8" width="6.6" height="6.6" rx="1.8"/><rect x="66.7" y="37.8" width="6.6" height="6.6" rx="1.8"/><rect x="26.7" y="45.8" width="6.6" height="6.6" rx="1.8"/><rect x="34.7" y="45.8" width="6.6" height="6.6" rx="1.8"/><rect x="42.7" y="45.8" width="6.6" height="6.6" rx="1.8"/><rect x="50.7" y="45.8" width="6.6" height="6.6" rx="1.8"/><rect x="58.7" y="45.8" width="6.6" height="6.6" rx="1.8"/><rect x="66.7" y="45.8" width="6.6" height="6.6" rx="1.8"/><rect x="26.7" y="53.8" width="6.6" height="6.6" rx="1.8"/><rect x="34.7" y="53.8" width="6.6" height="6.6" rx="1.8"/><rect x="42.7" y="53.8" width="6.6" height="6.6" rx="1.8"/><rect x="50.7" y="53.8" width="6.6" height="6.6" rx="1.8"/><rect x="58.7" y="53.8" width="6.6" height="6.6" rx="1.8"/><rect x="66.7" y="53.8" width="6.6" height="6.6" rx="1.8"/><rect x="26.7" y="61.8" width="6.6" height="6.6" rx="1.8"/><rect x="34.7" y="61.8" width="6.6" height="6.6" rx="1.8"/><rect x="42.7" y="61.8" width="6.6" height="6.6" rx="1.8"/><rect x="50.7" y="61.8" width="6.6" height="6.6" rx="1.8"/><rect x="58.7" y="61.8" width="6.6" height="6.6" rx="1.8"/><rect x="66.7" y="61.8" width="6.6" height="6.6" rx="1.8"/><rect x="26.7" y="69.8" width="6.6" height="6.6" rx="1.8"/><rect x="34.7" y="69.8" width="6.6" height="6.6" rx="1.8"/><rect x="42.7" y="69.8" width="6.6" height="6.6" rx="1.8"/><rect x="50.7" y="69.8" width="6.6" height="6.6" rx="1.8"/><rect x="58.7" y="69.8" width="6.6" height="6.6" rx="1.8"/><rect x="66.7" y="69.8" width="6.6" height="6.6" rx="1.8"/><rect x="26.7" y="77.8" width="6.6" height="6.6" rx="1.8"/><rect x="34.7" y="77.8" width="6.6" height="6.6" rx="1.8"/><rect x="42.7" y="77.8" width="6.6" height="6.6" rx="1.8"/><rect x="50.7" y="77.8" width="6.6" height="6.6" rx="1.8"/><rect x="58.7" y="77.8" width="6.6" height="6.6" rx="1.8"/><rect x="66.7" y="77.8" width="6.6" height="6.6" rx="1.8"/></g>
-            <g class="sv-bits"><rect class="sv-fall b0" x="30" y="-10" width="5.6" height="5.6" rx="1.6" fill="#FF6E4E"/><rect class="sv-fall b1" x="46" y="-10" width="5.6" height="5.6" rx="1.6" fill="#A3DAF2"/><rect class="sv-fall b2" x="58" y="-10" width="5.6" height="5.6" rx="1.6" fill="#CDBDFF"/><rect class="sv-fall b3" x="70" y="-10" width="5.6" height="5.6" rx="1.6" fill="#FFC943"/><rect class="sv-fall b4" x="38" y="-10" width="5.6" height="5.6" rx="1.6" fill="#16131D"/><rect class="sv-fall b5" x="64" y="-10" width="5.6" height="5.6" rx="1.6" fill="#FF6E4E"/></g>
-            <g class="sv-s"><rect class="sv-pop p0" x="66.7" y="37.8" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sv-pop p1" x="66.7" y="29.8" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sv-pop p2" x="58.7" y="29.8" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sv-pop p3" x="50.7" y="29.8" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sv-pop p4" x="42.7" y="29.8" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sv-pop p5" x="34.7" y="29.8" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sv-pop p6" x="26.7" y="37.8" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sv-pop p7" x="34.7" y="37.8" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sv-pop p8" x="26.7" y="45.8" width="6.6" height="6.6" rx="1.8" fill="#A3DAF2"/><rect class="sv-pop p9" x="34.7" y="45.8" width="6.6" height="6.6" rx="1.8" fill="#A3DAF2"/><rect class="sv-pop p10" x="34.7" y="53.8" width="6.6" height="6.6" rx="1.8" fill="#A3DAF2"/><rect class="sv-pop p11" x="42.7" y="53.8" width="6.6" height="6.6" rx="1.8" fill="#A3DAF2"/><rect class="sv-pop p12" x="50.7" y="53.8" width="6.6" height="6.6" rx="1.8" fill="#A3DAF2"/><rect class="sv-pop p13" x="58.7" y="53.8" width="6.6" height="6.6" rx="1.8" fill="#A3DAF2"/><rect class="sv-pop p14" x="58.7" y="61.8" width="6.6" height="6.6" rx="1.8" fill="#FF6E4E"/><rect class="sv-pop p15" x="66.7" y="61.8" width="6.6" height="6.6" rx="1.8" fill="#FF6E4E"/><rect class="sv-pop p16" x="58.7" y="69.8" width="6.6" height="6.6" rx="1.8" fill="#FF6E4E"/><rect class="sv-pop p17" x="66.7" y="69.8" width="6.6" height="6.6" rx="1.8" fill="#FF6E4E"/><rect class="sv-pop p18" x="58.7" y="77.8" width="6.6" height="6.6" rx="1.8" fill="#16131D"/><rect class="sv-pop p19" x="50.7" y="77.8" width="6.6" height="6.6" rx="1.8" fill="#16131D"/><rect class="sv-pop p20" x="42.7" y="77.8" width="6.6" height="6.6" rx="1.8" fill="#16131D"/><rect class="sv-pop p21" x="34.7" y="77.8" width="6.6" height="6.6" rx="1.8" fill="#16131D"/><rect class="sv-pop p22" x="26.7" y="77.8" width="6.6" height="6.6" rx="1.8" fill="#16131D"/><rect class="sv-pop p23" x="26.7" y="69.8" width="6.6" height="6.6" rx="1.8" fill="#FF6E4E"/></g>
-            <g class="sv-above"><g transform="rotate(-21 32.08 21.02)"><rect class="sv-pop q0" x="28.78" y="17.72" width="6.6" height="6.6" rx="1.8" fill="#FF6E4E"/></g><g transform="rotate(13 38.16 19.34)"><rect class="sv-pop q1" x="34.86" y="16.04" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/></g><g transform="rotate(15 42.16 12.54)"><rect class="sv-pop q2" x="38.86" y="9.24" width="6.6" height="6.6" rx="1.8" fill="#A3DAF2"/></g><g transform="rotate(-7 51.12 16.54)"><rect class="sv-pop q3" x="47.82" y="13.24" width="6.6" height="6.6" rx="1.8" fill="#FFC943"/></g><g transform="rotate(25 60.08 14.78)"><rect class="sv-pop q4" x="56.78" y="11.48" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/></g><g transform="rotate(-31 68.08 18.7)"><rect class="sv-pop q5" x="64.78" y="15.4" width="6.6" height="6.6" rx="1.8" fill="#16131D"/></g></g>
-            </g>
-          </svg>
-        </div>
-        <div class="tile tile-dark">
-          <svg class="mark-dark" viewBox="0 0 100 100" role="img" aria-label="Syft Notes">
-            <g transform="translate(50 50) scale(0.85) translate(-50 -41.3)">
-            <g fill="#24212D"><rect x="26.7" y="14" width="6.6" height="6.6" rx="1.8"/><rect x="34.7" y="14" width="6.6" height="6.6" rx="1.8"/><rect x="42.7" y="14" width="6.6" height="6.6" rx="1.8"/><rect x="50.7" y="14" width="6.6" height="6.6" rx="1.8"/><rect x="58.7" y="14" width="6.6" height="6.6" rx="1.8"/><rect x="66.7" y="14" width="6.6" height="6.6" rx="1.8"/><rect x="26.7" y="22" width="6.6" height="6.6" rx="1.8"/><rect x="34.7" y="22" width="6.6" height="6.6" rx="1.8"/><rect x="42.7" y="22" width="6.6" height="6.6" rx="1.8"/><rect x="50.7" y="22" width="6.6" height="6.6" rx="1.8"/><rect x="58.7" y="22" width="6.6" height="6.6" rx="1.8"/><rect x="66.7" y="22" width="6.6" height="6.6" rx="1.8"/><rect x="26.7" y="30" width="6.6" height="6.6" rx="1.8"/><rect x="34.7" y="30" width="6.6" height="6.6" rx="1.8"/><rect x="42.7" y="30" width="6.6" height="6.6" rx="1.8"/><rect x="50.7" y="30" width="6.6" height="6.6" rx="1.8"/><rect x="58.7" y="30" width="6.6" height="6.6" rx="1.8"/><rect x="66.7" y="30" width="6.6" height="6.6" rx="1.8"/><rect x="26.7" y="38" width="6.6" height="6.6" rx="1.8"/><rect x="34.7" y="38" width="6.6" height="6.6" rx="1.8"/><rect x="42.7" y="38" width="6.6" height="6.6" rx="1.8"/><rect x="50.7" y="38" width="6.6" height="6.6" rx="1.8"/><rect x="58.7" y="38" width="6.6" height="6.6" rx="1.8"/><rect x="66.7" y="38" width="6.6" height="6.6" rx="1.8"/><rect x="26.7" y="46" width="6.6" height="6.6" rx="1.8"/><rect x="34.7" y="46" width="6.6" height="6.6" rx="1.8"/><rect x="42.7" y="46" width="6.6" height="6.6" rx="1.8"/><rect x="50.7" y="46" width="6.6" height="6.6" rx="1.8"/><rect x="58.7" y="46" width="6.6" height="6.6" rx="1.8"/><rect x="66.7" y="46" width="6.6" height="6.6" rx="1.8"/><rect x="26.7" y="54" width="6.6" height="6.6" rx="1.8"/><rect x="34.7" y="54" width="6.6" height="6.6" rx="1.8"/><rect x="42.7" y="54" width="6.6" height="6.6" rx="1.8"/><rect x="50.7" y="54" width="6.6" height="6.6" rx="1.8"/><rect x="58.7" y="54" width="6.6" height="6.6" rx="1.8"/><rect x="66.7" y="54" width="6.6" height="6.6" rx="1.8"/><rect x="26.7" y="62" width="6.6" height="6.6" rx="1.8"/><rect x="34.7" y="62" width="6.6" height="6.6" rx="1.8"/><rect x="42.7" y="62" width="6.6" height="6.6" rx="1.8"/><rect x="50.7" y="62" width="6.6" height="6.6" rx="1.8"/><rect x="58.7" y="62" width="6.6" height="6.6" rx="1.8"/><rect x="66.7" y="62" width="6.6" height="6.6" rx="1.8"/></g>
-            <g class="s1"><rect class="sf-in p0" x="66.7" y="22" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sf-in p1" x="66.7" y="14" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sf-in p2" x="58.7" y="14" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sf-in p3" x="50.7" y="14" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sf-in p4" x="42.7" y="14" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sf-in p5" x="34.7" y="14" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sf-in p6" x="26.7" y="22" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sf-in p7" x="34.7" y="22" width="6.6" height="6.6" rx="1.8" fill="#CDBDFF"/><rect class="sf-in p8" x="26.7" y="30" width="6.6" height="6.6" rx="1.8" fill="#A3DAF2"/><rect class="sf-in p9" x="34.7" y="30" width="6.6" height="6.6" rx="1.8" fill="#A3DAF2"/><rect class="sf-in p10" x="34.7" y="38" width="6.6" height="6.6" rx="1.8" fill="#A3DAF2"/><rect class="sf-in p11" x="42.7" y="38" width="6.6" height="6.6" rx="1.8" fill="#A3DAF2"/><rect class="sf-in p12" x="50.7" y="38" width="6.6" height="6.6" rx="1.8" fill="#A3DAF2"/><rect class="sf-in p13" x="58.7" y="38" width="6.6" height="6.6" rx="1.8" fill="#A3DAF2"/><rect class="sf-in p14" x="58.7" y="46" width="6.6" height="6.6" rx="1.8" fill="#FF6E4E"/><rect class="sf-in p15" x="66.7" y="46" width="6.6" height="6.6" rx="1.8" fill="#FF6E4E"/><rect class="sf-in p16" x="58.7" y="54" width="6.6" height="6.6" rx="1.8" fill="#FF6E4E"/><rect class="sf-in p17" x="66.7" y="54" width="6.6" height="6.6" rx="1.8" fill="#FF6E4E"/><rect class="sf-in p18" x="58.7" y="62" width="6.6" height="6.6" rx="1.8" fill="#FFC943"/><rect class="sf-in p19" x="50.7" y="62" width="6.6" height="6.6" rx="1.8" fill="#FFC943"/><rect class="sf-in p20" x="42.7" y="62" width="6.6" height="6.6" rx="1.8" fill="#FFC943"/><rect class="sf-in p21" x="34.7" y="62" width="6.6" height="6.6" rx="1.8" fill="#FFC943"/><rect class="sf-in p22" x="26.7" y="62" width="6.6" height="6.6" rx="1.8" fill="#FFC943"/><rect class="sf-in p23" x="26.7" y="54" width="6.6" height="6.6" rx="1.8" fill="#FF6E4E"/></g>
-            <g class="sf-out"><g transform="rotate(20 38 78.1)"><rect class="fo k0" x="34.7" y="74.8" width="6.6" height="6.6" rx="1.8" fill="#FF6E4E"/></g><g transform="rotate(-17 52.08 84.1)"><rect class="fo k1" x="49.18" y="81.2" width="5.8" height="5.8" rx="1.58" fill="#A3DAF2"/></g><g transform="rotate(35 63.12 77.06)"><rect class="fo k2" x="60.62" y="74.56" width="5" height="5" rx="1.36" fill="#CDBDFF"/></g></g>
-            </g>
-          </svg>
-        </div>
-      </figure>
-    </div>
-    <div class="stage">
-      <picture>
-        <img src="assets/img/home.webp?v=5" width="2560" height="1600" fetchpriority="high"
-          alt="Syft Notes' Home page: Monday, October 12, the day's classes and meetings under Up next, the newest notes with a line about each, a Record button and an Ask bar, and the classes, clubs and what's coming up down the side.">
-      </picture>
-    </div>
-  </div>
-</section>
-
-<section class="features" aria-label="What it does">
-  <div class="wrap">
-  <div class="sheet">
-
-<article class="feature c-mustard" aria-labelledby="start-title">
-  <div class="feature-grid">
-    <div class="feature-text">
-      <h2 id="start-title">Start</h2>
-      <p class="feature-sub">One press to start.</p>
-      <p>Open Syft Notes and press <strong>My classes</strong> or <strong>Meetings, calls and talks</strong>. It makes your library on this computer, asks once for the microphone, and you can record straight away, even while speech-to-text is still downloading.</p>
-        <ul>
-          <li>No account to make and nothing to configure</li>
-          <li>Opens when you log in, so Record is in the menu bar on class day</li>
-          <li>The same one window on a Mac and on Windows</li>
-        </ul>
-    </div>
-    <figure class="card"><picture>
-      <img src="assets/img/setup.webp?v=6" width="1240" height="1320" loading="lazy"
-      alt="Syft Notes' first window: the pixel s and the syft notes wordmark, Record lectures and meetings. Get the notes., the choices My classes and Meetings, calls and talks, and Open Syft Notes when you log in ticked."></picture></figure>
-  </div>
-</article>
-
-<article class="feature c-coral flip" aria-labelledby="record-title">
-  <div class="feature-grid">
-    <div class="feature-text">
-      <h2 id="record-title">Record</h2>
-      <p class="feature-sub">Every word, written down live.</p>
-      <p>Click <strong>Record</strong> on Home, in the menu bar or the tray, or press <kbd>⌥⇧R</kbd> (<kbd>Ctrl+Alt+R</kbd> on Windows and Linux). Syft Notes writes the lecture down as it's said, on your own computer. The audio never leaves it.</p>
-        <ul>
-          <li>Type your own notes while it records; the write-up is built round them</li>
-          <li>Pause or stop from the menu bar</li>
-          <li>Or have it written down after class, to save battery</li>
-        </ul>
-    </div>
-    <figure class="card"><picture>
-      <img src="assets/img/record.webp?v=5" width="1568" height="1328" loading="lazy"
-      alt="A Machine Learning lecture being recorded: the recording bar with its time, the sound level, Pause and Stop, and the student's own notes typed under Notes as it records."></picture></figure>
-  </div>
-</article>
-
-<article class="feature c-lilac" aria-labelledby="notes-title">
-  <div class="feature-grid">
-    <div class="feature-text">
-      <h2 id="notes-title">Notes</h2>
-      <p class="feature-sub">Written for you after class.</p>
-      <p>When you stop, the lecture is filed under its class and written up: a summary, key points, definitions and questions to review, by the AI you choose.</p>
-        <ul>
-          <li>Filed under the right class, worked out from what was said</li>
-          <li>Fix or add to the notes yourself whenever you like</li>
-          <li>Plain Markdown files on your computer, one folder per class</li>
-        </ul>
-    </div>
-    <figure class="card"><picture>
-      <img src="assets/img/notes.webp?v=5" width="1568" height="1096" loading="lazy"
-      alt="The notes for 'The cardiac cycle and cardiac output': a summary, then the key points, with cardiac output and mean arterial pressure written as formulas."></picture></figure>
-  </div>
-</article>
-
-<article class="feature c-sky flip" aria-labelledby="free-title">
-  <div class="feature-grid">
-    <div class="feature-text">
-      <h2 id="free-title">Free</h2>
-      <p class="feature-sub">Notes free with your Google account.</p>
-      <p>Your first lecture asks who should write its notes. <strong>Continue with Google</strong> writes them free with a personal Google account, through Gemini; a Claude or ChatGPT plan you already pay for works too, and so does a free AI on your computer (Ollama). After that one sign-in, notes come after every class.</p>
-        <ul>
-          <li>You sign in on Google's own page; Syft Notes never sees your password</li>
-          <li>If the free allowance runs out, the notes come by themselves when it's back</li>
-          <li>Or copy and paste the lecture into any AI chat</li>
-        </ul>
-    </div>
-    <figure class="card"><picture>
-      <img src="assets/img/first-notes.webp?v=5" width="1568" height="1076" loading="lazy"
-      alt="A first lecture's page: Get study notes from this lecture, with Continue with Google, then Claude and ChatGPT, and Other free way: copy and paste."></picture></figure>
-  </div>
-</article>
-
-<article class="feature c-sky" aria-labelledby="formulas-title">
-  <div class="feature-grid">
-    <div class="feature-text">
-      <h2 id="formulas-title">Formulas</h2>
-      <p class="feature-sub">Every formula, worked through.</p>
-      <p>Maths is written the way it was on the board, in proper notation, with each step of a worked example in the order it was done.</p>
-    </div>
-    <figure class="card"><picture>
-      <img src="assets/img/formulas.webp?v=5" width="1568" height="643" loading="lazy"
-      alt="Formulas in the notes: a dose worked out as desired over have times quantity, and mean arterial pressure worked through line by line to 93.3 mmHg."></picture></figure>
-  </div>
-</article>
-
-<article class="feature c-mustard flip" aria-labelledby="graphs-title">
-  <div class="feature-grid">
-    <div class="feature-text">
-      <h2 id="graphs-title">Graphs</h2>
-      <p class="feature-sub">Drag a slider, watch it change.</p>
-      <p>When a lecture is about a curve, the notes draw it from its formula. Move a slider, or press play, and see what each number does.</p>
-    </div>
-    <figure class="card"><picture>
-      <img src="assets/img/graph.webp?v=5" width="1568" height="1086" loading="lazy"
-      alt="A graph in the notes: the sigmoid with its tangent at zero and a reading pinned on the curve, Explain this, Quiz me and Where was this said?, and a slider for its steepness."></picture></figure>
-  </div>
-</article>
-
-<article class="feature c-lilac" aria-labelledby="diagrams-title">
-  <div class="feature-grid">
-    <div class="feature-text">
-      <h2 id="diagrams-title">Diagrams</h2>
-      <p class="feature-sub">Click a step to follow it.</p>
-      <p>A process becomes a diagram you can click through, and anatomy becomes a labelled drawing, made from what your lecturer said.</p>
-        <ul>
-          <li>Click a box to follow its arrows</li>
-          <li>Ask about any part: Explain this, Quiz me, or Where was this said?</li>
-        </ul>
-    </div>
-    <div class="cards">
-      <figure class="card"><picture>
-        <img src="assets/img/heart.webp?v=5" width="1568" height="1108" loading="lazy"
-        alt="A labelled drawing of the heart cut open in the notes: the aorta, the superior vena cava, both atria and ventricles, the valves and the pulmonary veins."></picture></figure>
-      <figure class="card"><picture>
-        <img src="assets/img/cycle.webp?v=5" width="1568" height="674" loading="lazy"
-        alt="A diagram of the five phases of the cardiac cycle as a loop of boxes joined by arrows."></picture></figure>
-    </div>
-  </div>
-</article>
-
-<article class="feature c-sky flip" aria-labelledby="due-title">
-  <div class="feature-grid">
-    <div class="feature-text">
-      <h2 id="due-title">Due dates</h2>
-      <p class="feature-sub">Pulled in from Canvas for you.</p>
-      <p>Syft Notes reads Canvas through your browser with your own sign-in, so there's no password or token to hand over, and it only reads. Nothing on Canvas changes.</p>
-        <ul>
-          <li>Everything due across your classes, as a calendar</li>
-          <li>Each assignment's instructions and rubric, your submissions and feedback</li>
-          <li>Works in Chrome and the browsers built on it, such as Edge and Brave</li>
-          <li>And in Firefox 140 or later and the browsers built on it, such as Zen, with <a href="https://addons.mozilla.org/firefox/addon/study-stash-for-canvas/">the add-on from Mozilla's site</a></li>
-        </ul>
-    </div>
-    <figure class="card"><picture>
-      <img src="assets/img/due.webp?v=5" width="1996" height="1548" loading="lazy"
-      alt="The Due page: October as a calendar, with each class's assignments, quizzes and projects on the days they're due, in the class's colour, and what's missing."></picture></figure>
-  </div>
-</article>
-
-<article class="feature c-coral" aria-labelledby="ask-title">
-  <div class="feature-grid">
-    <div class="feature-text">
-      <h2 id="ask-title">Ask</h2>
-      <p class="feature-sub">Answers from your own lectures.</p>
-      <p>Ask about one lecture, a class, or all of them. The answer comes from your own notes, with the lecture and the minute it was said.</p>
-        <ul>
-          <li>An Ask bar on Home, on every class and under every lecture's notes</li>
-          <li>The quick panel from anywhere: <kbd>⌥Space</kbd> on a Mac, <kbd>Alt+Shift+Space</kbd> on Windows and Linux</li>
-          <li>Answers appear as they're written</li>
-        </ul>
-    </div>
-    <figure class="card"><picture>
-      <img src="assets/img/ask.webp?v=5" width="1328" height="549" loading="lazy"
-      alt="An answer to 'What's a normal MAP?': 70 to 100 mmHg, with its formula, from Claude, with the minutes of the lecture it came from, above the Ask bar."></picture></figure>
-  </div>
-</article>
-
-<article class="feature c-mustard flip" aria-labelledby="connect-title">
-  <div class="feature-grid">
-    <div class="feature-text">
-      <h2 id="connect-title">Connect</h2>
-      <p class="feature-sub">Works with Claude, ChatGPT and Gemini.</p>
-      <p>Turn it on in Settings, and the Claude, ChatGPT and Gemini apps on your computer can read your lectures and notes to answer your questions. They can't change or delete anything.</p>
-        <ul>
-          <li>One Connect button for each app, nothing to type or paste</li>
-          <li>You choose what they can read: lectures, notes, Canvas</li>
-        </ul>
-    </div>
-    <figure class="card"><picture>
-      <img src="assets/img/ai-apps.webp?v=7" width="1280" height="949" loading="lazy"
-      alt="Settings, AI apps: Claude Desktop, ChatGPT and Gemini connected, Claude Code one Connect button away, and a question to try in Claude."></picture></figure>
-  </div>
-</article>
-
-  </div>
-  </div>
-</section>
-
-<section class="night" aria-labelledby="privacy-title">
-  <div class="wrap">
-    <h2 id="privacy-title">Your recordings never leave your computers.</h2>
-    <ul class="promises">
-      <li><strong>Your audio never leaves.</strong>It's transcribed on the computer that recorded it.</li>
-      <li><strong>No account, no server.</strong>There's no Syft Notes cloud. Your library is a folder on a computer you own, and your notes are Markdown files you can open, back up or sync however you like.</li>
-      <li><strong>No tracking.</strong>The app doesn't track you or report on what you do. Once a day it sends one anonymous count (a random code for this copy, the app's version, and Mac, Windows or Linux) so we know how many people use it. You can turn it off in Settings. Nobody at Syft Notes can see your lectures.</li>
-      <li><strong>You choose the AI.</strong>Notes are written by Claude or ChatGPT with the plan you already have, or free by Gemini with your Google account, only once you pick one. A free AI that runs on your computer is there too, in Settings.</li>
-      <li><strong>Canvas and calendars are read-only.</strong>Canvas is read with your own sign-in and a calendar through a link you paste. Syft Notes changes nothing. What it reads goes only to your library.</li>
-      <li><strong>Open source.</strong>Every line is <a href="https://github.com/falling-duke/syftnotes">on GitHub</a>, so you don't have to take our word for any of this.</li>
-    </ul>
-    <p class="fine">The details are in the <a href="privacy/">privacy policy</a>.</p>
-  </div>
-</section>
-
-<section aria-labelledby="phone-title">
-  <div class="wrap">
-    <div class="cta-phone">
-      <div class="phone-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg></div>
-      <div>
-        <h2 id="phone-title">Your library in your pocket.</h2>
-        <p>Read your notes, ask a question and see what's due from your phone. iPhone and iPad: coming soon.
-          Android, and iPhone until then, can use the web app your own library serves.</p>
+      <div class="opening">
+      <h1 id="hero-title"><span>Record the <span data-says="class">lecture.</span><span data-says="work" hidden>meeting.</span></span> <span>Get the notes.</span></h1>
+      <p class="lede">A free, open-source app that types out what's said and writes the notes.</p>
+      <div class="btns" data-hero-downloads>
+        <a class="btn btn-primary" data-os="mac" href="https://github.com/falling-duke/syftnotes/releases/latest/download/Syft-Notes.dmg">
+          <svg aria-hidden="true"><use href="#i-mac"/></svg><span>Download for Mac</span>
+        </a>
+        <a class="btn btn-quiet" data-os="windows" href="https://github.com/falling-duke/syftnotes/releases/latest/download/SyftNotes-win-x64-Setup.exe">
+          <svg aria-hidden="true"><use href="#i-windows"/></svg><span>Download for Windows</span>
+        </a>
+        <a class="btn btn-quiet" data-os="linux" hidden href="#download">
+          <svg aria-hidden="true"><use href="#i-linux"/></svg><span>Download for Linux</span>
+        </a>
+        <button class="btn btn-primary" type="button" data-send hidden>Send the link to my laptop</button>
       </div>
-      <a class="btn btn-quiet" href="phone/">Get the phone app</a>
+      <p class="next" data-next hidden aria-live="polite"></p>
+      <p class="fine other-dl" data-other-downloads hidden>Also for
+        <a data-other="mac" href="https://github.com/falling-duke/syftnotes/releases/latest/download/Syft-Notes.dmg">Mac</a>
+        <a data-other="windows" href="https://github.com/falling-duke/syftnotes/releases/latest/download/SyftNotes-win-x64-Setup.exe">Windows</a>
+        <a data-other="linux" href="#download">Linux</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene">
+    <picture><source media="(max-width: 860px), (max-aspect-ratio: 11/10)" srcset="assets/img/room-class-phone.webp?v=17" width="780" height="912"><img src="assets/img/room-class.webp?v=17" width="2800" height="1000" class="room" data-says="class" fetchpriority="high" alt="A lecture hall seen from the back row: the lecturer at a board with a planetary gear set drawn on it, students in front, and Syft Notes recording on the laptop on your desk."></picture>
+    <picture><source media="(max-width: 860px), (max-aspect-ratio: 11/10)" srcset="assets/img/room-work-phone.webp?v=17" width="780" height="912"><img src="assets/img/room-work.webp?v=17" width="2800" height="1000" class="room" data-says="work" loading="lazy" hidden alt="A meeting around a table: someone at a screen showing a plan, four people listening, and Syft Notes recording on your laptop."></picture>
+  </div>
+
+  <div class="tour" id="what-it-does">
+    <div class="tour-in wrap">
+      <div class="does" data-says="class">
+        <h2>What it does in class</h2>
+        <ol>
+        <li id="types-out-the-lecture" data-shots="assets/img/class-record-1.webp?v=17 assets/img/class-record-2.webp?v=17 assets/img/class-record-3.webp?v=17" data-look="66 40 62">
+          <h3>Types out the lecture</h3>
+          <p>On your laptop, even without Wi-Fi.</p>
+          <div class="still" style="--x: 66; --w: 62"><img src="assets/img/class-record-3.webp?v=17" width="1600" height="1000" loading="lazy" alt="Syft Notes recording a lecture. What the lecturer has said so far is on the page, with the time beside each line."></div>
+        </li>
+        <li id="writes-the-notes" data-shots="assets/img/class-gears.webp?v=17" data-look="66 40 62">
+          <h3>Writes the notes</h3>
+          <p>Diagrams included, by Claude, ChatGPT or Gemini.</p>
+          <div class="still" style="--x: 66; --w: 62"><img src="assets/img/class-gears.webp?v=17" width="1600" height="1000" loading="lazy" alt="The notes from the lecture: the formula for a planetary gear set's ratio, and a labelled drawing of its gears."></div>
+        </li>
+        <li id="lists-whats-on-the-exam" data-shots="assets/img/class-exam.webp?v=17" data-look="66 40 62">
+          <h3>Lists what's on the exam</h3>
+          <p>When your professor says so, it's saved with the time.</p>
+          <div class="still" style="--x: 66; --w: 62"><img src="assets/img/class-exam.webp?v=17" width="1600" height="1000" loading="lazy" alt="Important to remember: 14:02, This will be on the exam: work out the ratio when the ring is held still. Said you can skip: 21:50, You don't need to memorize the tooth shapes for the exam."></div>
+        </li>
+        <li id="makes-flashcards" data-shots="assets/img/class-card.webp?v=17" data-look="66 40 62">
+          <h3>Makes flashcards</h3>
+          <p>From your own lectures. Practice tests too.</p>
+          <div class="still" style="--x: 66; --w: 62"><img src="assets/img/class-card.webp?v=17" width="1600" height="1000" loading="lazy" alt="A flashcard. The ring is held still and the sun is driven: what's the gear ratio? One plus the ring's teeth over the sun's. Four buttons: Again, Hard, Good, Easy."></div>
+        </li>
+        </ol>
+      </div>
+      <div class="does" data-says="work">
+        <h2>What it does at work</h2>
+        <ol>
+        <li id="types-out-the-meeting" data-shots="assets/img/work-record-1.webp?v=17 assets/img/work-record-2.webp?v=17 assets/img/work-record-3.webp?v=17" data-look="66 40 62">
+          <h3>Types out the meeting</h3>
+          <p>In the room or on a call.</p>
+          <div class="still" style="--x: 66; --w: 62"><img src="assets/img/work-record-3.webp?v=17" width="1600" height="1000" loading="lazy" alt="Syft Notes recording a meeting. What everyone has said so far is on the page, with the time beside each line."></div>
+        </li>
+        <li id="writes-down-whos-doing-what" data-shots="assets/img/work-notes.webp?v=17" data-look="66 40 62">
+          <h3>Writes down who's doing what</h3>
+          <p>And the day it's due.</p>
+          <div class="still" style="--x: 66; --w: 62"><img src="assets/img/work-notes.webp?v=17" width="1600" height="1000" loading="lazy" alt="The notes of a meeting called Launch planning: two decisions, then action items for Maya, Dev and Priya, each with a day."></div>
+        </li>
+        <li id="drafts-the-follow-up-email" data-shots="assets/img/work-email.webp?v=17" data-look="64 40 74">
+          <h3>Drafts the follow-up email</h3>
+          <p>You read it and send it.</p>
+          <div class="still" style="--x: 64; --w: 74"><img src="assets/img/work-email.webp?v=17" width="1600" height="1000" loading="lazy" alt="The chat beside the notes. Asked for a follow-up email, Claude has drafted one: the launch day, who's doing what, and what's still open."></div>
+        </li>
+        <li id="tells-you-what-was-said" data-shots="assets/img/work-ask.webp?v=17" data-look="50 40 90">
+          <h3>Tells you what was said</h3>
+          <p>Ask it from any app.</p>
+          <div class="still" style="--x: 50; --w: 90"><img src="assets/img/work-ask.webp?v=17" width="1600" height="1000" loading="lazy" alt="Asked: when does the website go live? The answer: Tuesday 17 November, in the morning. Under it is its source, the Launch planning meeting at 00:28."></div>
+        </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="asks" id="questions" aria-labelledby="questions-title">
+  <div class="wrap">
+    <h2 id="questions-title">Questions</h2>
+    <div class="faq">
+      <details><summary>What does it cost?</summary><p>Nothing. There's no paid version, and no account to make.</p></details>
+      <details><summary>Which AI writes the notes?</summary><p>You choose. Gemini is free with a personal Google account, but Google may use what you send on the free plan. For Claude or ChatGPT you need a paid plan with them. Ollama is free and runs on your own computer.</p></details>
+      <details><summary>Where do my recordings go?</summary><p>They stay on your computer. Your AI only gets the words. The <a href="privacy/">privacy policy</a> has the rest.</p></details>
+      <details><summary>Does it record calls?</summary><p>Yes, both sides, and no bot joins the call. On a Mac or a Windows PC, it asks when a call starts in Zoom, Teams, Webex, Discord or your browser. On Linux, turn on recording the computer's sound in Settings first.</p></details>
+      <details><summary>Does it work without Wi-Fi?</summary><p>Recording and typing it out do. Writing the notes needs the internet, unless you use Ollama.</p></details>
+      <details><summary>Am I allowed to record?</summary><p>It depends on where you live, and on your school or workplace. In many places everyone has to agree to it, so ask first.</p></details>
+      <details><summary>What else does it do?</summary><p>It puts your Canvas work in a calendar, adds to the notes you type in class, and sends a lecture to a friend. If the notes get something wrong, tell the chat and it fixes them.</p></details>
+      <details><summary>How is it different from Granola?</summary><p>It's free and open source, the recording stays on your computer, and it does lectures as well as meetings. Granola is better for teams. <a href="granola-alternative/">Here they are side by side</a>.</p></details>
+      <details><summary>Is there a phone app?</summary><p>One for iPhone and iPad is coming soon. Until then you can <a href="phone/">open your library in your phone's browser</a>.</p></details>
+      <details><summary>Who makes it?</summary><p>Two students, with Claude. All the code is <a href="https://github.com/falling-duke/syftnotes">on GitHub</a>. If it helps you, you can <a href="https://ko-fi.com/studystashteam" target="_blank" rel="noopener">buy us a coffee</a>.</p></details>
     </div>
   </div>
 </section>
 
 <section class="finale" id="download" aria-labelledby="download-title">
   <div class="wrap">
-    <div class="section-head">
+    <div class="head">
       <img src="assets/img/icon.webp?v=5" width="256" height="256" alt="" loading="lazy">
-      <h2 id="download-title">Free, for Mac, Windows and Linux.</h2>
-      <p>The same app for every computer, and setup is one button. It comes in light and dark, or follows your
-        computer's, and keeps itself up to date, never while it's recording.</p>
+      <h2 id="download-title">Download Syft Notes</h2>
     </div>
     <div class="download">
       <div class="dl" data-for-os="mac">
-        <div class="os">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.7c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.8 1.3 10.3.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.2zM13.8 5.1c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.5-.7.8-1.2 2-1.1 3.1 1.1.1 2.3-.6 3-1.4z"/></svg>
-          <h3>Mac</h3>
-          <span class="tag">This computer</span>
-        </div>
-        <p>Needs macOS 15 or later. Open the DMG and drag <strong>Syft Notes</strong> onto Applications (or just open
-          it: it offers to move itself there). It's signed
-          and notarized by Apple, so it opens like any app from the internet. Allow the microphone when it asks.</p>
-        <a class="btn btn-primary" href="https://github.com/falling-duke/syftnotes/releases/latest/download/Syft-Notes.dmg">Download Syft-Notes.dmg</a>
+        <div class="os"><svg aria-hidden="true"><use href="#i-mac"/></svg><h3>Mac</h3><span class="tag">This computer</span></div>
+        <p>macOS 15 or later</p>
+        <a class="btn btn-primary" href="https://github.com/falling-duke/syftnotes/releases/latest/download/Syft-Notes.dmg">Download for Mac</a>
       </div>
       <div class="dl" data-for-os="windows">
-        <div class="os">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 3.8 10 2.6v8.7H1zm10.2-1.4L23 .8v10.5H11.2zM1 12.6h9v8.8l-9-1.3zm10.2 0H23v10.6l-11.8-1.7z"/></svg>
-          <h3>Windows</h3>
-          <span class="tag">This computer</span>
-        </div>
-        <p>Open the Setup.exe. It installs for your account only, with no questions and no admin rights, then opens
-          Syft Notes by itself. If Windows says
-          "Windows protected your PC", click <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
-        <a class="btn btn-primary" href="https://github.com/falling-duke/syftnotes/releases/latest/download/SyftNotes-win-x64-Setup.exe">Download SyftNotes-win-x64-Setup.exe</a>
+        <div class="os"><svg aria-hidden="true"><use href="#i-windows"/></svg><h3>Windows</h3><span class="tag">This computer</span></div>
+        <p>Windows 10 or 11</p>
+        <a class="btn btn-primary" href="https://github.com/falling-duke/syftnotes/releases/latest/download/SyftNotes-win-x64-Setup.exe">Download for Windows</a>
+        <details><summary>Windows stopped it?</summary><p>Click <b>More info</b>, then <b>Run anyway</b>.</p></details>
       </div>
       <div class="dl" data-for-os="linux">
-        <div class="os">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-2.2 0-3.6 1.9-3.6 4.6 0 1.3.3 2.3.1 3.3-.3 1.4-2 2.9-2.9 4.7-.9 1.8-.8 3.4-.2 4.4-.9.3-1.6.9-1.4 1.7.3 1 2.1.8 3.3 1.1 1.3.4 2.2 1 3.2.6.5-.2.8-.6 1-1h1c.2.4.5.8 1 1 1 .4 1.9-.2 3.2-.6 1.2-.3 3-.1 3.3-1.1.2-.8-.5-1.4-1.4-1.7.6-1 .7-2.6-.2-4.4-.9-1.8-2.6-3.3-2.9-4.7-.2-1 .1-2 .1-3.3C15.6 3.9 14.2 2 12 2zm-1.3 4.3c.4 0 .7.5.7 1.1 0 .3-.1.6-.3.8l-.6-.2c.1-.2.2-.4.2-.6 0-.3-.1-.5-.3-.5s-.3.3-.3.6v.2l-.6-.1v-.2c0-.6.5-1.1 1.2-1.1zm2.6 0c.7 0 1.1.5 1.1 1.1v.2l-.5.2v-.4c0-.3-.2-.6-.4-.6-.3 0-.4.3-.4.6 0 .2.1.4.2.6l-.6.2c-.2-.2-.3-.5-.3-.8 0-.6.4-1.1.9-1.1zM12 9.2c.9 0 2 .6 2 1 0 .3-1.2 1.1-2 1.1s-2-.8-2-1.1c0-.4 1.1-1 2-1z"/></svg>
-          <h3>Linux</h3>
-          <span class="tag">This computer</span>
-        </div>
-        <p>Needs a desktop with PipeWire or PulseAudio (Ubuntu, Fedora, Debian, Mint and the like). It's an AppImage:
-          allow it to run (Properties in your file manager) and open it. Syft Notes puts itself in your applications
-          menu and waits in your desktop's tray, and updates when you press Update. No root needed. If it doesn't open, your system needs
-          FUSE: on Ubuntu 22.04 and Debian, <code>sudo apt install libfuse2</code>; on Ubuntu 24.04,
-          <code>libfuse2t64</code>.</p>
+        <div class="os"><svg aria-hidden="true"><use href="#i-linux"/></svg><h3>Linux</h3><span class="tag">This computer</span></div>
+        <p>An AppImage</p>
         <p class="btns"><a class="btn btn-primary" href="https://github.com/falling-duke/syftnotes/releases/latest/download/SyftNotes-linux-x64.AppImage">Download for x64</a>
           <a class="btn btn-quiet" href="https://github.com/falling-duke/syftnotes/releases/latest/download/SyftNotes-linux-arm64.AppImage">ARM64</a></p>
+        <details><summary>Won't open?</summary><p>Allow it to run in its Properties. If that isn't it, install <code>libfuse2</code>
+          (<code>libfuse2t64</code> on Ubuntu 24.04).</p></details>
       </div>
     </div>
-    <p class="fine">Every update is checked against the release's own checksum before it installs.
-      Prefer a terminal? The <a href="https://github.com/falling-duke/syftnotes#install">install commands are in the README</a>.
-      Record only where you're allowed to: many schools and places need everyone's consent.</p>
-    <p class="fine">Coming from Granola? <a href="granola-alternative/">See how Syft Notes compares</a>.</p>
-    <p class="fine">Syft Notes is free. If it helps you,
-      <a href="https://ko-fi.com/studystashteam" target="_blank" rel="noopener">buy us a coffee</a>.</p>
+    <p class="next" data-next hidden aria-live="polite"></p>
+    <p class="fine"><a href="https://github.com/falling-duke/syftnotes/releases/latest">What's new</a>
+      <a href="https://github.com/falling-duke/syftnotes#install">Install from a terminal</a></p>
   </div>
 </section>
 
@@ -391,15 +229,15 @@
 <footer class="site-foot">
   <div class="wrap">
     <div>
-      <a class="brand" href="./"><picture><img class="tile-light" src="assets/img/tile-light.svg?v=4" alt="" width="28" height="28"></picture><span class="wordmark"><b>syft</b> notes</span></a>
-      <p>Your own lecture library. Free and open source under the MIT licence.</p>
+      <a class="brand" href="./"><img class="tile-light" src="assets/img/tile-light.svg?v=4" alt="" width="28" height="28"><span class="wordmark"><b>syft</b> notes</span></a>
+      <p>Free and open source, under the MIT licence.</p>
     </div>
     <ul class="foot-links">
       <li><a href="phone/">Phone app</a></li>
       <li><a href="privacy/">Privacy</a></li>
       <li><a href="terms/">Terms</a></li>
       <li><a href="support/">Support</a></li>
-      <li><a href="granola-alternative/">Syft Notes vs Granola</a></li>
+      <li><a href="granola-alternative/">Granola alternative</a></li>
       <li><a href="https://github.com/falling-duke/syftnotes">GitHub</a></li>
     </ul>
   </div>
