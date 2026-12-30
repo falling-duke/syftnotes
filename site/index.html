@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Syft Notes: free AI note taker for lectures and meetings (Mac, Windows, Linux)</title>
-<meta name="description" content="A free app that records your lectures and meetings, types them out on your own laptop and writes the notes, with formulas, graphs and action items. For Mac, Windows and Linux.">
+<title>Syft Notes: free, open-source AI note taker for lectures and meetings</title>
+<meta name="description" content="Syft Notes records your lectures and meetings, types them out on your own computer and writes the notes. Free and open source, for Mac, Windows and Linux.">
 <meta name="theme-color" content="#f4f4f1">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://syftnotes.com/">
 <meta property="og:site_name" content="Syft Notes">
 <meta property="og:title" content="Syft Notes: record the lecture or the meeting, get the notes">
-<meta property="og:description" content="A free app that records your lectures and meetings, types them out on your own laptop and writes the notes. For Mac, Windows and Linux.">
+<meta property="og:description" content="A free, open-source app that types them out on your own computer and writes the notes. For Mac, Windows and Linux.">
 <meta property="og:image" content="https://syftnotes.com/assets/social.png?v=4">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://syftnotes.com/">
 <link rel="icon" type="image/png" href="assets/favicon.png?v=4">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=4">
 <link rel="preload" href="assets/fonts/AtkinsonHyperlegibleNext-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=8">
+<link rel="stylesheet" href="assets/site.css?v=9">
 <!-- "moves" is what the room hangs on: never set for someone who asked for less motion, or on a screen too short for it.
      site.js takes it off again if the scene can't run, and the page is then the still one. -->
 <script>if (window.IntersectionObserver && !matchMedia("(prefers-reduced-motion: reduce)").matches && innerHeight >= 560) document.documentElement.classList.add("moves");</script>
@@ -25,18 +25,29 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Syft Notes",
-  "url": "https://syftnotes.com/",
-  "description": "A free app that records your lectures and meetings, types them out on your own laptop and writes the notes, with formulas, graphs and action items.",
-  "applicationCategory": "EducationalApplication",
-  "operatingSystem": "macOS 15 or later, Windows 10, Windows 11, Linux",
-  "image": "https://syftnotes.com/assets/social.png",
-  "screenshot": "https://syftnotes.com/assets/img/class-gears.webp",
-  "downloadUrl": "https://github.com/falling-duke/syftnotes/releases/latest",
-  "license": "https://opensource.org/licenses/MIT",
-  "isAccessibleForFree": true,
-  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "Syft Notes",
+      "alternateName": "syftnotes.com",
+      "url": "https://syftnotes.com/"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Syft Notes",
+      "url": "https://syftnotes.com/",
+      "sameAs": "https://github.com/falling-duke/syftnotes",
+      "description": "A free, open-source app that records your lectures and meetings, types them out on your own computer and writes the notes. No bot joins the call.",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "macOS 15 or later, Windows 10, Windows 11, Linux",
+      "image": "https://syftnotes.com/assets/social.png",
+      "screenshot": ["https://syftnotes.com/assets/img/class-gears.webp", "https://syftnotes.com/assets/img/work-notes.webp"],
+      "downloadUrl": "https://syftnotes.com/#download",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+  ]
 }
 </script>
 </head>
@@ -79,7 +90,7 @@
       </div>
       <div class="opening">
       <h1 id="hero-title"><span>Record the <span data-says="class">lecture.</span><span data-says="work" hidden>meeting.</span></span> <span>Get the notes.</span></h1>
-      <p class="lede">A free app that types out what's said and writes the notes.</p>
+      <p class="lede">A free, open-source app that types out what's said and writes the notes.</p>
       <div class="btns" data-hero-downloads>
         <a class="btn btn-primary" data-os="mac" href="https://github.com/falling-duke/syftnotes/releases/latest/download/Syft-Notes.dmg">
           <svg aria-hidden="true"><use href="#i-mac"/></svg><span>Download for Mac</span>
@@ -169,10 +180,11 @@
       <details><summary>What does it cost?</summary><p>Nothing. There's no paid version, and no account to make.</p></details>
       <details><summary>Which AI writes the notes?</summary><p>You choose. Gemini is free with a personal Google account, but Google may use what you send on the free plan. For Claude or ChatGPT you need a paid plan with them. Ollama is free and runs on your own computer.</p></details>
       <details><summary>Where do my recordings go?</summary><p>They stay on your computer. Your AI only gets the words. The <a href="privacy/">privacy policy</a> has the rest.</p></details>
-      <details><summary>Does it record calls?</summary><p>Yes, both sides. On a Mac or a Windows PC, it asks when a call starts in Zoom, Teams, Webex, Discord or your browser. On Linux, turn on recording the computer's sound in Settings first.</p></details>
+      <details><summary>Does it record calls?</summary><p>Yes, both sides, and no bot joins the call. On a Mac or a Windows PC, it asks when a call starts in Zoom, Teams, Webex, Discord or your browser. On Linux, turn on recording the computer's sound in Settings first.</p></details>
       <details><summary>Does it work without Wi-Fi?</summary><p>Recording and typing it out do. Writing the notes needs the internet, unless you use Ollama.</p></details>
       <details><summary>Am I allowed to record?</summary><p>It depends on where you live, and on your school or workplace. In many places everyone has to agree to it, so ask first.</p></details>
       <details><summary>What else does it do?</summary><p>It puts your Canvas work in a calendar, adds to the notes you type in class, and sends a lecture to a friend. If the notes get something wrong, tell the chat and it fixes them.</p></details>
+      <details><summary>How is it different from Granola?</summary><p>It's free and open source, the recording stays on your computer, and it does lectures as well as meetings. Granola is better for teams. <a href="granola-alternative/">Here they are side by side</a>.</p></details>
       <details><summary>Is there a phone app?</summary><p>One for iPhone and iPad is coming soon. Until then you can <a href="phone/">open your library in your phone's browser</a>.</p></details>
       <details><summary>Who makes it?</summary><p>Two students, with Claude. All the code is <a href="https://github.com/falling-duke/syftnotes">on GitHub</a>. If it helps you, you can <a href="https://ko-fi.com/studystashteam" target="_blank" rel="noopener">buy us a coffee</a>.</p></details>
     </div>
@@ -225,7 +237,7 @@
       <li><a href="privacy/">Privacy</a></li>
       <li><a href="terms/">Terms</a></li>
       <li><a href="support/">Support</a></li>
-      <li><a href="granola-alternative/">Syft Notes vs Granola</a></li>
+      <li><a href="granola-alternative/">Granola alternative</a></li>
       <li><a href="https://github.com/falling-duke/syftnotes">GitHub</a></li>
     </ul>
   </div>

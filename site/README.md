@@ -11,8 +11,8 @@ site/
   privacy/index.html  privacy policy, including Google's Limited Use disclosure
   terms/index.html    terms of use (MIT, as is)
   support/index.html  support: GitHub issues, private security reports
-  granola-alternative/index.html  Syft Notes vs Granola: facts about Granola checked on its own pages, dated
-  robots.txt, sitemap.xml  for search engines: update the sitemap (and its lastmod) when a page is added
+  granola-alternative/index.html  Syft Notes vs Granola and the other open-source ones: facts from their own pages, dated
+  robots.txt, sitemap.xml  for search engines (below)
   404.html            the page for a missing address
   assets/
     site.css, site.js   the look, and the small script every page has
@@ -80,12 +80,32 @@ folder such as `<user>.github.io/study-stash/` alike. Only the link-preview tags
 `/privacy/`, `/phone/` and so on.
 
 **The check** serves `site/` the way a static host does and fails when a page doesn't load or is missing `lang`, a
-viewport, a `<title>`, a description or an `<h1>`; when an image has no `alt`; when any link, image, script or
+viewport, a `<title>`, a description or an `<h1>`; when its title, description, canonical address or line in the sitemap
+is wrong; when an image has no `alt`; when any link, image, script or
 stylesheet on the site doesn't resolve, or a `#fragment` names no id on its page; when a page loads anything from
 another site; or when a download link isn't `Syft-Notes.dmg`, `SyftNotes-win-x64-Setup.exe`,
 `SyftNotes-linux-x64.AppImage` or `SyftNotes-linux-arm64.AppImage` from `releases/latest/download/` (and the home
 page must offer them all). It doesn't fetch outside links, so it passes
 before a release with those assets exists.
+
+## Being found
+
+People look for "open source Granola alternative" or "AI note taker for lectures", so those words are in the pages'
+titles, descriptions and first lines, where search engines and AI answers read them. Keep "free", "open source", "no bot
+joins the call" and "on your own computer" near the top of the home page and `granola-alternative/`.
+
+- **Adding a page:** give it its own title (70 characters at most) and description (160 at most), its `canonical` address,
+  and a line in `sitemap.xml`. The check fails without them.
+- **Changing what a page says:** change its `lastmod` in `sitemap.xml` to the day it's published. Google ignores the dates
+  if they're often wrong, so leave it alone for a new stylesheet or a fixed typo.
+- **Facts about other apps** go out of date. Check them again on their own pages every couple of months, and change the
+  date at the bottom of the page.
+- **Star ratings:** Google shows an app's price and stars only when it has real reviews. We have none, so there are none in
+  the structured data. Don't make any up.
+
+After publishing a new page, in [Google Search Console](https://search.google.com/search-console): **Sitemaps** →
+`https://syftnotes.com/sitemap.xml` → **Submit** (once is enough), then paste the page's address in the bar at the top and
+press **Request indexing**. [Bing Webmaster Tools](https://www.bing.com/webmasters) can copy the site over from there.
 
 ## Publishing
 

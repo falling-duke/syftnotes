@@ -6,6 +6,9 @@
 //  - a link, image, script or stylesheet on the site doesn't resolve, or a #fragment names no id on its page;
 //  - a link starts with "/" (the site must also work under <user>.github.io/study-stash/, so links are relative);
 //  - a page loads anything from another site (the privacy policy promises this site loads nothing from others);
+//  - what search engines read is wrong: two pages with the same title or description, one too long to be shown whole, a
+//    canonical address that isn't the page's own, structured data that isn't JSON, or a sitemap that doesn't list exactly
+//    the pages to be found, each with a date that isn't in the future;
 //  - the downloads aren't the release assets (Syft-Notes.dmg, SyftNotes-win-x64-Setup.exe and the two Linux AppImages), or
 //    the home page doesn't offer them all.
 import { createServer } from "node:http";
@@ -68,6 +71,9 @@ async function idsOf(url) {
 const files = await walk(root);
 const pages = files.filter(f => f.endsWith(".html"));
 const checked = new Set();
+const site = "https://syftnotes.com/";
+const said = new Map(); // a title or description -> the page that has it
+const listed = new Map([...(await readFile(join(root, "sitemap.xml"), "utf8")).matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)].map(m => [m[1], m[2]]));
 let links = 0;
 
 for (const file of pages) {
@@ -84,6 +90,22 @@ for (const file of pages) {
   const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1]?.trim();
   if (!desc || desc.length < 50) fail(rel, "no description, or one under 50 characters");
   if (!/<h1[\s>]/.test(html)) fail(rel, "no <h1>");
+  if (title?.length > 70) fail(rel, `a title of ${title.length} characters: search results usually cut one over 70 short`);
+  if (desc?.length > 160) fail(rel, `a description of ${desc.length} characters: search results usually cut one over 160 short`);
+  for (const words of [title, desc]) {
+    if (said.has(words)) fail(rel, `the same title or description as ${said.get(words)}`);
+    said.set(words, rel);
+  }
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try { JSON.parse(m[1]); } catch (e) { fail(rel, `structured data that isn't JSON: ${e.message}`); }
+  }
+  if (!/<meta name="robots" content="noindex">/.test(html)) {
+    const address = site + pageUrl.slice(base.length);
+    if (!html.includes(`<link rel="canonical" href="${address}">`)) fail(rel, `its canonical address isn't ${address}`);
+    if (!listed.has(address)) fail("sitemap.xml", `${address} isn't in it, with its date`);
+    else if (!(Date.parse(listed.get(address)) <= Date.now())) fail("sitemap.xml", `${address} has a date that isn't one yet: ${listed.get(address)}`);
+    listed.delete(address);
+  }
   for (const img of html.match(/<img\b[^>]*>/g) ?? []) if (attr(img, "alt") === undefined) fail(rel, `an image without alt: ${img}`);
 
   // 404.html is served at any missing address, so its links are made from the site's root by a <base>.
@@ -118,6 +140,7 @@ for (const file of pages) {
   }
 }
 
+for (const address of listed.keys()) fail("sitemap.xml", `${address} isn't a page to be found`);
 const home = await (await fetch(base)).text();
 for (const d of downloads) if (!home.includes(`href="${d}"`)) fail("index.html", `no download link to ${d}`);
 if ((await fetch(base + "no-such-page/")).status !== 404) fail("404.html", "a missing page doesn't answer 404");
